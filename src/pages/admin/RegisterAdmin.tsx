@@ -21,6 +21,18 @@ export const RegisterAdmin = () => {
     return !hashParams.get('error')
   })
 
+  // Our password emails link straight here with ?token_hash=...&type=... (a link to our own
+  // domain is less likely to be treated as spam than one to supabase.co). The token works once,
+  // so it is only used when the person clicks, not when a mail scanner opens the page.
+  const [emailLink] = useState(() => {
+    const params = new URLSearchParams(window.location.search)
+    const tokenHash = params.get('token_hash')
+    if (!tokenHash) return null
+    const type = params.get('type') === 'invite' ? ('invite' as const) : ('recovery' as const)
+    return { token_hash: tokenHash, type }
+  })
+  const [linkStatus, setLinkStatus] = useState<'unused' | 'checking' | 'ok' | 'failed'>('unused')
+
   const [password, setPassword] = useState('')
   const [confirmPassword, setConfirmPassword] = useState('')
   const [updating, setUpdating] = useState(false)
@@ -68,6 +80,20 @@ export const RegisterAdmin = () => {
     }
   }, [])
 
+  const handleUseLink = async () => {
+    if (!emailLink) return
+    setLinkStatus('checking')
+    const { data, error } = await supabase.auth.verifyOtp(emailLink)
+    if (error || !data.user) {
+      console.error('Kunde inte verifiera länken:', error)
+      setLinkStatus('failed')
+      return
+    }
+    setLocalUser(data.user)
+    setLocalLoading(false)
+    setLinkStatus('ok')
+  }
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
 
@@ -113,7 +139,30 @@ export const RegisterAdmin = () => {
     }
   }
 
-  if (localLoading) {
+  if (emailLink && (linkStatus === 'unused' || linkStatus === 'checking')) {
+    return (
+      <AuthLayout>
+        <div className="flex flex-col items-center text-center gap-4">
+          <Lock className="h-6 w-6 text-gold" />
+          <h2 className="text-xl font-bold">{t('Välj ditt lösenord', 'Choose your password')}</h2>
+          <button
+            type="button"
+            onClick={handleUseLink}
+            className="w-full btn-gold py-3 flex items-center justify-center gap-2"
+            disabled={linkStatus === 'checking'}
+          >
+            {linkStatus === 'checking' ? (
+              <Loader2 className="h-4 w-4 animate-spin" />
+            ) : (
+              t('Fortsätt', 'Continue')
+            )}
+          </button>
+        </div>
+      </AuthLayout>
+    )
+  }
+
+  if (localLoading && linkStatus !== 'failed') {
     return (
       <div className="flex flex-col justify-center items-center p-8 h-screen gap-3">
         <Loader2 className="h-8 w-8 animate-spin text-gold" />
@@ -124,7 +173,7 @@ export const RegisterAdmin = () => {
     )
   }
 
-  if (!localUser) {
+  if (!localUser || linkStatus === 'failed') {
     return (
       <div className="max-w-md mx-auto mt-10 p-6 text-center bg-background border border-border rounded-lg">
         <p className="text-destructive font-medium">
