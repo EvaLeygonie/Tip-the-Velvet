@@ -1,6 +1,17 @@
 // Client side of the send-casting-email edge function — the one place the admin mail modals
 // post to, so they all report failures the same way.
 
+import { supabase } from '@/lib/supabase'
+
+// The edge function only sends for a logged-in admin, so every request carries the session token.
+export const adminEmailHeaders = async (): Promise<Record<string, string>> => {
+  const { data } = await supabase.auth.getSession()
+  return {
+    'Content-Type': 'application/json',
+    Authorization: `Bearer ${data.session?.access_token ?? ''}`,
+  }
+}
+
 export interface AdminEmailPayload {
   to: string
   name: string
@@ -20,7 +31,7 @@ const attemptSend = async (
   try {
     const res = await fetch('/api/send-casting-email', {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: await adminEmailHeaders(),
       body: JSON.stringify(payload),
     })
     if (res.ok) return { ok: true }

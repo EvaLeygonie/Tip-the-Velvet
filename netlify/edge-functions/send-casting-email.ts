@@ -20,12 +20,33 @@ interface CastingEmailBody {
   fromName?: string
 }
 
+// Only a logged-in admin may send: without this check anyone could send any text to anyone
+// from our address. We ask Supabase who the token belongs to; the public anon key isn't a user.
+const isLoggedInAdmin = async (request: Request) => {
+  const authorization = request.headers.get('Authorization')
+  const supabaseUrl = Deno.env.get('VITE_SUPABASE_URL')
+  const anonKey = Deno.env.get('VITE_SUPABASE_ANON_KEY')
+  if (!authorization || !supabaseUrl || !anonKey) return false
+
+  const res = await fetch(`${supabaseUrl}/auth/v1/user`, {
+    headers: { Authorization: authorization, apikey: anonKey },
+  })
+  return res.ok
+}
+
 export default async (request: Request) => {
   if (request.method !== 'POST') {
     return new Response('Method Not Allowed', { status: 405 })
   }
 
   try {
+    if (!(await isLoggedInAdmin(request))) {
+      return new Response(JSON.stringify({ error: 'Du måste vara inloggad som admin.' }), {
+        status: 401,
+        headers: { 'Content-Type': 'application/json' },
+      })
+    }
+
     const { to, name, subject, bodyText, language, greeting, fromName } =
       (await request.json()) as CastingEmailBody
 

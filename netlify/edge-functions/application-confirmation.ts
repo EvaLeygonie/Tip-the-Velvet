@@ -13,6 +13,18 @@ interface ApplicationBody {
   type: 'casting' | 'staff' | 'sponsor' | 'artist'
 }
 
+// Anyone can call this function, so what they type must show up as plain text: no HTML, no links,
+// and not long enough to hold a message of their own.
+const toPlainText = (value: string) =>
+  String(value)
+    .replace(/(https?:\/\/|www\.)\S*/gi, '')
+    .slice(0, 80)
+    .trim()
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+
 export default async (request: Request) => {
   if (request.method !== 'POST') {
     return new Response('Method Not Allowed', { status: 405 })
@@ -35,7 +47,12 @@ export default async (request: Request) => {
     }
 
     const isSv = language === 'sv'
-    const currentDeadline = deadline || (isSv ? 'angivet datum' : 'the stated date')
+    const safeName = toPlainText(name)
+    const currentDeadline = deadline
+      ? toPlainText(deadline)
+      : isSv
+        ? 'angivet datum'
+        : 'the stated date'
     const subject = isSv ? 'Tack för din ansökan! ✦' : 'Thank you for your application! ✦'
     let emailHtml = ''
 
@@ -70,7 +87,7 @@ export default async (request: Request) => {
 
     const htmlContent = renderEmailHtml({
       subject,
-      greetingHtml: isSv ? `Hej ${name}!` : `Darling ${name},`,
+      greetingHtml: isSv ? `Hej ${safeName}!` : `Darling ${safeName},`,
       bodyHtml: emailHtml,
       isSv,
     })

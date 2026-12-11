@@ -6,6 +6,7 @@ import { Loader2, Lock, CheckCircle } from 'lucide-react'
 import { toast } from 'sonner'
 import type { User } from '@supabase/supabase-js'
 import { AuthLayout } from '@/components/admin/AuthLayout'
+import { PasswordInput } from '@/components/admin/PasswordInput'
 
 export const RegisterAdmin = () => {
   const { t } = useLanguage()
@@ -174,8 +175,7 @@ export const RegisterAdmin = () => {
       <form onSubmit={handleSubmit} className="space-y-6">
         <div className="form-field">
           <label className="form-label-gold">{t('Nytt lösenord', 'New password')}</label>
-          <input
-            type="password"
+          <PasswordInput
             placeholder="Minst 6 tecken"
             value={password}
             onChange={(e) => setPassword(e.target.value)}
@@ -188,8 +188,7 @@ export const RegisterAdmin = () => {
 
         <div className="form-field">
           <label className="form-label-gold">{t('Bekräfta lösenord', 'Confirm password')}</label>
-          <input
-            type="password"
+          <PasswordInput
             placeholder="Upprepa lösenordet"
             value={confirmPassword}
             onChange={(e) => setConfirmPassword(e.target.value)}

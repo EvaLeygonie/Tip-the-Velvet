@@ -55,7 +55,9 @@ export const uploadStorageFile = async (
 ): Promise<string> => {
   const fileName = buildStorageFileName(folder, file)
 
-  const { error } = await supabase.storage.from(bucket).upload(fileName, file, { upsert: true })
+  // No upsert: the name is unique, and overwriting would require the public to have read access
+  // to the whole bucket.
+  const { error } = await supabase.storage.from(bucket).upload(fileName, file)
 
   if (error) throw error
 
@@ -100,7 +102,6 @@ export const uploadStorageFileWithProgress = async (
       xhr.open('POST', url)
       xhr.setRequestHeader('apikey', key)
       xhr.setRequestHeader('Authorization', `Bearer ${key}`)
-      xhr.setRequestHeader('x-upsert', 'true')
       xhr.setRequestHeader('Cache-Control', 'max-age=3600')
       xhr.upload.onprogress = (e) => {
         if (e.lengthComputable) onProgress(e.loaded / e.total)
@@ -126,6 +127,10 @@ export const uploadStorageFileWithProgress = async (
       await attempt()
       return fileName
     } catch (err) {
+      // "Already exists" on a retry means an earlier attempt got through but its answer was lost.
+      if (i > 0 && err instanceof UploadError && /Duplicate|already exists/i.test(err.message)) {
+        return fileName
+      }
       if (!(err instanceof UploadError) || !err.retryable || i >= retryDelays.length) throw err
       await sleep(retryDelays[i])
     }

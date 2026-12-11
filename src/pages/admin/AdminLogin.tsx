@@ -5,6 +5,7 @@ import { useLanguage } from '@/contexts/LanguageContext'
 import { toast } from 'sonner'
 import { Lock, Mail, ArrowLeft } from 'lucide-react'
 import { AuthLayout } from '@/components/admin/AuthLayout'
+import { PasswordInput } from '@/components/admin/PasswordInput'
 
 export const AdminLogin = () => {
   const { t } = useLanguage()
@@ -86,10 +87,9 @@ export const AdminLogin = () => {
             {t('Lösenord', 'Password')}
           </label>
           <div className="relative">
-            <Lock className="login-icons" size={18} />
-            <input
+            <Lock className="login-icons z-10" size={18} />
+            <PasswordInput
               id="password"
-              type="password"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               placeholder="••••••••"

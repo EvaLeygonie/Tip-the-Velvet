@@ -1,3 +1,4 @@
+import { adminEmailHeaders } from '@/services/emailService'
 import { useState, useEffect, useRef } from 'react'
 import { createPortal } from 'react-dom'
 import { useLocation } from 'react-router-dom'
@@ -312,12 +313,13 @@ export const CastingTab = ({ onOpenTab }: { onOpenTab: (tab: 'show' | 'travel') 
   const handleSendBulkMail = async () => {
     setIsSendingBulkMail(true)
     try {
+      const headers = await adminEmailHeaders()
       const results = await Promise.allSettled(
         bookedApps.map((app) => {
           const isRecipientSv = app.language === 'sv'
           return fetch('/api/send-casting-email', {
             method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
+            headers,
             body: JSON.stringify({
               to: app.email,
               name: app.performer_name,

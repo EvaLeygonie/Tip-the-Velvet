@@ -1,3 +1,4 @@
+import { adminEmailHeaders } from '@/services/emailService'
 import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import type { CastingApplication, CastingApplicationWithActs } from '@/types/types'
@@ -383,7 +384,7 @@ export const CastingApplicationRow = ({
 
         const response = await fetch('/api/send-casting-email', {
           method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
+          headers: await adminEmailHeaders(),
           body: JSON.stringify({
             to: application.email,
             name: application.performer_name,
@@ -477,7 +478,7 @@ export const CastingApplicationRow = ({
       try {
         const response = await fetch('/api/send-casting-email', {
           method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
+          headers: await adminEmailHeaders(),
           body: JSON.stringify({
             to: application.email,
             name: application.performer_name,
