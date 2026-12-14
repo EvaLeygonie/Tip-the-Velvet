@@ -1,6 +1,8 @@
 import { supabase } from '@/lib/supabase'
 import type { Todo, CreateTodoInput } from '@/types/types'
 
+const CASTING_MAIL_SOURCE = 'casting_mail'
+
 // Org-wide tasks (e.g. "print a banner", "do our taxes") have event_id: null; per-event
 // tasks (e.g. "pick up prize from Bouvardia") carry the event's id. One table, one shape —
 // the Dashboard splits them into two lists purely by filtering on that one field.
@@ -85,7 +87,37 @@ export const deleteTodo = async (id: string): Promise<void> => {
 // tasks no longer matter. To-dos made from guest feedback (source 'feedback') live in the
 // Dashboard's own Feedback section and are not part of this list, so they are left alone.
 export const deleteTodosForEvent = async (eventId: string): Promise<void> => {
-  const { error } = await supabase.from('todos').delete().eq('event_id', eventId).is('source', null)
+  const { error } = await supabase
+    .from('todos')
+    .delete()
+    .eq('event_id', eventId)
+    .or(`source.is.null,source.eq.${CASTING_MAIL_SOURCE}`)
 
   if (error) throw error
+}
+
+// Reminder to email the Mailchimp casting list, added when an event's casting call is switched on.
+// Only one per event, so switching it off and on again doesn't pile them up.
+export const addCastingMailTodo = async (
+  eventId: string,
+  title: string,
+  details: string,
+  dueDate: string
+): Promise<void> => {
+  const { data, error } = await supabase
+    .from('todos')
+    .select('id')
+    .eq('event_id', eventId)
+    .eq('source', CASTING_MAIL_SOURCE)
+    .limit(1)
+  if (error) throw error
+  if (data.length > 0) return
+
+  await createTodo({
+    title,
+    details,
+    due_date: dueDate,
+    event_id: eventId,
+    source: CASTING_MAIL_SOURCE,
+  })
 }

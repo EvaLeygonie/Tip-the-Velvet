@@ -21,6 +21,7 @@ import { deleteRow } from '@/services/databaseService'
 import { uploadToCloudinary, deleteFromCloudinary } from '@/services/cloudinaryService'
 import { ImageCategory } from '@/types/media'
 import { useConfirm } from '@/contexts/ConfirmContext'
+import { addCastingMailTodo } from '@/services/todoService'
 
 interface DropdownOption {
   id: string
@@ -39,6 +40,8 @@ export const EventEditor = () => {
   const [uploading, setUploading] = useState(false)
   const [tempFile, setTempFile] = useState<File | null>(null)
   const [oldImageId, setOldImageId] = useState<string | null>(null)
+  // Whether the saved event already had its casting call on, to spot the moment it's switched on
+  const [savedCastingOpen, setSavedCastingOpen] = useState(false)
 
   const [venues, setVenues] = useState<DropdownOption[]>([])
 
@@ -78,6 +81,7 @@ export const EventEditor = () => {
               event_end: data.event_end ? utcToLocal(data.event_end) : null,
             })
             setOldImageId(data.image_id)
+            setSavedCastingOpen(Boolean(data.has_casting_call))
           }
         }
       } catch (err) {
@@ -254,11 +258,42 @@ export const EventEditor = () => {
     }
 
     try {
-      const { error } = slug
-        ? await supabase.from('events').update(payload).eq('slug', slug)
-        : await supabase.from('events').insert([payload])
+      const { data: saved, error } = slug
+        ? await supabase.from('events').update(payload).eq('slug', slug).select('id').single()
+        : await supabase.from('events').insert([payload]).select('id').single()
 
       if (error) throw error
+
+      if (payload.has_casting_call && !savedCastingOpen) {
+        const today = new Date().toISOString().slice(0, 10)
+        const start = payload.casting_call_start
+        try {
+          await addCastingMailTodo(
+            saved.id,
+            t('Mejla casting-listan', 'Email the casting list'),
+            t(
+              'Skicka från Mailchimp till taggen "Casting": https://www.tipthevelvet.nu/casting-call',
+              'Send from Mailchimp to the tag "Casting": https://www.tipthevelvet.nu/casting-call'
+            ),
+            start && start > today ? start : today
+          )
+          toast.info(
+            t(
+              'Påminnelse att mejla casting-listan tillagd på översikten.',
+              'Reminder to email the casting list added to the dashboard.'
+            )
+          )
+        } catch (err) {
+          console.error(err)
+          toast.error(
+            t(
+              'Kunde inte skapa påminnelsen. Glöm inte att mejla casting-listan!',
+              'Could not create the reminder. Remember to email the casting list!'
+            )
+          )
+        }
+      }
+      setSavedCastingOpen(Boolean(payload.has_casting_call))
 
       toast.success(slug ? t('Uppdaterat!', 'Updated!') : t('Skapat!', 'Created!'))
       await refreshEvents()

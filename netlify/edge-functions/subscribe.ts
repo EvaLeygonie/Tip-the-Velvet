@@ -1,11 +1,6 @@
 import type { Config } from '@netlify/edge-functions'
 import { renderEmailHtml } from './_shared/emailLayout.ts'
-
-interface MailchimpError {
-  title?: string
-  status?: number
-  detail?: string
-}
+import { addToList } from './_shared/mailchimp.ts'
 
 interface ResendError {
   message?: string
@@ -20,7 +15,15 @@ export default async (req: Request): Promise<Response> => {
   }
 
   try {
-    const { email, language } = (await req.json()) as { email?: string; language?: string }
+    const body = (await req.json()) as {
+      email?: string
+      language?: string
+      list?: string
+      quiet?: boolean
+    }
+    const email = body.email?.trim()
+    const { language, quiet } = body
+    const list = body.list === 'casting' ? 'casting' : 'newsletter'
 
     if (!email) {
       return new Response(JSON.stringify({ error: 'E-postadress krävs.' }), {
@@ -31,43 +34,31 @@ export default async (req: Request): Promise<Response> => {
 
     const API_KEY = Deno.env.get('MAILCHIMP_API_KEY')
     const AUDIENCE_ID = Deno.env.get('MAILCHIMP_AUDIENCE_ID')
-    const DATACENTER = API_KEY?.split('-')[1]
 
-    if (!API_KEY || !AUDIENCE_ID || !DATACENTER) {
+    if (!API_KEY?.includes('-') || !AUDIENCE_ID) {
       return new Response(JSON.stringify({ error: 'Serverkonfigurationsfel.' }), {
         status: 500,
         headers: { 'Content-Type': 'application/json' },
       })
     }
 
-    const mailchimpUrl = `https://${DATACENTER}.api.mailchimp.com/3.0/lists/${AUDIENCE_ID}/members`
+    const result = await addToList(API_KEY, AUDIENCE_ID, email, list)
+    const json = (data: unknown, status = 200) =>
+      new Response(JSON.stringify(data), {
+        status,
+        headers: { 'Content-Type': 'application/json' },
+      })
 
-    const mailchimpResponse = await fetch(mailchimpUrl, {
-      method: 'POST',
-      headers: {
-        Authorization: `Basic ${btoa(`anyuser:${API_KEY}`)}`,
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify({
-        email_address: email,
-        status: 'subscribed',
-      }),
-    })
-
-    const mailchimpData = (await mailchimpResponse.json()) as MailchimpError
-
-    if (!mailchimpResponse.ok) {
-      if (
-        mailchimpData.title === 'Member Exists' ||
-        (mailchimpData.status === 400 && mailchimpData.title?.includes('Exists'))
-      ) {
-        return new Response(JSON.stringify({ error: 'already_subscribed' }), {
-          status: 400,
-          headers: { 'Content-Type': 'application/json' },
-        })
-      }
-      throw new Error(mailchimpData.detail || 'Kunde inte lägga till prenumerant i Mailchimp.')
+    if (result === 'confirm_needed') return json({ success: true, confirmNeeded: true })
+    if (result === 'already_on_list') {
+      // For casting news the answer is the same as for a new address, so the form can't be used
+      // to find out who is on the list
+      return list === 'casting'
+        ? json({ success: true })
+        : json({ error: 'already_subscribed' }, 400)
     }
+    // quiet: the casting form already sends its own confirmation email
+    if (quiet) return json({ success: true })
 
     const RESEND_API_KEY = Deno.env.get('RESEND_API_KEY')
 
@@ -80,11 +71,11 @@ export default async (req: Request): Promise<Response> => {
     }
 
     const isSv = language === 'sv'
-    const subject = isSv
+    let subject = isSv
       ? 'Du är nu prenumerant på vårt nyhetsbrev! ✦'
       : 'You are now subscribed to our newsletter! ✦'
 
-    const bodyHtml = isSv
+    let bodyHtml = isSv
       ? `
                   <p style="margin-bottom: 20px;">Tack för att du prenumererar på <strong>Tip the Velvet</strong>s nyhetsbrev. Vad roligt att du vill få uppdateringar om event och annat roligt från oss!</p>
                   <p style="margin-bottom: 20px;">Du kan alltid avsluta din prenumeration via "avregistrera"-länken i kommande mail.</p>
@@ -93,6 +84,19 @@ export default async (req: Request): Promise<Response> => {
                   <p style="margin-bottom: 20px;">Thank you for subscribing to <strong>Tip the Velvet</strong>'s newsletter. We're excited to have you on board!</p>
                   <p style="margin-bottom: 20px;">You can always unsubscribe by clicking the "unsubscribe" link in the emails you receive.</p>
                 `
+
+    if (list === 'casting') {
+      subject = isSv ? 'Du står på listan för casting calls ✦' : "You're on the casting call list ✦"
+      bodyHtml = isSv
+        ? `
+                  <p style="margin-bottom: 20px;">Vi mejlar dig när <strong>Tip the Velvet</strong> öppnar nästa casting call.</p>
+                  <p style="margin-bottom: 20px;">Du kan alltid avregistrera dig via länken i kommande mail.</p>
+                `
+        : `
+                  <p style="margin-bottom: 20px;">We'll email you when <strong>Tip the Velvet</strong> opens the next casting call.</p>
+                  <p style="margin-bottom: 20px;">You can always unsubscribe via the link in the emails you receive.</p>
+                `
+    }
 
     const htmlContent = renderEmailHtml({
       subject,

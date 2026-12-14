@@ -16,6 +16,7 @@ import {
   submitCastingApplication,
   sendApplicationConfirmationEmail,
 } from '@/services/applicationService'
+import { subscribeToList } from '@/services/newsletterService'
 import { buildEventFolderName, formatInstagramLink, formatOtherLink } from '@/lib/utils'
 import {
   Calendar,
@@ -49,6 +50,7 @@ export const ApplicationCard = ({ event }: { event: Event }) => {
 
   const preferredLang = language === 'eng' ? 'eng' : 'sv'
   const [agreed, setAgreed] = useState(false)
+  const [wantsCastingNews, setWantsCastingNews] = useState(false)
   const [submitting, setSubmitting] = useState(false)
 
   const [uploading, setUploading] = useState(false)
@@ -261,6 +263,31 @@ export const ApplicationCard = ({ event }: { event: Event }) => {
       })
       setActs([{ ...EMPTY_ACT }])
       setAgreed(false)
+      setWantsCastingNews(false)
+
+      // Not awaited: the application is saved, a failed list signup must not look like it wasn't
+      if (wantsCastingNews) {
+        subscribeToList(applicantEmail, applicantLanguage, 'casting', true)
+          .then((result) => {
+            if (result !== 'confirm_needed') return
+            toast.info(
+              t(
+                'Bekräfta via mejlet från oss för att få casting-nyheter.',
+                'Confirm via the email from us to get casting news.'
+              ),
+              { duration: 8000 }
+            )
+          })
+          .catch((err) => {
+            console.error(err)
+            toast.error(
+              t(
+                'Kunde inte lägga till dig på casting-listan.',
+                'Could not add you to the casting list.'
+              )
+            )
+          })
+      }
 
       const emailSuccess = await sendApplicationConfirmationEmail(
         applicantName,
@@ -619,11 +646,11 @@ export const ApplicationCard = ({ event }: { event: Event }) => {
 
         <div className="gold-divider" />
 
-        <div className="space-y-1.5 text-center">
+        <div className="space-y-1.5">
           <span className="block text-sm font-semibold tracking-wide uppercase text-accent">
             {t('Ekonomi & Logistik:', 'Compensation & Logistics:')}
           </span>
-          <div className="text-sm text-foreground/90 italic font-medium max-w-2xl mx-auto">
+          <div className="text-sm text-foreground/90 italic font-medium">
             {t(
               'Vår standardersättning är 999kr per akt — vi lägger oss precis under 1000kr så att vi kan betala ut arvodet direkt till dig som privatperson (max en gång per person och år), utan att du behöver fakturera via egen firma eller en faktureringstjänst som annars tar en stor del av ersättningen.',
               'Our standard compensation is 999kr per act — kept just under 1000kr so we can pay it out to you directly as a private person (once per person per year), without you needing to invoice through your own company or a billing service that would otherwise take a large cut.'
@@ -656,7 +683,7 @@ export const ApplicationCard = ({ event }: { event: Event }) => {
                 name="needs_travel_costs"
                 checked={formData.needs_travel_costs || false}
                 onChange={handleCheckboxChange}
-                className="accent-accent"
+                className="shrink-0"
               />
               <label
                 htmlFor="needs_travel_costs"
@@ -674,7 +701,7 @@ export const ApplicationCard = ({ event }: { event: Event }) => {
                 name="needs_accommodation"
                 checked={formData.needs_accommodation || false}
                 onChange={handleCheckboxChange}
-                className="accent-accent"
+                className="shrink-0"
               />
               <label
                 htmlFor="needs_accommodation"
@@ -690,7 +717,7 @@ export const ApplicationCard = ({ event }: { event: Event }) => {
         {/* Villkorligt anteckningsfält */}
         {(formData.needs_travel_costs || formData.needs_accommodation) && (
           <div className="animate-in fade-in duration-200 form-field mt-3">
-            <p className="text-muted-foreground text-sm leading-relaxed max-w-3xl text-center pb-2">
+            <p className="text-muted-foreground text-sm leading-relaxed pb-2">
               {t(
                 'Resa ersätts, efter överenskommelse. För boende erbjuder vi community-hosting hos lokala medlemmar (ej hotell). När en ansökan har godkänts samarbetar vi för att hitta bästa möjliga lösning.',
                 "Travel costs are covered, after an agreement is reached. We offer community hosting with local members (not hotels). Once an application is accepted, we'll work together to find the best possible solution."
@@ -718,20 +745,35 @@ export const ApplicationCard = ({ event }: { event: Event }) => {
         )}
 
         {/* GDPR */}
-        <div className="form-checkbox-row">
+        <label className="form-checkbox-row cursor-pointer">
           <input
             type="checkbox"
             checked={agreed}
             onChange={(e) => setAgreed(e.target.checked)}
-            className="mt-0.5"
+            className="shrink-0"
           />
-          <label className="text-sm text-foreground/90 leading-relaxed cursor-pointer font-medium">
+          <span className="text-sm text-foreground/90 leading-relaxed font-medium">
             {t(
               'Genom att skicka in detta formulär godkänner du att Tip the Velvet (ekonomisk förening) sparar din ansökan och mediefiler i syfte att hantera artistbokningar. Vi delar aldrig din data med tredje part, och du kan när som helst kontakta oss för att få dina uppgifter raderade.',
               'By submitting this form, you agree to Tip the Velvet (economic association) storing your application and media files for the purpose of managing artist bookings. We never share your data with third parties, and you can contact us at any time to have your information deleted.'
             )}
-          </label>
-        </div>
+          </span>
+        </label>
+
+        <label className="form-checkbox-row text-sm text-foreground/90 font-medium cursor-pointer">
+          <input
+            type="checkbox"
+            checked={wantsCastingNews}
+            onChange={(e) => setWantsCastingNews(e.target.checked)}
+            className="shrink-0"
+          />
+          <span>
+            {t(
+              'Mejla mig om kommande casting calls (frivilligt).',
+              'Email me about future casting calls (optional).'
+            )}
+          </span>
+        </label>
 
         <button
           type="submit"

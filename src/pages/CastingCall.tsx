@@ -4,6 +4,7 @@ import type { Event } from '@/types/types'
 import { getEventWithCasting } from '@/services/applicationService'
 import { ApplicationCard } from '@/components/applications/CastingForm'
 import { Seo } from '@/components/Seo'
+import { CastingNewsSignup } from '@/components/applications/CastingNewsSignup'
 
 export const CastingCall = () => {
   const { t } = useLanguage()
@@ -82,6 +83,7 @@ export const CastingCall = () => {
                     'Follow us on social media to stay updated!'
                   )}
                 </p>
+                <CastingNewsSignup />
               </div>
             </div>
           ) : (

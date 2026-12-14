@@ -2,12 +2,13 @@ import { Mail, Heart } from 'lucide-react'
 import { useState } from 'react'
 import { useLanguage } from '@/contexts/LanguageContext'
 import { toast } from 'sonner'
+import { subscribeToList } from '@/services/newsletterService'
 
 export const Footer = () => {
   const { language, t } = useLanguage()
   const [email, setEmail] = useState('')
   const [status, setStatus] = useState<
-    'idle' | 'loading' | 'success' | 'error' | 'already_subscribed'
+    'idle' | 'loading' | 'success' | 'error' | 'already_subscribed' | 'confirm_needed'
   >('idle')
 
   const handleSubscribe = async (e: React.FormEvent) => {
@@ -15,23 +16,14 @@ export const Footer = () => {
     setStatus('loading')
 
     try {
-      const response = await fetch('/api/subscribe', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email, language }),
-      })
+      const result = await subscribeToList(email, language, 'newsletter')
 
-      const data = await response.json()
-
-      if (!response.ok) {
-        if (data.error === 'already_subscribed') {
-          setStatus('already_subscribed')
-          return
-        }
-        throw new Error(data.error || 'Subscription failed')
+      if (result === 'already_subscribed' || result === 'confirm_needed') {
+        setStatus(result)
+        return
       }
 
-      if (data.mailSent) {
+      if (result === 'subscribed') {
         toast.success(
           t(
             'Nyhetsbrev prenumererat! Kolla din inkorg efter en bekräftelse.',
@@ -166,6 +158,14 @@ export const Footer = () => {
                     {t(
                       'Du prenumererar redan på vårt nyhetsbrev! ✦',
                       'You are already subscribed to our newsletter! ✦'
+                    )}
+                  </span>
+                )}
+                {status === 'confirm_needed' && (
+                  <span className="text-accent block">
+                    {t(
+                      'Kolla din inkorg och bekräfta din prenumeration.',
+                      'Check your inbox to confirm your subscription.'
                     )}
                   </span>
                 )}
