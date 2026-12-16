@@ -91,33 +91,73 @@ export const deleteTodosForEvent = async (eventId: string): Promise<void> => {
     .from('todos')
     .delete()
     .eq('event_id', eventId)
-    .or(`source.is.null,source.eq.${CASTING_MAIL_SOURCE}`)
+    .or(`source.is.null,source.like.${CASTING_MAIL_SOURCE}*`)
 
   if (error) throw error
 }
 
-// Reminder to email the Mailchimp casting list, added when an event's casting call is switched on.
-// Only one per event, so switching it off and on again doesn't pile them up.
-export const addCastingMailTodo = async (
+export interface CastingMailLabels {
+  open: string
+  reminder: string
+  closed: string
+  details: string
+}
+
+const shiftDate = (isoDate: string, days: number): string => {
+  const [y, m, d] = isoDate.split('-').map(Number)
+  return new Date(Date.UTC(y, m - 1, d + days)).toISOString().slice(0, 10)
+}
+
+// The three emails to the Mailchimp casting list for an event's casting call: when it opens, one
+// week before it closes, and the day after it closed. Called on every save of an event whose casting
+// call is on, so the to-dos follow the dates in the editor: a missing one is created, and the date
+// of one that isn't done yet is moved. Returns how many were created.
+export const syncCastingMailTodos = async (
   eventId: string,
-  title: string,
-  details: string,
-  dueDate: string
-): Promise<void> => {
+  dates: { start?: string | null; deadline?: string | null },
+  labels: CastingMailLabels
+): Promise<number> => {
+  const today = new Date().toISOString().slice(0, 10)
+  const wanted = [
+    { source: CASTING_MAIL_SOURCE, title: labels.open, due: dates.start || today },
+    dates.deadline && {
+      source: `${CASTING_MAIL_SOURCE}_reminder`,
+      title: labels.reminder,
+      due: shiftDate(dates.deadline, -7),
+    },
+    dates.deadline && {
+      source: `${CASTING_MAIL_SOURCE}_closed`,
+      title: labels.closed,
+      due: shiftDate(dates.deadline, 1),
+    },
+  ].filter((item) => item !== null && item !== '') as {
+    source: string
+    title: string
+    due: string
+  }[]
+
   const { data, error } = await supabase
     .from('todos')
-    .select('id')
+    .select('id, source, due_date, is_done')
     .eq('event_id', eventId)
-    .eq('source', CASTING_MAIL_SOURCE)
-    .limit(1)
+    .like('source', `${CASTING_MAIL_SOURCE}%`)
   if (error) throw error
-  if (data.length > 0) return
 
-  await createTodo({
-    title,
-    details,
-    due_date: dueDate,
-    event_id: eventId,
-    source: CASTING_MAIL_SOURCE,
-  })
+  let created = 0
+  for (const item of wanted) {
+    const existing = data.find((row) => row.source === item.source)
+    if (!existing) {
+      await createTodo({
+        title: item.title,
+        details: labels.details,
+        due_date: item.due,
+        event_id: eventId,
+        source: item.source,
+      })
+      created++
+    } else if (!existing.is_done && existing.due_date !== item.due) {
+      await updateTodo(existing.id, { due_date: item.due })
+    }
+  }
+  return created
 }

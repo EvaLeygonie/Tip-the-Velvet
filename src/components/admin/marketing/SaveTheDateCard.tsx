@@ -13,8 +13,8 @@ export const buildSaveTheDateText = (event: EventMarketingData): string => {
     .join(' ')
 
   return [
-    `🇸🇪 🔥 SAVE THE DATE 🔥\n\n${toSmallCaps(event.title)}\n${event.descriptionSv ?? ''}\n${dateVenueSv}`,
-    `🇬🇧 🔥 SAVE THE DATE 🔥\n\n${toSmallCaps(event.title)}\n${event.descriptionEng ?? ''}\n${dateVenueEng}`,
+    `🇸🇪 🔥 SAVE THE DATE 🔥\n\n${toSmallCaps(event.title)}\n${event.descriptionSv ?? ''}\n\n${dateVenueSv}`,
+    `🇬🇧 🔥 SAVE THE DATE 🔥\n\n${toSmallCaps(event.title)}\n${event.descriptionEng ?? ''}\n\n${dateVenueEng}`,
     hashtagsSection,
   ]
     .filter(Boolean)

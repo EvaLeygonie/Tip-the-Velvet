@@ -42,7 +42,7 @@ export default async (req: Request): Promise<Response> => {
       })
     }
 
-    const result = await addToList(API_KEY, AUDIENCE_ID, email, list)
+    const result = await addToList(API_KEY, AUDIENCE_ID, email, list, language)
     const json = (data: unknown, status = 200) =>
       new Response(JSON.stringify(data), {
         status,
@@ -112,7 +112,7 @@ export default async (req: Request): Promise<Response> => {
         'Content-Type': 'application/json',
       },
       body: JSON.stringify({
-        from: 'Tip the Velvet <info@tipthevelvet.nu>',
+        from: 'Tip the Velvet <no-reply@tipthevelvet.nu>',
         to: [email],
         reply_to: 'velvet.gbg@gmail.com',
         subject: subject,

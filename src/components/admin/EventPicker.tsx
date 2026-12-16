@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom'
+import { Pencil } from 'lucide-react'
 import { useCurrentEvent } from '@/contexts/CurrentEventContext'
 import { useLanguage } from '@/contexts/LanguageContext'
 
@@ -43,52 +44,54 @@ export const EventPicker = ({ className, allOption }: EventPickerProps) => {
       <label className="form-label-gold block">
         {t('Välj show / event', 'Select show / event')}
       </label>
-      <select
-        value={allOption?.active ? ALL_VALUE : selectedEventId}
-        onChange={handleChange}
-        className="text-center"
-      >
-        {allOption && <option value={ALL_VALUE}>{allOption.label}</option>}
-        {upcomingEvents.length > 0 && (
-          <optgroup label={t('✨ Kommande Event', '✨ Upcoming Events')}>
-            {upcomingEvents.map((evt) => (
-              <option key={evt.id} value={evt.id}>
-                {evt.status === 'draft' ? `${t('Utkast', 'Draft')}: ` : ''}
-                {evt.title} ({evt.event_start?.split('T')[0] ?? t('datum ej satt', 'no date yet')})
-              </option>
-            ))}
-          </optgroup>
-        )}
-        {archivedEvents.length > 0 && (
-          <optgroup label={t('📜 Arkiverade Event', '📜 Archived Events')}>
-            {archivedEvents.map((evt) => (
-              <option key={evt.id} value={evt.id}>
-                {evt.title} ({evt.event_start?.split('T')[0]})
-              </option>
-            ))}
-          </optgroup>
-        )}
-      </select>
-      {(allOption || selectedEvent?.slug) && (
-        <div className="flex items-center justify-center gap-4">
-          {allOption && (
-            <button
-              type="button"
-              onClick={() => allOption.onChange(!allOption.active)}
-              className="btn-gold-outline text-xs !px-4 !py-1.5 whitespace-nowrap"
-            >
-              {allOption.active ? allOption.backLabel : allOption.buttonLabel}
-            </button>
+      <div className="relative">
+        <select
+          value={allOption?.active ? ALL_VALUE : selectedEventId}
+          onChange={handleChange}
+          // Room on the right for the edit icon, which sits inside the box beside the arrow
+          className="text-center !pl-10 !pr-20 truncate"
+        >
+          {allOption && <option value={ALL_VALUE}>{allOption.label}</option>}
+          {upcomingEvents.length > 0 && (
+            <optgroup label={t('✨ Kommande Event', '✨ Upcoming Events')}>
+              {upcomingEvents.map((evt) => (
+                <option key={evt.id} value={evt.id}>
+                  {evt.status === 'draft' ? `${t('Utkast', 'Draft')}: ` : ''}
+                  {evt.title} ({evt.event_start?.split('T')[0] ?? t('datum ej satt', 'no date yet')}
+                  )
+                </option>
+              ))}
+            </optgroup>
           )}
-          {selectedEvent?.slug && !allOption?.active && (
-            <Link
-              to={`/admin/event-editor/${selectedEvent.slug}`}
-              className="text-xs text-foreground/50 hover:text-accent underline"
-            >
-              {t('Redigera eventet', 'Edit the event')}
-            </Link>
+          {archivedEvents.length > 0 && (
+            <optgroup label={t('📜 Arkiverade Event', '📜 Archived Events')}>
+              {archivedEvents.map((evt) => (
+                <option key={evt.id} value={evt.id}>
+                  {evt.title} ({evt.event_start?.split('T')[0]})
+                </option>
+              ))}
+            </optgroup>
           )}
-        </div>
+        </select>
+        {selectedEvent?.slug && !allOption?.active && (
+          <Link
+            to={`/admin/event-editor/${selectedEvent.slug}`}
+            title={t('Redigera eventet', 'Edit the event')}
+            aria-label={t('Redigera eventet', 'Edit the event')}
+            className="absolute right-10 top-1/2 -translate-y-1/2 p-1.5 rounded text-accent hover:bg-accent hover:text-black transition-colors"
+          >
+            <Pencil className="h-4 w-4" />
+          </Link>
+        )}
+      </div>
+      {allOption && (
+        <button
+          type="button"
+          onClick={() => allOption.onChange(!allOption.active)}
+          className="btn-gold-outline text-xs !px-4 !py-1.5 whitespace-nowrap"
+        >
+          {allOption.active ? allOption.backLabel : allOption.buttonLabel}
+        </button>
       )}
     </div>
   )

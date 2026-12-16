@@ -7,9 +7,17 @@ export interface EmailLayoutOptions {
   greetingHtml: string
   bodyHtml: string
   isSv: boolean
+  // Small print under the signature, e.g. an unsubscribe link
+  footerHtml?: string
 }
 
-export const renderEmailHtml = ({ subject, greetingHtml, bodyHtml, isSv }: EmailLayoutOptions) => `
+export const renderEmailHtml = ({
+  subject,
+  greetingHtml,
+  bodyHtml,
+  isSv,
+  footerHtml,
+}: EmailLayoutOptions) => `
   <!DOCTYPE html>
   <html>
   <head>
@@ -47,6 +55,7 @@ export const renderEmailHtml = ({ subject, greetingHtml, bodyHtml, isSv }: Email
           <p style="color: #5c5252; font-size: 12px; margin: 0; letter-spacing: 0.5px;">
             ✦ TIP THE VELVET — GOTHENBURG ✦
           </p>
+          ${footerHtml ?? ''}
         </td>
       </tr>
     </table>

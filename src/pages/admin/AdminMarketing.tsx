@@ -24,82 +24,20 @@ import {
 } from '@/services/marketingService'
 import {
   POST_SCHEDULE,
-  computeSuggestedDate,
+  computeScheduledDate,
   toLocalIsoDate,
   type PostScheduleItem,
 } from '@/lib/marketingSchedule'
+import { CastingEmails } from '@/components/admin/marketing/CastingEmails'
 import { EventAssetPanel } from '@/components/admin/marketing/EventAssetPanel'
 import { ArtistOverviewCard } from '@/components/admin/marketing/ArtistOverviewCard'
 import { EntertainerOverviewCard } from '@/components/admin/marketing/EntertainerOverviewCard'
 import { getEventEntertainers, type EventEntertainer } from '@/services/entertainerService'
 import { StandardPostRow } from '@/components/admin/marketing/StandardPostRow'
-import { buildSaveTheDateText } from '@/components/admin/marketing/SaveTheDateCard'
-import { buildArtistsSoonText } from '@/components/admin/marketing/ArtistsSoonCard'
-import { buildFacebookEventText } from '@/components/admin/marketing/FacebookEventCard'
-import { buildCastingCallOpenText } from '@/components/admin/marketing/CastingCallOpenCard'
-import { buildCastingCallClosedText } from '@/components/admin/marketing/CastingCallClosedCard'
-import { buildTicketCountdownText } from '@/components/admin/marketing/TicketCountdownCard'
-import { buildTicketReleaseText } from '@/components/admin/marketing/TicketReleaseCard'
-import { buildArtistsAllTogetherText } from '@/components/admin/marketing/ArtistsAllTogetherCard'
-import { buildVolunteersNeededText } from '@/components/admin/marketing/VolunteersNeededCard'
-import { buildPinterestBoardText } from '@/components/admin/marketing/PinterestBoardCard'
-import { buildSponsorsSalesTableText } from '@/components/admin/marketing/SponsorsSalesTableCard'
-import { buildContestText } from '@/components/admin/marketing/ContestCard'
-import { buildPhotoCornerText } from '@/components/admin/marketing/PhotoCornerCard'
-import { buildVenueRulesText } from '@/components/admin/marketing/VenueRulesCard'
-import { buildEveningScheduleText } from '@/components/admin/marketing/EveningScheduleCard'
-import { buildOneWeekLeftText } from '@/components/admin/marketing/OneWeekLeftCard'
-import { buildShareLikeInviteText } from '@/components/admin/marketing/ShareLikeInviteCard'
-import { buildEveningScheduleReminderText } from '@/components/admin/marketing/EveningScheduleReminderCard'
-import { buildLetsGoText } from '@/components/admin/marketing/LetsGoCard'
-import { buildThankYouText } from '@/components/admin/marketing/ThankYouCard'
-import { buildPhotosSharedText } from '@/components/admin/marketing/PhotosSharedCard'
-import { buildEvaluationText } from '@/components/admin/marketing/EvaluationCard'
+import { buildPostText, sortArtistsForReveal } from '@/components/admin/marketing/postText'
+import { NewsletterBuilder } from '@/components/admin/marketing/NewsletterBuilder'
 import { CustomPostForm } from '@/components/admin/marketing/CustomPostForm'
 import { CustomPostRow } from '@/components/admin/marketing/CustomPostRow'
-
-// Post types whose template only needs plain EventMarketingData. artists_all_together,
-// contest, sponsors_sales_table, one_week_left, lets_go, and thank_you all need more (performers
-// and/or sponsorRows) — handled in buildGenerateTextFor below instead of this generic
-// lookup.
-const TEMPLATE_BUILDERS: Partial<
-  Record<FixedMarketingPostType, (event: EventMarketingData) => string>
-> = {
-  save_the_date: buildSaveTheDateText,
-  artists_soon: buildArtistsSoonText,
-  facebook_event: buildFacebookEventText,
-  casting_call_open: buildCastingCallOpenText,
-  casting_call_closed: buildCastingCallClosedText,
-  ticket_countdown: buildTicketCountdownText,
-  ticket_release: buildTicketReleaseText,
-  volunteers_needed: buildVolunteersNeededText,
-  pinterest_board: buildPinterestBoardText,
-  photo_corner: buildPhotoCornerText,
-  venue_rules: buildVenueRulesText,
-  evening_schedule: buildEveningScheduleText,
-  share_like_invite: buildShareLikeInviteText,
-  evening_schedule_reminder: buildEveningScheduleReminderText,
-  evaluation: buildEvaluationText,
-  photos_shared: buildPhotosSharedText,
-}
-
-const ROLE_REVEAL_PRIORITY: Record<AdminEventPerformerRow['lineup_role'], number> = {
-  host: 0,
-  headliner: 1,
-  performer: 2,
-}
-
-// reveal_date is the actual control lever — set one and that artist moves to exactly where
-// it belongs chronologically, letting the board choose reveal order directly. Headliner/
-// host only act as the *default* ordering for whoever doesn't have a date set yet (a
-// dated artist always outranks an undated one, regardless of role).
-const sortArtistsForReveal = (rows: AdminEventPerformerRow[]): AdminEventPerformerRow[] =>
-  [...rows].sort((a, b) => {
-    if (a.reveal_date && b.reveal_date) return a.reveal_date.localeCompare(b.reveal_date)
-    if (a.reveal_date) return -1
-    if (b.reveal_date) return 1
-    return ROLE_REVEAL_PRIORITY[a.lineup_role] - ROLE_REVEAL_PRIORITY[b.lineup_role]
-  })
 
 const EMPTY_FIXED_POST: FixedMarketingPost = { isPosted: false, content: null, postDate: null }
 
@@ -207,34 +145,6 @@ export const AdminMarketing = () => {
     setEventData((prev) => (prev ? { ...prev, hashtags: newHashtags } : prev))
   }
 
-  // Post types needing more than plain EventMarketingData (performers and/or sponsorRows) —
-  // a switch instead of nested ternaries once there were enough of these to make the
-  // ternary chain hard to follow. Direct feedback 2026-09-22.
-  const buildGenerateTextFor = (
-    item: PostScheduleItem,
-    event: EventMarketingData
-  ): (() => string) | null => {
-    switch (item.type) {
-      case 'artists_all_together':
-        return () => buildArtistsAllTogetherText(event, sortArtistsForReveal(performers))
-      case 'sponsors_sales_table':
-        return () => buildSponsorsSalesTableText(event, sponsorRows)
-      case 'contest':
-        return () => buildContestText(event, sponsorRows)
-      case 'one_week_left':
-        return () => buildOneWeekLeftText(event, sortArtistsForReveal(performers))
-      case 'thank_you':
-        return () =>
-          buildThankYouText(event, sortArtistsForReveal(performers), entertainers, sponsorRows)
-      case 'lets_go':
-        return () => buildLetsGoText(event, sortArtistsForReveal(performers), sponsorRows)
-      default: {
-        const builder = TEMPLATE_BUILDERS[item.type]
-        return builder ? () => builder(event) : null
-      }
-    }
-  }
-
   // One schedule item's row — pulled out of the old single `.map()` so both columns of the
   // split layout below can render individual rows by type (artists_soon/
   // artists_all_together move into the Artists column) without duplicating this lookup
@@ -243,9 +153,8 @@ export const AdminMarketing = () => {
   const effectiveDateIso = (item: PostScheduleItem): string | null => {
     const saved = postRecords[item.type].postDate
     if (saved) return saved
-    return eventData?.eventStart
-      ? toLocalIsoDate(computeSuggestedDate(eventData.eventStart, item.offset))
-      : null
+    const date = eventData ? computeScheduledDate(item, eventData) : null
+    return date ? toLocalIsoDate(date) : null
   }
 
   // Schedule order, re-sorted by effective date so changing a row's date moves it in the list.
@@ -258,10 +167,10 @@ export const AdminMarketing = () => {
     })
 
   const renderPostRow = (item: PostScheduleItem) => {
-    const suggestedDate = eventData?.eventStart
-      ? computeSuggestedDate(eventData.eventStart, item.offset)
+    const suggestedDate = eventData ? computeScheduledDate(item, eventData) : null
+    const generateText = eventData
+      ? () => buildPostText(item.type, { event: eventData, performers, sponsorRows, entertainers })
       : null
-    const generateText = eventData ? buildGenerateTextFor(item, eventData) : null
     const record = postRecords[item.type]
 
     return (
@@ -344,8 +253,15 @@ export const AdminMarketing = () => {
       </div>
 
       {activeTab === 'emails' && (
-        <div className="max-w-5xl mx-auto mt-8 text-center text-sm text-foreground/60">
-          {t('Mailmallarna kommer hit.', 'Email templates will live here.')}
+        <div className="max-w-5xl mx-auto mt-8 space-y-8">
+          {selectedEventId && <CastingEmails />}
+          {eventData && !loading && (
+            <NewsletterBuilder
+              key={selectedEventId}
+              sources={{ event: eventData, performers, sponsorRows, entertainers }}
+              postRecords={postRecords}
+            />
+          )}
         </div>
       )}
 

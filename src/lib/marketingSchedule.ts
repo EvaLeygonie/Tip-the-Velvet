@@ -9,6 +9,12 @@ export interface PostScheduleItem {
   labelSv: string
   labelEng: string
   hasTemplate: boolean
+  // The early posts follow the event's Reveal Date (the day the website goes live with the new
+  // event) instead of the show date, so they land in the right place however late the reveal is.
+  // Used when the event has a reveal date; otherwise the show-date offset above is the fallback.
+  revealOffset?: PostOffset
+  // The casting posts use the casting call's own dates from the event editor when they are set
+  castingDate?: 'start' | 'deadline'
 }
 
 // The board's real posting calendar. Host/Headliner/Artist reveals are deliberately not
@@ -18,6 +24,7 @@ export const POST_SCHEDULE: PostScheduleItem[] = [
   {
     type: 'save_the_date',
     offset: { unit: 'months', amount: -6 },
+    revealOffset: { unit: 'days', amount: 0 },
     labelSv: 'Save the Date & temareveal',
     labelEng: 'Save the Date & theme reveal',
     hasTemplate: true,
@@ -25,6 +32,7 @@ export const POST_SCHEDULE: PostScheduleItem[] = [
   {
     type: 'facebook_event',
     offset: { unit: 'months', amount: -5.5 },
+    revealOffset: { unit: 'days', amount: 14 },
     labelSv: 'Facebook-event (+ Darkside)',
     labelEng: 'Facebook event (+ Darkside)',
     hasTemplate: true,
@@ -32,6 +40,9 @@ export const POST_SCHEDULE: PostScheduleItem[] = [
   {
     type: 'casting_call_open',
     offset: { unit: 'months', amount: -5 },
+    // A week of teasing first, so people have time to take in the theme
+    revealOffset: { unit: 'weeks', amount: 1 },
+    castingDate: 'start',
     labelSv: 'Casting call öppnar',
     labelEng: 'Casting call opens',
     hasTemplate: true,
@@ -39,6 +50,9 @@ export const POST_SCHEDULE: PostScheduleItem[] = [
   {
     type: 'casting_call_closed',
     offset: { unit: 'months', amount: -3.5 },
+    // Open for six weeks
+    revealOffset: { unit: 'weeks', amount: 7 },
+    castingDate: 'deadline',
     labelSv: 'Casting call stänger',
     labelEng: 'Casting call closes',
     hasTemplate: true,
@@ -175,7 +189,9 @@ export const POST_SCHEDULE: PostScheduleItem[] = [
 // count), plain day math for weeks/days. Half-month amounts (5.5, 3.5, 2.5) are handled by
 // splitting into whole months + 15 days.
 export const computeSuggestedDate = (eventStart: string, offset: PostOffset): Date => {
-  const date = new Date(eventStart)
+  // A bare date ('2026-12-25', like the Reveal Date) gets a midday time so no timezone can move it
+  // to the neighbouring day.
+  const date = new Date(eventStart.length === 10 ? `${eventStart}T12:00:00` : eventStart)
 
   if (offset.unit === 'months') {
     const wholeMonths = Math.trunc(offset.amount)
@@ -188,6 +204,25 @@ export const computeSuggestedDate = (eventStart: string, offset: PostOffset): Da
   const days = offset.unit === 'weeks' ? offset.amount * 7 : offset.amount
   date.setDate(date.getDate() + days)
   return date
+}
+
+// The suggested date for one schedule item: from the reveal date when the item has a reveal offset
+// and the event has a reveal date, otherwise from the show date. Null with neither.
+export const computeScheduledDate = (
+  item: PostScheduleItem,
+  event: {
+    eventStart: string | null
+    revealDate: string | null
+    castingCallStart?: string | null
+    castingCallDeadline?: string | null
+  }
+): Date | null => {
+  const casting = item.castingDate === 'start' ? event.castingCallStart : event.castingCallDeadline
+  if (item.castingDate && casting) return computeSuggestedDate(casting, { unit: 'days', amount: 0 })
+  if (item.revealOffset && event.revealDate) {
+    return computeSuggestedDate(event.revealDate, item.revealOffset)
+  }
+  return event.eventStart ? computeSuggestedDate(event.eventStart, item.offset) : null
 }
 
 // YYYY-MM-DD in local time, for feeding a Date into a date input's `value` — deliberately
