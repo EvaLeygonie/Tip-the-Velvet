@@ -6,15 +6,21 @@ import { toast } from 'sonner'
 import { Lock, Mail, ArrowLeft } from 'lucide-react'
 import { AuthLayout } from '@/components/admin/AuthLayout'
 import { PasswordInput } from '@/components/admin/PasswordInput'
+import { TurnstileWidget } from '@/components/admin/TurnstileWidget'
+
+// Public key for the robot check. Without it, the login page works without the check.
+const TURNSTILE_SITE_KEY = import.meta.env.VITE_TURNSTILE_SITE_KEY as string | undefined
 
 export const AdminLogin = () => {
-  const { t } = useLanguage()
+  const { t, language } = useLanguage()
   const navigate = useNavigate()
   const [searchParams] = useSearchParams()
 
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [isLoading, setIsLoading] = useState(false)
+  const [captchaToken, setCaptchaToken] = useState<string | null>(null)
+  const [attempt, setAttempt] = useState(0)
 
   const handleLogin = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault()
@@ -24,6 +30,7 @@ export const AdminLogin = () => {
       const { error } = await supabase.auth.signInWithPassword({
         email,
         password,
+        options: { captchaToken: captchaToken ?? undefined },
       })
 
       if (error) throw error
@@ -47,6 +54,11 @@ export const AdminLogin = () => {
           errorMessage = t('Fel e-post eller lösenord', 'Invalid email or password')
         } else if (msg === 'Email not confirmed') {
           errorMessage = t('E-postadressen är inte bekräftad', 'Email not confirmed')
+        } else if (msg.toLowerCase().includes('captcha')) {
+          errorMessage = t(
+            'Robotkontrollen misslyckades. Försök igen.',
+            'The robot check failed. Please try again.'
+          )
         } else if (msg.includes('rate limit')) {
           errorMessage = t(
             'För många inloggningsförsök. Vänta en stund.',
@@ -58,6 +70,9 @@ export const AdminLogin = () => {
       toast.error(`${t('Inloggning misslyckades', 'Login failed')}: ${errorMessage}`)
     } finally {
       setIsLoading(false)
+      // A token only works once
+      setCaptchaToken(null)
+      setAttempt((n) => n + 1)
     }
   }
 
@@ -99,7 +114,28 @@ export const AdminLogin = () => {
           </div>
         </div>
 
-        <button type="submit" disabled={isLoading} className="btn-gold w-full">
+        {TURNSTILE_SITE_KEY && (
+          <TurnstileWidget
+            key={attempt}
+            siteKey={TURNSTILE_SITE_KEY}
+            language={language === 'sv' ? 'sv' : 'en'}
+            onToken={setCaptchaToken}
+            onLoadError={() =>
+              toast.error(
+                t(
+                  'Robotkontrollen kunde inte laddas. Ladda om sidan.',
+                  'The robot check could not load. Reload the page.'
+                )
+              )
+            }
+          />
+        )}
+
+        <button
+          type="submit"
+          disabled={isLoading || (!!TURNSTILE_SITE_KEY && !captchaToken)}
+          className="btn-gold w-full"
+        >
           {isLoading
             ? t('Öppnar ridån...', 'Opening the curtain...')
             : t('Lyft på ridån', 'Enter backstage')}
