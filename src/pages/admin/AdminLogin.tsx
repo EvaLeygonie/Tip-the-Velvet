@@ -120,12 +120,13 @@ export const AdminLogin = () => {
             siteKey={TURNSTILE_SITE_KEY}
             language={language === 'sv' ? 'sv' : 'en'}
             onToken={setCaptchaToken}
-            onLoadError={() =>
+            onError={() =>
               toast.error(
                 t(
-                  'Robotkontrollen kunde inte laddas. Ladda om sidan.',
-                  'The robot check could not load. Reload the page.'
-                )
+                  'Robotkontrollen fungerar inte just nu. Ladda om sidan.',
+                  'The robot check is not working right now. Reload the page.'
+                ),
+                { id: 'turnstile' }
               )
             }
           />
@@ -134,7 +135,7 @@ export const AdminLogin = () => {
         <button
           type="submit"
           disabled={isLoading || (!!TURNSTILE_SITE_KEY && !captchaToken)}
-          className="btn-gold w-full"
+          className="btn-gold w-full disabled:opacity-60"
         >
           {isLoading
             ? t('Öppnar ridån...', 'Opening the curtain...')

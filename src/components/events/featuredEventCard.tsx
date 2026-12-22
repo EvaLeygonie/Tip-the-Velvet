@@ -1,4 +1,4 @@
-import { Calendar, MapPin, Sparkles, Info } from 'lucide-react'
+import { Calendar, MapPin, Sparkles, Info, Pencil } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import CloudinaryImage from '@/components/CloudinaryImage'
 import type { Event } from '@/types/types'
@@ -47,9 +47,19 @@ export const FeaturedEventCard = ({ event }: { event: Event }) => {
   return (
     <div className="featured-card-shell p-4 sm:p-6 md:p-10 group relative" style={glowVars}>
       {event.status === 'draft' && (
-        <span className="absolute top-3 right-3 z-10 text-xs px-2 py-0.5 rounded-full border border-amber-500/40 bg-black/60 text-amber-400">
-          {t('Utkast – syns bara för admin', 'Draft – only visible to admins')}
-        </span>
+        <div className="absolute top-3 right-3 z-10 flex items-center gap-2">
+          <span className="text-xs px-2 py-0.5 rounded-full border border-amber-500/40 bg-black/60 text-amber-400">
+            {t('Utkast – syns bara för admin', 'Draft – only visible to admins')}
+          </span>
+          <Link
+            to={`/admin/event-editor/${event.slug}`}
+            title={t('Redigera eventet', 'Edit the event')}
+            aria-label={t('Redigera eventet', 'Edit the event')}
+            className="p-1.5 rounded-full border border-amber-500/40 bg-black/60 text-amber-400 hover:bg-amber-400 hover:text-black transition-colors"
+          >
+            <Pencil className="h-3.5 w-3.5" />
+          </Link>
+        </div>
       )}
       <div className="flex flex-col md:flex-row items-center gap-8 md:gap-16">
         {/* Image Container */}
@@ -64,8 +74,9 @@ export const FeaturedEventCard = ({ event }: { event: Event }) => {
               <div className="w-full h-full overflow-hidden">
                 <CloudinaryImage
                   publicId={event.image_id}
-                  width={600}
-                  height={600}
+                  width={1080}
+                  height={1080}
+                  quality="auto"
                   alt={event.title}
                   className="media-cover transform group-hover:scale-105 transition-transform duration-1000 ease-out"
                 />

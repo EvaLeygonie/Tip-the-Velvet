@@ -95,8 +95,9 @@ export const EventScheduleFlipCard = ({
             {imageId ? (
               <CloudinaryImage
                 publicId={imageId}
-                width={500}
-                height={500}
+                width={900}
+                height={900}
+                quality="auto"
                 alt=""
                 className="media-cover"
               />

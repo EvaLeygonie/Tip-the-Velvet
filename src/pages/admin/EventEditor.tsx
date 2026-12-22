@@ -356,7 +356,8 @@ export const EventEditor = () => {
   const liveSlug = formData.slug || createSlug(formData.title || '')
 
   return (
-    <div className="page-standard">
+    <div className="page-shell">
+      <div className="bg-glow-spot" />
       <div className="editor-container">
         <FloatingBackLink
           to={slug ? `/events/event/${slug}` : '/events'}
@@ -367,6 +368,7 @@ export const EventEditor = () => {
           <h1>{slug ? t('Redigera Event', 'Edit Event') : t('Skapa Event', 'Create Event')}</h1>
           <div className="hidden md:block"></div>
         </div>
+        <div className="gold-divider" />
 
         <header className="flex flex-col lg:flex-row justify-between items-stretch gap-8 text-left">
           <div className="flex-1 flex flex-col justify-between gap-6">

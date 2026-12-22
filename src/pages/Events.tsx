@@ -71,7 +71,8 @@ export const Events = () => {
           'Upcoming and past burlesque shows from Tip the Velvet in Gothenburg. Get tickets and browse our archive.'
         )}
       />
-      <div className="page-standard">
+      <div className="page-shell">
+        <div className="bg-glow-spot" />
         <div>
           <div className="section-header-triad">
             <div className="hidden md:block"></div>

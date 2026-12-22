@@ -625,10 +625,15 @@ export const BookedArtistForm: React.FC<BookedArtistFormProps> = ({
     <div className="space-y-6">
       <div className="gold-divider" />
 
-      <p className="subtitle">
+      <p className="subtitle !text-sm md:!text-base !text-foreground/65">
         {t(
-          'Här kan du se och uppdatera information inför eventet. Du kan komma tillbaka till denna länk när som helst.',
-          'Here you can see and update your information for the event. You can return to this link anytime.'
+          'Här kan du se och uppdatera information inför eventet.',
+          'Here you can see and update your information for the event.'
+        )}
+        <br />
+        {t(
+          'Du kan komma tillbaka till denna länk när som helst.',
+          'You can return to this link anytime.'
         )}
       </p>
 

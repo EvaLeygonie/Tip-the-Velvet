@@ -729,6 +729,15 @@ body {
     @apply !mt-0;
   }
 
+  /* Keep the gap between the page title and the form as tight as on the other pages. */
+  .editor-container > .section-header-triad {
+    @apply !pb-0;
+  }
+
+  .editor-container > .section-header-triad + * {
+    @apply !mt-4;
+  }
+
   .input-slug-inline {
     @apply bg-transparent border-none outline-none text-[10px] font-mono p-0 w-full;
     color: rgba(212, 175, 55, 0.8);
