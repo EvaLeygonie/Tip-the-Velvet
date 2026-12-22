@@ -553,7 +553,7 @@ export const AdminDashboard = () => {
       )}
 
       {draftEvents.length > 0 && (
-        <div className="max-w-5xl mx-auto mt-8 space-y-3">
+        <div className="max-w-md mx-auto mt-8 space-y-3">
           <h2 className="font-decorative text-2xl text-accent text-center whitespace-nowrap">
             {t('Utkast', 'Drafts')}
           </h2>

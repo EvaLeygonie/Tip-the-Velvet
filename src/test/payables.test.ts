@@ -5,6 +5,8 @@ import {
   dueBadge,
   effectiveRoute,
   exceedsPrivateLimit,
+  paidToInYear,
+  payeeNames,
   expectedPayables,
   isGeneratedNote,
   payableStatus,
@@ -407,15 +409,15 @@ describe('summarizeLine', () => {
   it('a personal payment needs no invoice, only an account to pay into', () => {
     const priv = { payment_route: 'private' }
     expect(summarizeLine(line(part(priv))).badge).toBe('details')
-    expect(summarizeLine(line(part({ ...priv, payment_account: '  ' }))).badge).toBe('details')
-    expect(summarizeLine(line(part({ ...priv, payment_account: '1234-5' }))).badge).toBe('topay')
+    expect(summarizeLine(line(part({ ...priv, paid_to: '  ' }))).badge).toBe('details')
+    expect(summarizeLine(line(part({ ...priv, paid_to: 'Alex Andersson' }))).badge).toBe('topay')
     // a file does not replace the account
     expect(summarizeLine(line(part({ ...priv, files: [{}] }))).badge).toBe('details')
     // one part that still needs an invoice keeps the line waiting for it
     expect(
       summarizeLine(
         line(
-          part({ ...priv, payment_account: '1234-5' }),
+          part({ ...priv, paid_to: 'Alex Andersson' }),
           part({ id: 't', payment_route: 'invoice' })
         )
       ).badge
@@ -556,5 +558,24 @@ describe('dueBadge', () => {
     expect(
       dueBadge(line(part({ due_on: '2026-11-12', payment_route: 'receipt' })), '2026-11-10')
     ).toBeNull()
+  })
+})
+
+describe('yearly personal payments', () => {
+  const paid = [
+    { id: 'a', paid_to: 'Alex Andersson', paid_on: '2026-03-01', amount: 500 },
+    { id: 'b', paid_to: 'alex  andersson ', paid_on: '2026-10-24', amount: 300 },
+    { id: 'c', paid_to: 'Alex Andersson', paid_on: null, amount: 999 },
+  ]
+
+  it('adds up what a person was paid that year, ignoring the row itself and unpaid rows', () => {
+    expect(paidToInYear(paid, 'ALEX ANDERSSON', '2026', 'x')).toBe(800)
+    expect(paidToInYear(paid, 'Alex Andersson', '2026', 'a')).toBe(300)
+    expect(paidToInYear(paid, 'Alex Andersson', '2027', 'x')).toBeNull()
+    expect(paidToInYear(paid, '', '2026', 'x')).toBeNull()
+  })
+
+  it('lists each name once', () => {
+    expect(payeeNames(paid)).toHaveLength(1)
   })
 })

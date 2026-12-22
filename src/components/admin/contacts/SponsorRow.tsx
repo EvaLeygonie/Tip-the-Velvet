@@ -38,6 +38,8 @@ interface SponsorRowProps {
   // status for (see AdminContacts.tsx) — sponsors have no "interested" stage, just this.
   isConfirmedForEvent?: boolean
   onConfirmed?: () => void
+  // The upcoming event that the "add to event" popover acts on.
+  actionEventId?: string
 }
 
 export const SponsorRow = ({
@@ -51,6 +53,7 @@ export const SponsorRow = ({
   onCancelNew,
   isConfirmedForEvent,
   onConfirmed,
+  actionEventId,
 }: SponsorRowProps) => {
   const { t } = useLanguage()
   const [showEventPopover, setShowEventPopover] = useState(false)
@@ -270,6 +273,7 @@ export const SponsorRow = ({
               </button>
               {showEventPopover && (
                 <AddToEventPopover
+                  eventId={actionEventId}
                   onClose={() => setShowEventPopover(false)}
                   actions={buildPopoverActions()}
                   onChanged={onConfirmed}

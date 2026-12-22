@@ -1,5 +1,14 @@
 import { useState } from 'react'
-import { ChevronDown, ChevronUp, Mail, CalendarPlus, CircleMinus, Ban } from 'lucide-react'
+import {
+  ChevronDown,
+  ChevronUp,
+  Mail,
+  CalendarPlus,
+  CircleMinus,
+  Ban,
+  Star,
+  TriangleAlert,
+} from 'lucide-react'
 import { toast } from 'sonner'
 import { LanguageMarker, LanguageToggle } from './LanguageToggle'
 import { EntertainerProfileModal } from '@/components/admin/event-plan/EntertainerProfileModal'
@@ -20,6 +29,8 @@ import {
 } from '@/services/contactsService'
 import type { StaffEventStatus } from '@/services/contactsService'
 import type { StaffVolunteers, StaffVolunteerType } from '@/types/types'
+import { StaffHistoryList } from './StaffHistoryList'
+import { hasUnansweredStreak, type StaffHistoryEntry } from '@/lib/staffHistory'
 import { useContactRow } from '@/hooks/useContactRow'
 import { ContactRowFooter } from './ContactRowFooter'
 
@@ -47,6 +58,12 @@ interface StaffVolunteerRowProps {
   // undefined means this person has no relation to that event at all.
   eventStatus?: StaffEventStatus
   onEventStatusChanged?: () => void
+  history?: StaffHistoryEntry[]
+  // The event shown in "Status for" (badges), and whether it has already happened.
+  statusEventId?: string
+  isPastEvent?: boolean
+  // The upcoming event that the "add to event" popover acts on.
+  actionEventId?: string
   // Bulk-select for "email everyone selected" — omitted entirely for draft/new rows, which
   // aren't saved yet and so have nothing to bulk-email.
   selected?: boolean
@@ -63,11 +80,16 @@ export const StaffVolunteerRow = ({
   onCancelNew,
   eventStatus,
   onEventStatusChanged,
+  history = [],
+  statusEventId,
+  isPastEvent = false,
+  actionEventId,
   selected,
   onToggleSelect,
 }: StaffVolunteerRowProps) => {
   const { t, language } = useLanguage()
   const [showEventPopover, setShowEventPopover] = useState(false)
+  const [showHistory, setShowHistory] = useState(false)
   const [profileEventId, setProfileEventId] = useState<string | null>(null)
   const [draft, setDraft] = useState({
     name: row.name,
@@ -79,7 +101,11 @@ export const StaffVolunteerRow = ({
     fee: row.fee != null ? String(row.fee) : '',
     worked_with: row.worked_with ?? false,
     language: row.language,
+    is_favourite: row.is_favourite ?? false,
+    board_note: row.board_note ?? '',
   })
+  // False until docs/staff-star-and-note.sql has been run, so saving never names a missing column.
+  const hasNoteColumns = 'board_note' in row
 
   const { isExpanded, toggle, isSaving, rootRef, save, remove } = useContactRow({
     id: row.id,
@@ -116,10 +142,18 @@ export const StaffVolunteerRow = ({
         fee: draft.fee === '' ? null : Number(draft.fee),
         worked_with: draft.worked_with,
         language: draft.language,
+        ...(hasNoteColumns && {
+          is_favourite: draft.is_favourite,
+          board_note: draft.board_note.trim() || null,
+        }),
       }
     })
 
   const status = eventStatus?.status
+  // A past event's markings are shown but don't steer the buttons, which act on upcoming events.
+  const actionStatus = isPastEvent ? undefined : status
+  const actionContactedAt = isPastEvent ? null : eventStatus?.contactedAt
+  const outcome = history.find((h) => h.eventId === statusEventId)?.outcome
   const rowStatusClass = status ? (EVENT_STATUS_ROW_CLASS[status] ?? '') : ''
 
   // Which actions make sense depends on where this person already stands for the event —
@@ -197,13 +231,13 @@ export const StaffVolunteerRow = ({
   const buildActions = (): PopoverAction[] => {
     // Per feedback: a can't-work/not-needed mark is informational, never a lock — Confirm
     // stays available from every status in case plans change.
-    if (status === 'confirmed') return [confirm, downgradeToInterested, removeFromEvent]
+    if (actionStatus === 'confirmed') return [confirm, downgradeToInterested, removeFromEvent]
     return [markInterested, confirm]
   }
 
   const buildToggleActions = (): ToggleAction[] => {
-    if (status === 'confirmed') return []
-    const contacted = !!eventStatus?.contactedAt
+    if (actionStatus === 'confirmed') return []
+    const contacted = !!actionContactedAt
     return [
       {
         icon: Mail,
@@ -221,34 +255,34 @@ export const StaffVolunteerRow = ({
       {
         icon: CircleMinus,
         label:
-          status === 'not_needed'
+          actionStatus === 'not_needed'
             ? t('Inte aktuell — klicka för att ta bort', 'Not needed — click to remove')
             : t('Inte aktuell', 'Not needed'),
-        isActive: status === 'not_needed',
+        isActive: actionStatus === 'not_needed',
         activeClassName: 'border-amber-400/50 text-amber-300 bg-amber-500/10',
         successMessage:
-          status === 'not_needed'
+          actionStatus === 'not_needed'
             ? t('Markering borttagen.', 'Marking removed.')
             : t('Markerad som inte aktuell.', 'Marked as not needed.'),
         onClick: (eventId) =>
-          status === 'not_needed'
+          actionStatus === 'not_needed'
             ? clearStaffResponseStatus(eventId, row.id)
             : markStaffNotNeeded(eventId, row.id),
       },
       {
         icon: Ban,
         label:
-          status === 'declined'
+          actionStatus === 'declined'
             ? t('Kan inte jobba — klicka för att ta bort', "Can't work — click to remove")
             : t('Kan inte jobba', "Can't work"),
-        isActive: status === 'declined',
+        isActive: actionStatus === 'declined',
         activeClassName: 'border-red-400/50 text-red-300 bg-red-500/10',
         successMessage:
-          status === 'declined'
+          actionStatus === 'declined'
             ? t('Markering borttagen.', 'Marking removed.')
             : t('Markerad som kan inte jobba.', "Marked as can't work."),
         onClick: (eventId) =>
-          status === 'declined'
+          actionStatus === 'declined'
             ? clearStaffResponseStatus(eventId, row.id)
             : markStaffDeclined(eventId, row.id),
       },
@@ -257,7 +291,7 @@ export const StaffVolunteerRow = ({
 
   // The one status without a self-toggling icon — everything else undoes via its own icon.
   const buildClearAction = (): PopoverAction | undefined => {
-    if (status !== 'interested') return undefined
+    if (actionStatus !== 'interested') return undefined
     return {
       label: t('Ta bort markering', 'Remove marking'),
       variant: 'negative',
@@ -293,6 +327,19 @@ export const StaffVolunteerRow = ({
             <div className="truncate">
               <div className="font-decorative text-base text-foreground tracking-wide truncate flex items-center gap-1.5">
                 <span className="truncate">{row.name || t('(Namnlös)', '(Unnamed)')}</span>
+                {row.is_favourite && (
+                  <span
+                    title={t('Toppen att jobba med', 'Great to work with')}
+                    className="shrink-0"
+                  >
+                    <Star className="h-3.5 w-3.5 fill-accent text-accent" />
+                  </span>
+                )}
+                {outcome === 'no_answer' && (
+                  <span className="shrink-0 not-italic font-body font-semibold text-[10px] text-orange-400">
+                    {t('Inget svar', 'No answer')}
+                  </span>
+                )}
                 {status === 'confirmed' && (
                   <span className="shrink-0 not-italic font-body font-semibold text-[10px] text-green-400">
                     {t('Bekräftad', 'Confirmed')}
@@ -354,7 +401,17 @@ export const StaffVolunteerRow = ({
             <span className="block">{row.fee != null ? `${row.fee} SEK` : '—'}</span>
           </div>
 
-          <div className="col-span-6 sm:col-span-1 text-sm">
+          <div className="col-span-6 sm:col-span-1 text-sm flex items-center gap-1.5">
+            {hasUnansweredStreak(history) && (
+              <span
+                title={t(
+                  'Har inte svarat de tre senaste gångerna',
+                  'Has not answered the last three times'
+                )}
+              >
+                <TriangleAlert className="h-4 w-4 text-yellow-400" />
+              </span>
+            )}
             {row.worked_with && (
               <span
                 title={t('Har jobbat med oss förut', 'Has worked with us before')}
@@ -405,6 +462,7 @@ export const StaffVolunteerRow = ({
               </button>
               {showEventPopover && (
                 <AddToEventPopover
+                  eventId={actionEventId}
                   onClose={() => setShowEventPopover(false)}
                   actions={buildActions()}
                   toggleActions={buildToggleActions()}
@@ -492,28 +550,80 @@ export const StaffVolunteerRow = ({
             </div>
           </div>
 
-          <div className="flex items-center gap-4">
-            <label className="flex items-center gap-2 text-sm text-foreground/80 cursor-pointer">
-              <input
-                type="checkbox"
-                checked={draft.worked_with}
-                onChange={(e) => setDraft({ ...draft, worked_with: e.target.checked })}
-                className="h-4 w-4 accent-accent"
+          {hasNoteColumns && (
+            <div className="space-y-1">
+              <label className="form-label-gold block">
+                {t('Styrelsens anteckning', 'Board note')}
+              </label>
+              <textarea
+                value={draft.board_note}
+                onChange={(e) => setDraft({ ...draft, board_note: e.target.value })}
+                className="velvet-textarea h-20 resize-none"
               />
-              {t('Har jobbat med oss förut', 'Has worked with us before')}
-            </label>
-            <span className="text-xs text-foreground/40 flex items-center gap-1.5">
-              {row.agreed_to_terms
-                ? `✓ ${t('Samtycke godkänt', 'Consent given')}`
-                : `— ${t('Inget samtycke registrerat', 'No consent on record')}`}
-            </span>
-            <div className="ml-auto">
+            </div>
+          )}
+
+          {/* Equal outer columns keep the checkboxes in the true middle of the row */}
+          <div className="grid grid-cols-1 sm:grid-cols-[1fr_auto_1fr] items-center justify-items-center gap-3">
+            <div className="sm:justify-self-start">
+              {!isNew && (
+                <button
+                  type="button"
+                  onClick={() => setShowHistory((open) => !open)}
+                  aria-expanded={showHistory}
+                  className="form-label-gold flex items-center gap-1 hover:text-accent"
+                >
+                  {t('Historik', 'History')}
+                  {showHistory ? (
+                    <ChevronUp className="h-4 w-4" />
+                  ) : (
+                    <ChevronDown className="h-4 w-4" />
+                  )}
+                </button>
+              )}
+            </div>
+            <div className="flex flex-wrap items-center justify-center gap-x-6 gap-y-2">
+              <label className="flex items-center gap-2 text-sm text-foreground/80 cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={draft.worked_with}
+                  onChange={(e) => setDraft({ ...draft, worked_with: e.target.checked })}
+                  className="h-4 w-4 accent-accent"
+                />
+                {t('Har jobbat med oss förut', 'Has worked with us before')}
+              </label>
+              {hasNoteColumns && (
+                <label className="flex items-center gap-2 text-sm text-foreground/80 cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={draft.is_favourite}
+                    onChange={(e) => setDraft({ ...draft, is_favourite: e.target.checked })}
+                    className="h-4 w-4 accent-accent"
+                  />
+                  {t('Toppen att jobba med', 'Great to work with')}
+                </label>
+              )}
+              {!row.agreed_to_terms && (
+                <span className="text-xs text-foreground/40">
+                  — {t('Inget samtycke registrerat', 'No consent on record')}
+                </span>
+              )}
+            </div>
+            <div className="sm:justify-self-end">
               <LanguageToggle
                 value={draft.language}
                 onChange={(language) => setDraft({ ...draft, language })}
               />
             </div>
           </div>
+
+          {showHistory && (
+            <StaffHistoryList
+              staffId={row.id}
+              history={history}
+              onChanged={() => onEventStatusChanged?.()}
+            />
+          )}
 
           <ContactRowFooter
             isNew={isNew}

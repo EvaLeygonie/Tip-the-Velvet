@@ -81,7 +81,7 @@ export default async (request: Request) => {
         'Content-Type': 'application/json',
       },
       body: JSON.stringify({
-        from: `${fromName ?? 'Tip the Velvet Casting'} <no-reply@tipthevelvet.nu>`,
+        from: `${fromName ?? 'Tip the Velvet Casting'} <info@tipthevelvet.nu>`,
         to: [to],
         reply_to: 'velvet.gbg@gmail.com',
         subject: subject,

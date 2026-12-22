@@ -3,7 +3,6 @@ import { useLanguage } from '@/contexts/LanguageContext'
 import type { CreateStaffVolunteerInput, StaffVolunteerType, Event } from '@/types/types'
 import {
   submitJoinApplication,
-  submitStaffEventInterest,
   sendApplicationConfirmationEmail,
 } from '@/services/applicationService'
 import { getNearestUpcomingEvent } from '@/services/eventService'
@@ -102,15 +101,10 @@ export const JoinUsCard = () => {
     const applicantLanguage = language
 
     try {
-      const created = await submitJoinApplication(payload)
-
-      if (interestedInEvent && nearestEvent?.staff_recruitment_open) {
-        try {
-          await submitStaffEventInterest(nearestEvent.id, created.id)
-        } catch (err) {
-          console.error('Kunde inte spara eventintresse:', err)
-        }
-      }
+      await submitJoinApplication(
+        payload,
+        interestedInEvent && nearestEvent?.staff_recruitment_open ? nearestEvent.id : null
+      )
 
       setFormData({
         name: '',

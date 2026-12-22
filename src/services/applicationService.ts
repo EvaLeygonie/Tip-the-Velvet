@@ -19,6 +19,7 @@ export const getEventWithCasting = async (): Promise<Event[]> => {
     .from('events')
     .select('*')
     .eq('has_casting_call', true)
+    .eq('status', 'published')
     .order('casting_call_deadline', { ascending: false })
 
   if (error) throw error
@@ -91,30 +92,43 @@ export const submitCastingApplication = async (
 // publicly readable), so .select() after insert would fail: PostgREST reads the row back
 // to return it, and that read gets rejected by RLS even though the insert itself was fine.
 // Generating the id client-side sidesteps needing a read-back at all.
+// Someone who already applied (same name and email) has their record updated instead of being
+// duplicated or turned away, and their interest is added to the event. The database does it,
+// see docs/volunteer-reapply.sql, because the public may not read or update contacts.
 export const submitJoinApplication = async (
-  application: CreateStaffVolunteerInput
-): Promise<{ id: string }> => {
-  const id = crypto.randomUUID()
-  const { error } = await supabase.from('staff_volunteers').insert({ ...application, id })
+  application: CreateStaffVolunteerInput,
+  eventId: string | null
+): Promise<void> => {
+  const { error } = await supabase.rpc('submit_join_application', {
+    p_name: application.name,
+    p_email: application.email ?? '',
+    p_phone: application.phone ?? '',
+    p_role: application.role ?? 'volunteer',
+    p_role_details: application.role_details ?? '',
+    p_link: application.link ?? '',
+    p_language: application.language ?? 'sv',
+    p_event_id: eventId ?? undefined,
+  })
 
-  if (error) throw error
-  return { id }
+  if (!error) return
+  // PGRST202: the function isn't in the database yet, so save the way the form used to.
+  if (error.code !== 'PGRST202') throw error
+
+  const id = crypto.randomUUID()
+  const insert = await supabase.from('staff_volunteers').insert({ ...application, id })
+  if (insert.error) throw insert.error
+
+  if (eventId) {
+    // A bonus flag on top of the application, so failing it doesn't fail the submission.
+    const interest = await supabase
+      .from('event_staff_invitations')
+      .insert({ event_id: eventId, staff_id: id, status: 'interested' })
+    if (interest.error) console.error('Kunde inte spara eventintresse:', interest.error)
+  }
 }
 
 export const submitSponsorApplication = async (application: CreateSponsorInput): Promise<void> => {
   const { error } = await supabase.from('sponsors').insert(application)
-
-  if (error) throw error
-}
-
-// Fired only when the applicant opted into the "I'm also interested in [Event]" checkbox
-// on the Join Us form — a bonus flag on top of the standing staff_volunteers application,
-// not core to the submission itself (see JoinUsForm.tsx's non-blocking try/catch around
-// this call).
-export const submitStaffEventInterest = async (eventId: string, staffId: string): Promise<void> => {
-  const { error } = await supabase
-    .from('event_staff_invitations')
-    .insert({ event_id: eventId, staff_id: staffId, status: 'interested' })
 
   if (error) throw error
 }

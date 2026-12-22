@@ -99,7 +99,7 @@ export default async (request: Request) => {
         'Content-Type': 'application/json',
       },
       body: JSON.stringify({
-        from: 'Tip the Velvet <no-reply@tipthevelvet.nu>',
+        from: 'Tip the Velvet <info@tipthevelvet.nu>',
         to: [email],
         reply_to: 'velvet.gbg@gmail.com',
         subject: subject,

@@ -1,3 +1,4 @@
+import { todayIso } from '@/lib/castingStatus'
 import { useState, useEffect, useCallback } from 'react'
 import { useParams, useNavigate } from 'react-router-dom'
 import { supabase } from '@/lib/supabase'
@@ -63,6 +64,8 @@ export const EventEditor = () => {
     boxShadow: formData.glow_color ? `0 0 15px ${glowColor}` : 'none',
   }
 
+  const [loadedStatus, setLoadedStatus] = useState<string | null>(null)
+
   useEffect(() => {
     const loadData = async () => {
       setLoading(true)
@@ -79,6 +82,7 @@ export const EventEditor = () => {
               event_end: data.event_end ? utcToLocal(data.event_end) : null,
             })
             setOldImageId(data.image_id)
+            setLoadedStatus(data.status)
           }
         }
       } catch (err) {
@@ -227,10 +231,25 @@ export const EventEditor = () => {
       subtitle: formData.subtitle || null,
       slug: finalSlug,
       status: formData.status || 'draft',
-      has_casting_call: formData.has_casting_call || false,
+      // Casting dates are what switch a casting call on (there is no separate switch). It is off
+      // once the deadline has passed or the event is archived/cancelled, so saving an old event
+      // never reopens it; the nightly job keeps handling the same days.
+      has_casting_call: (() => {
+        const status = formData.status || 'draft'
+        if (status === 'archived' || status === 'cancelled') return false
+        const deadline = formData.casting_call_deadline
+        if (deadline && deadline < todayIso()) return false
+        return Boolean(formData.casting_call_start || formData.casting_call_deadline)
+      })(),
+
       casting_call_start: formData.casting_call_start || null,
       casting_call_deadline: formData.casting_call_deadline || null,
-      staff_recruitment_open: formData.staff_recruitment_open || false,
+      // Publishing opens the "I'm interested" box on the Join Us form (the nightly job does the
+      // same for events it publishes, and closes it on the event day).
+      staff_recruitment_open:
+        formData.status === 'published' && loadedStatus !== 'published'
+          ? true
+          : formData.staff_recruitment_open || false,
       casting_info_sv: formData.casting_info_sv || null,
       casting_info_eng: formData.casting_info_eng || null,
       description_sv: formData.description_sv || null,
@@ -356,9 +375,9 @@ export const EventEditor = () => {
   const liveSlug = formData.slug || createSlug(formData.title || '')
 
   return (
-    <div className="page-shell">
-      <div className="bg-glow-spot" />
-      <div className="editor-container">
+    <div className="page-shell" style={{ '--glow-color': glowColor } as React.CSSProperties}>
+      <div className="bg-glow-spot bg-glow-spot-tinted" />
+      <div className="editor-container editor-tight">
         <FloatingBackLink
           to={slug ? `/events/event/${slug}` : '/events'}
           label={t('Tillbaka', 'Back')}

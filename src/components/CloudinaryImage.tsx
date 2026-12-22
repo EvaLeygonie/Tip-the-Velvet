@@ -11,6 +11,7 @@ interface CloudinaryImageProps {
   width?: number
   height?: number
   className?: string
+  style?: React.CSSProperties
   alt?: string
   fit?: boolean
   gravityFace?: boolean
@@ -23,6 +24,7 @@ export default function CloudinaryImage({
   width = 800,
   height = 600,
   className,
+  style,
   alt = '',
   fit = false,
   gravityFace = false,
@@ -64,5 +66,7 @@ export default function CloudinaryImage({
     return image
   }, [publicId, width, height, fit, gravityFace, quality])
 
-  return <AdvancedImage cldImg={myImage} className={className} alt={alt} loading="lazy" />
+  return (
+    <AdvancedImage cldImg={myImage} className={className} style={style} alt={alt} loading="lazy" />
+  )
 }

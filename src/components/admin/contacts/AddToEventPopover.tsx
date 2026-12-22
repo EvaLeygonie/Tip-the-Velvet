@@ -86,6 +86,9 @@ interface AddToEventPopoverProps {
   // Lets the Contacts page refresh its status badges/tally after a write here, without
   // this component needing to know how that state is stored.
   onChanged?: () => void
+  // The event picked on the page. Given, the popover acts on that one only, so its buttons
+  // (which reflect that event's status) can never write to a different one.
+  eventId?: string
 }
 
 // A small dialog, not an anchored dropdown — the row it's triggered from has
@@ -98,10 +101,12 @@ export const AddToEventPopover = ({
   toggleActions,
   clearAction,
   onChanged,
+  eventId,
 }: AddToEventPopoverProps) => {
   const { t } = useLanguage()
   const { upcomingEvents, selectedEventId } = useCurrentEvent()
-  const [targetEventId, setTargetEventId] = useState(selectedEventId)
+  const [chosenEventId, setTargetEventId] = useState(selectedEventId)
+  const targetEventId = eventId ?? chosenEventId
   const [isSaving, setIsSaving] = useState(false)
 
   const [pendingAction, setPendingAction] = useState<PopoverAction | null>(null)
@@ -235,7 +240,7 @@ export const AddToEventPopover = ({
 
         <div className="space-y-1.5 text-center">
           <label className="form-label-gold block text-center">{t('Event', 'Event')}</label>
-          {upcomingEvents.length > 1 ? (
+          {!eventId && upcomingEvents.length > 1 ? (
             <select
               value={targetEventId}
               onChange={(e) => setTargetEventId(e.target.value)}
@@ -249,7 +254,8 @@ export const AddToEventPopover = ({
             </select>
           ) : (
             <p className="text-sm text-foreground/80">
-              {upcomingEvents[0]?.title ?? t('Inget kommande event', 'No upcoming event')}
+              {upcomingEvents.find((e) => e.id === (eventId ?? upcomingEvents[0]?.id))?.title ??
+                t('Inget kommande event', 'No upcoming event')}
             </p>
           )}
         </div>

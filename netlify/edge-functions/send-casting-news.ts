@@ -109,7 +109,7 @@ export default async (request: Request): Promise<Response> => {
     const email = (to: string, language: MailLanguage) => {
       const unsubscribe = unsubscribeUrl(to, apiKey)
       return {
-        from: 'Tip the Velvet <no-reply@tipthevelvet.nu>',
+        from: 'Tip the Velvet <info@tipthevelvet.nu>',
         to: [to],
         reply_to: 'velvet.gbg@gmail.com',
         ...renderCastingNews(content!, kind, language, unsubscribe),

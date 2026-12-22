@@ -14,6 +14,7 @@ import type {
   DietaryCategory,
   VolunteerShift,
 } from '@/types/types'
+import { unansweredOutcome, type StaffHistoryEntry } from '@/lib/staffHistory'
 
 //=== READ ===///
 
@@ -93,6 +94,84 @@ export const getStaffEventStatuses = async (
   }
   for (const row of confirmed.data || []) {
     map[row.staff_id] = { status: 'confirmed', contactedAt: map[row.staff_id]?.contactedAt ?? null }
+  }
+  return map
+}
+
+// Supabase returns at most 1000 rows per request, and history grows with every event.
+const PAGE_SIZE = 1000
+const fetchAllRows = async <T>(
+  page: (from: number, to: number) => PromiseLike<{ data: T[] | null; error: unknown }>
+): Promise<T[]> => {
+  const rows: T[] = []
+  for (let from = 0; ; from += PAGE_SIZE) {
+    const { data, error } = await page(from, from + PAGE_SIZE - 1)
+    if (error) throw error
+    rows.push(...(data ?? []))
+    if ((data?.length ?? 0) < PAGE_SIZE) return rows
+  }
+}
+
+// Every event each person has been contacted about or booked for, newest first — keyed by staff_id.
+export const getStaffHistory = async (): Promise<Record<string, StaffHistoryEntry[]>> => {
+  const [events, invitations, roster] = await Promise.all([
+    fetchAllRows((from, to) =>
+      supabase.from('events').select('id, title, event_start').order('id').range(from, to)
+    ),
+    fetchAllRows((from, to) =>
+      supabase
+        .from('event_staff_invitations')
+        .select('staff_id, event_id, status, invited_at')
+        .order('id')
+        .range(from, to)
+    ),
+    fetchAllRows((from, to) =>
+      supabase
+        .from('event_staff_volunteers')
+        .select('staff_id, event_id')
+        .order('id')
+        .range(from, to)
+    ),
+  ])
+
+  const eventById = new Map(events.map((e) => [e.id, e]))
+  const entries = new Map<string, StaffHistoryEntry & { staffId: string }>()
+  const add = (
+    staffId: string,
+    eventId: string,
+    contactedAt: string | null,
+    outcome: StaffHistoryEntry['outcome']
+  ) => {
+    const event = eventById.get(eventId)
+    if (!event) return
+    entries.set(`${staffId}:${eventId}`, {
+      staffId,
+      eventId,
+      eventTitle: event.title,
+      eventStart: event.event_start,
+      contactedAt,
+      outcome,
+    })
+  }
+
+  for (const row of invitations) {
+    if (row.status !== 'invited') {
+      add(row.staff_id, row.event_id, row.invited_at, row.status)
+    } else if (row.invited_at) {
+      const start = eventById.get(row.event_id)?.event_start ?? null
+      add(row.staff_id, row.event_id, row.invited_at, unansweredOutcome(row.invited_at, start))
+    }
+  }
+  // Being on the roster wins over whatever the invitation says.
+  for (const row of roster) {
+    const contactedAt = entries.get(`${row.staff_id}:${row.event_id}`)?.contactedAt ?? null
+    add(row.staff_id, row.event_id, contactedAt, 'confirmed')
+  }
+
+  const map: Record<string, StaffHistoryEntry[]> = {}
+  for (const { staffId, ...entry } of entries.values()) (map[staffId] ??= []).push(entry)
+  for (const list of Object.values(map)) {
+    list.sort((a, b) => (b.eventStart ?? '').localeCompare(a.eventStart ?? ''))
   }
   return map
 }

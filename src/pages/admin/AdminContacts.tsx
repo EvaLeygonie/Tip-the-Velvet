@@ -17,6 +17,7 @@ import {
   getStaffEventStatuses,
   getConfirmedSponsorIds,
   markStaffContacted,
+  getStaffHistory,
 } from '@/services/contactsService'
 import type { StaffEventStatus } from '@/services/contactsService'
 import { getEventVenueId } from '@/services/eventService'
@@ -37,6 +38,8 @@ import {
   sponsorTypeLabel as contactSponsorTypeLabel,
   type Translate,
 } from '@/lib/contactLabels'
+import { hasUnansweredStreak, type StaffHistoryEntry } from '@/lib/staffHistory'
+import { EventPicker } from '@/components/admin/EventPicker'
 import { ContactsToolbar } from '@/components/admin/contacts/ContactsToolbar'
 import {
   ContactMailModal,
@@ -86,6 +89,8 @@ const blankStaff = (): StaffVolunteers => ({
   // consent on record" warning for the seconds before saving.
   agreed_to_terms: true,
   worked_with: null,
+  is_favourite: false,
+  board_note: null,
   language: 'sv',
   created_at: new Date().toISOString(),
 })
@@ -139,7 +144,7 @@ const blankClub = (): Club => ({
 
 export const AdminContacts = () => {
   const { t } = useLanguage()
-  const { upcomingEvents, selectedEventId } = useCurrentEvent()
+  const { upcomingEvents, archivedEvents, selectedEventId } = useCurrentEvent()
   // Other admin pages link straight to a person/sponsor/venue here via
   // navigate(path, { state: { tab, search } }).
   const linkState = useLocation().state as {
@@ -164,9 +169,24 @@ export const AdminContacts = () => {
   const [confirmedSponsorIds, setConfirmedSponsorIds] = useState<Set<string>>(new Set())
   const [statusEventVenueId, setStatusEventVenueId] = useState<string | null>(null)
 
-  // Only an upcoming event can colour the contact lists: once a show is over its markings (interested /
-  // confirmed / contacted) are history, so with no upcoming event the lists stay neutral. Defaults to the
-  // shared selection when that is upcoming, otherwise the next upcoming event.
+  const [staffHistory, setStaffHistory] = useState<Record<string, StaffHistoryEntry[]>>({})
+
+  const refreshStaffHistory = async () => {
+    try {
+      setStaffHistory(await getStaffHistory())
+    } catch (err) {
+      console.error('Kunde inte hämta historik:', err)
+    }
+  }
+
+  useEffect(() => {
+    getStaffHistory()
+      .then(setStaffHistory)
+      .catch((err) => console.error('Kunde inte hämta historik:', err))
+  }, [])
+
+  // Defaults to the shared selection when that is upcoming, otherwise the next upcoming event. Past
+  // events are only shown when picked by hand, so with no upcoming event the lists stay neutral.
   useEffect(() => {
     const syncDefault = () => {
       if (statusEventId) return
@@ -270,6 +290,7 @@ export const AdminContacts = () => {
   const sponsorTypeLabel = (type: SponsorType): string => contactSponsorTypeLabel(t, type)
 
   const refreshStaffEventStatuses = async () => {
+    refreshStaffHistory()
     if (!statusEventId) return
     try {
       const statuses = await getStaffEventStatuses(statusEventId)
@@ -290,20 +311,28 @@ export const AdminContacts = () => {
   }
 
   const statusEvent = upcomingEvents.find((e) => e.id === statusEventId)
-  const interestedCount = Object.values(staffEventStatuses).filter(
-    (s) => s.status === 'interested'
+  const pastStatusEvent = archivedEvents.find((e) => e.id === statusEventId)
+  // Past events can only be picked on the staff tab, so they never colour sponsors or venues.
+  const sponsorIdsShown = pastStatusEvent ? new Set<string>() : confirmedSponsorIds
+  const venueIdShown = pastStatusEvent ? null : statusEventVenueId
+  const confirmedSponsorCount = sponsorIdsShown.size
+  // Emails are always about something still ahead, even while looking back at a past event.
+  const mailEvent = statusEvent ?? upcomingEvents[0]
+  // Board members have their own tab, so they aren't counted with the staff and volunteers.
+  const boardIds = new Set(staffRows.filter((r) => r.role === 'board').map((r) => r.id))
+  const countedStatuses = Object.entries(staffEventStatuses)
+    .filter(([id]) => !boardIds.has(id))
+    .map(([, status]) => status)
+  const noAnswerCount = Object.entries(staffHistory).filter(
+    ([id, list]) =>
+      !boardIds.has(id) &&
+      list.some((h) => h.eventId === statusEventId && h.outcome === 'no_answer')
   ).length
-  const contactedCount = Object.values(staffEventStatuses).filter((s) => s.contactedAt).length
-  const confirmedCount = Object.values(staffEventStatuses).filter(
-    (s) => s.status === 'confirmed'
-  ).length
-  const declinedCount = Object.values(staffEventStatuses).filter(
-    (s) => s.status === 'declined'
-  ).length
-  const notNeededCount = Object.values(staffEventStatuses).filter(
-    (s) => s.status === 'not_needed'
-  ).length
-  const confirmedSponsorCount = confirmedSponsorIds.size
+  const interestedCount = countedStatuses.filter((s) => s.status === 'interested').length
+  const contactedCount = countedStatuses.filter((s) => s.contactedAt).length
+  const confirmedCount = countedStatuses.filter((s) => s.status === 'confirmed').length
+  const declinedCount = countedStatuses.filter((s) => s.status === 'declined').length
+  const notNeededCount = countedStatuses.filter((s) => s.status === 'not_needed').length
 
   // Confirmed first, interested second, no-status third, declined/not-needed last — keeps
   // people who are settled either way (can't work, or we don't need them) out of the way
@@ -318,8 +347,8 @@ export const AdminContacts = () => {
       const status = statuses[id]?.status
       if (status === 'confirmed') return 0
       if (status === 'interested') return 1
-      if (status === 'declined' || status === 'not_needed') return 3
-      return 2
+      if (status === 'declined' || status === 'not_needed') return 4
+      return hasUnansweredStreak(staffHistory[id] ?? []) ? 3 : 2
     }
     return [...rows].sort((a, b) => rank(a.id) - rank(b.id))
   }
@@ -476,7 +505,7 @@ export const AdminContacts = () => {
   // Category + upcoming event, e.g. "Volontär Pandaemonium" — skips the category when there
   // isn't one (venues have no type enum) and skips the event when none is selected yet.
   const buildMailSubject = (category: string | null): string =>
-    [category, statusEvent?.title].filter(Boolean).join(' ')
+    [category, mailEvent?.title].filter(Boolean).join(' ')
 
   // Every Contacts email gets a Swedish and an English draft; the modal sends each recipient
   // the one matching their `language`. `categoryOf` is handed a fixed-language translator so
@@ -571,9 +600,9 @@ export const AdminContacts = () => {
     const staffIds = results
       .filter((r) => r.ok && r.recipient.staffId)
       .map((r) => r.recipient.staffId as string)
-    if (staffIds.length === 0 || !statusEventId) return
+    if (staffIds.length === 0 || !mailEvent) return
     try {
-      await Promise.all(staffIds.map((id) => markStaffContacted(statusEventId, id)))
+      await Promise.all(staffIds.map((id) => markStaffContacted(mailEvent.id, id)))
       await refreshStaffEventStatuses()
     } catch (err) {
       console.error('Kunde inte markera som kontaktad:', err)
@@ -626,6 +655,10 @@ export const AdminContacts = () => {
               onEmail={openMailModalForVolunteer}
               eventStatus={staffEventStatuses[row.id]}
               onEventStatusChanged={refreshStaffEventStatuses}
+              history={staffHistory[row.id]}
+              statusEventId={statusEventId}
+              actionEventId={mailEvent?.id}
+              isPastEvent={!!pastStatusEvent}
               selected={selectedStaffIds.has(row.id)}
               onToggleSelect={toggleStaffSelected}
             />
@@ -640,6 +673,44 @@ export const AdminContacts = () => {
       <div className="bg-glow-spot" />
       <h1>{t('Kontakter', 'Contacts')}</h1>
       <div className="gold-divider" />
+
+      <EventPicker
+        value={activeTab !== 'staff' && pastStatusEvent ? '' : statusEventId}
+        onChange={setStatusEventId}
+        upcomingOnly={activeTab !== 'staff'}
+      />
+      {activeTab === 'staff' && statusEventId && (
+        <div className="flex flex-wrap items-center justify-center gap-3 -mt-4 text-sm">
+          <span className="text-sky-400">
+            {interestedCount} {t('intresserade', 'interested')}
+          </span>
+          <span className="text-foreground/40">·</span>
+          <span className="text-violet-400">
+            {contactedCount} {t('kontaktade', 'contacted')}
+          </span>
+          <span className="text-foreground/40">·</span>
+          <span className="text-orange-400">
+            {noAnswerCount} {t('utan svar', 'no answer')}
+          </span>
+          <span className="text-foreground/40">·</span>
+          <span className="text-green-400">
+            {confirmedCount} {t('bekräftade', 'confirmed')}
+          </span>
+          <span className="text-foreground/40">·</span>
+          <span className="text-amber-400">
+            {notNeededCount} {t('ej aktuella', 'not needed')}
+          </span>
+          <span className="text-foreground/40">·</span>
+          <span className="text-red-400">
+            {declinedCount} {t('kan inte', "can't work")}
+          </span>
+        </div>
+      )}
+      {activeTab === 'sponsors' && statusEventId && !pastStatusEvent && (
+        <p className="text-center -mt-4 text-sm text-green-400">
+          {confirmedSponsorCount} {t('bekräftade', 'confirmed')}
+        </p>
+      )}
 
       <div className="max-w-5xl mx-auto my-6 lg:relative">
         <div className="flex gap-2 justify-center flex-wrap">
@@ -726,47 +797,6 @@ export const AdminContacts = () => {
                 onAdd={handleAddForActiveTab}
                 addLabel={t('Lägg till', 'Add')}
               />
-              {upcomingEvents.length > 0 && (
-                <div className="flex flex-wrap items-center justify-center gap-3 mt-3 mb-3 text-sm">
-                  <span className="text-foreground/60">{t('Status för:', 'Status for:')}</span>
-                  {upcomingEvents.length > 1 ? (
-                    <select
-                      value={statusEventId}
-                      onChange={(e) => setStatusEventId(e.target.value)}
-                      className="admin-select !text-xs"
-                    >
-                      {upcomingEvents.map((evt) => (
-                        <option key={evt.id} value={evt.id}>
-                          {evt.title}
-                        </option>
-                      ))}
-                    </select>
-                  ) : (
-                    <span className="text-accent font-semibold">{statusEvent?.title}</span>
-                  )}
-                  <span className="text-foreground/40">•</span>
-                  <span className="text-sky-400">
-                    {interestedCount} {t('intresserade', 'interested')}
-                  </span>
-                  <span className="text-foreground/40">·</span>
-                  <span className="text-violet-400">
-                    {contactedCount} {t('kontaktade', 'contacted')}
-                  </span>
-                  <span className="text-foreground/40">·</span>
-                  <span className="text-green-400">
-                    {confirmedCount} {t('bekräftade', 'confirmed')}
-                  </span>
-                  <span className="text-foreground/40">·</span>
-                  <span className="text-amber-400">
-                    {notNeededCount} {t('ej aktuella', 'not needed')}
-                  </span>
-                  <span className="text-foreground/40">·</span>
-                  <span className="text-red-400">
-                    {declinedCount} {t('kan inte', "can't work")}
-                  </span>
-                </div>
-              )}
-
               {selectedStaffIds.size > 0 && (
                 <div className="flex flex-wrap items-center justify-center gap-3 mb-3 text-sm">
                   <span className="text-foreground/70">
@@ -845,37 +875,13 @@ export const AdminContacts = () => {
                 onAdd={handleAddForActiveTab}
                 addLabel={t('Lägg till', 'Add')}
               />
-              {upcomingEvents.length > 0 && (
-                <div className="flex flex-wrap items-center justify-center gap-3 mt-3 mb-3 text-sm">
-                  <span className="text-foreground/60">{t('Status för:', 'Status for:')}</span>
-                  {upcomingEvents.length > 1 ? (
-                    <select
-                      value={statusEventId}
-                      onChange={(e) => setStatusEventId(e.target.value)}
-                      className="admin-select !text-xs"
-                    >
-                      {upcomingEvents.map((evt) => (
-                        <option key={evt.id} value={evt.id}>
-                          {evt.title}
-                        </option>
-                      ))}
-                    </select>
-                  ) : (
-                    <span className="text-accent font-semibold">{statusEvent?.title}</span>
-                  )}
-                  <span className="text-foreground/40">•</span>
-                  <span className="text-green-400">
-                    {confirmedSponsorCount} {t('bekräftade', 'confirmed')}
-                  </span>
-                </div>
-              )}
               <div className="space-y-3">
                 {filteredSponsors.length === 0 && sponsorDrafts.length === 0 ? (
                   <div className="callout-panel italic text-center text-foreground/40 bg-black/10 border-dashed border-accent/10 py-8">
                     {t('Inga sponsorer hittades.', 'No sponsors found.')}
                   </div>
                 ) : (
-                  byConfirmedFirst(filteredSponsors, confirmedSponsorIds).map((row) => (
+                  byConfirmedFirst(filteredSponsors, sponsorIdsShown).map((row) => (
                     <SponsorRow
                       key={row.id}
                       row={row}
@@ -884,8 +890,9 @@ export const AdminContacts = () => {
                       onSave={handleSaveSponsor}
                       onDelete={handleDeleteSponsor}
                       onEmail={openMailModalForSponsor}
-                      isConfirmedForEvent={confirmedSponsorIds.has(row.id)}
+                      isConfirmedForEvent={sponsorIdsShown.has(row.id)}
                       onConfirmed={refreshConfirmedSponsorIds}
+                      actionEventId={mailEvent?.id}
                     />
                   ))
                 )}
@@ -921,7 +928,7 @@ export const AdminContacts = () => {
                       onSave={handleSaveVenue}
                       onDelete={handleDeleteVenue}
                       onEmail={openMailModalForVenue}
-                      isBookedForEvent={row.id === statusEventVenueId}
+                      isBookedForEvent={row.id === venueIdShown}
                     />
                   ))
                 )}

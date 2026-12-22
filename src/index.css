@@ -371,6 +371,11 @@ body {
     background-color: rgba(212, 175, 55, 0.1);
   }
 
+  /* The page's soft spot in the event's colour (--glow-color), gold when there is none */
+  .bg-glow-spot.bg-glow-spot-tinted {
+    background-color: color-mix(in srgb, var(--glow-color, rgb(212 175 55)) 14%, transparent);
+  }
+
   .middle-glow {
     @apply absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[600px] bg-accent/10 rounded-full blur-3xl -z-10;
   }
@@ -730,11 +735,11 @@ body {
   }
 
   /* Keep the gap between the page title and the form as tight as on the other pages. */
-  .editor-container > .section-header-triad {
+  .editor-container.editor-tight > .section-header-triad {
     @apply !pb-0;
   }
 
-  .editor-container > .section-header-triad + * {
+  .editor-container.editor-tight > .section-header-triad + * {
     @apply !mt-4;
   }
 
@@ -817,10 +822,12 @@ body {
   .application-card {
     @apply velvet-surface rounded-xl p-6 text-left;
     background-color: hsl(var(--muted), 0.7);
-    border-color: rgba(244, 185, 36, 0.25);
+    /* --glow-color is set by the page/event; without it the card keeps its gold border and red glow */
+    border-color: color-mix(in srgb, var(--glow-color, rgb(244 185 36)) 30%, transparent);
     box-shadow:
       0 20px 50px rgba(0, 0, 0, 0.6),
-      inset 0 0 30px rgba(187, 27, 27, 0.1);
+      inset 0 0 30px rgba(187, 27, 27, 0.1),
+      inset 0 0 60px color-mix(in srgb, var(--glow-color, transparent) 14%, transparent);
   }
 
   .application-header {

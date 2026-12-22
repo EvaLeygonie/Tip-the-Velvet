@@ -4,10 +4,13 @@ import type { Event } from '@/types/types'
 import { getEventWithCasting } from '@/services/applicationService'
 import { ApplicationCard } from '@/components/applications/CastingForm'
 import { Seo } from '@/components/Seo'
+import { Link } from 'react-router-dom'
+import { isCastingUpcoming } from '@/lib/castingStatus'
+import { formatDate } from '@/lib/utils'
 import { CastingNewsSignup } from '@/components/applications/CastingNewsSignup'
 
 export const CastingCall = () => {
-  const { t } = useLanguage()
+  const { t, language } = useLanguage()
   const [loading, setLoading] = useState(false)
   const [castingEvents, setCastingEvents] = useState<Event[]>([])
 
@@ -25,6 +28,9 @@ export const CastingCall = () => {
     }
     getCastings()
   }, [])
+
+  const openEvents = castingEvents.filter((e) => !isCastingUpcoming(e.casting_call_start))
+  const upcomingEvents = castingEvents.filter((e) => isCastingUpcoming(e.casting_call_start))
 
   if (loading)
     return (
@@ -65,7 +71,51 @@ export const CastingCall = () => {
 
         <div className="mx-auto px-4 relative">
           <div className="middle-glow" />
-          {castingEvents.length === 0 ? (
+          {openEvents.length > 0 && (
+            <div className="max-w-4xl mx-auto space-y-8 md:space-y-10">
+              {openEvents.map((event: Event) => (
+                <ApplicationCard key={event.id} event={event} />
+              ))}
+            </div>
+          )}
+          {upcomingEvents.length > 0 && (
+            <div className={`text-center space-y-8 ${openEvents.length > 0 ? 'mt-12' : ''}`}>
+              {upcomingEvents.map((event: Event) => (
+                <div
+                  key={event.id}
+                  className="featured-card-shell max-w-3xl p-6 sm:p-10 md:p-12"
+                  style={{ '--glow-color': event.glow_color || '#D4AF37' } as React.CSSProperties}
+                >
+                  <div className="featured-card-glow" />
+                  <p className="text-accent/80 uppercase tracking-widest text-xs mb-2">
+                    {t('Nästa casting call', 'Next casting call')}
+                  </p>
+                  <h2 className="text-2xl sm:text-3xl font-decorative text-accent mb-4 drop-shadow-[0_0_15px_currentColor]">
+                    <Link
+                      to={`/events/event/${event.slug}`}
+                      className="hover:text-white transition-colors"
+                    >
+                      {event.title}
+                    </Link>
+                  </h2>
+                  <p className="text-foreground/90 font-sans text-lg leading-relaxed">
+                    {t('Castingen öppnar den ', 'The casting call opens on ')}
+                    <span className="text-accent font-semibold">
+                      {formatDate(language, event.casting_call_start)}
+                    </span>
+                  </p>
+                  {event.casting_call_deadline && (
+                    <p className="text-foreground/70 font-sans leading-relaxed">
+                      {t('Sista ansökningsdag: ', 'Application deadline: ')}
+                      {formatDate(language, event.casting_call_deadline)}
+                    </p>
+                  )}
+                </div>
+              ))}
+              <CastingNewsSignup />
+            </div>
+          )}
+          {castingEvents.length === 0 && (
             <div className="text-center">
               <div className="panel-callout">
                 <h2 className="text-2xl sm:text-3xl font-decorative text-accent mb-4 drop-shadow-[0_0_15px_currentColor]">
@@ -85,12 +135,6 @@ export const CastingCall = () => {
                 </p>
                 <CastingNewsSignup />
               </div>
-            </div>
-          ) : (
-            <div className="max-w-4xl mx-auto space-y-8 md:space-y-10">
-              {castingEvents.map((event: Event) => (
-                <ApplicationCard key={event.id} event={event} />
-              ))}
             </div>
           )}
         </div>

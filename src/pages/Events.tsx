@@ -44,9 +44,10 @@ export const Events = () => {
   }, [])
 
   // Logged-in admins also see drafts here, marked as such on the card
-  const upcomingEvents = events.filter(
-    (e) => e.status === 'published' || (user && e.status === 'draft')
-  )
+  // Soonest show first: it is the most urgent one, and it sets the site's mood colour
+  const upcomingEvents = events
+    .filter((e) => e.status === 'published' || (user && e.status === 'draft'))
+    .sort((a, b) => (a.event_start ?? '9999').localeCompare(b.event_start ?? '9999'))
   const pastNewEvents = events.filter((e) => e.status === 'archived')
   const pastPaging = useShowMore(pastNewEvents, 12)
   const archivePaging = useShowMore(oldEvents, 12)

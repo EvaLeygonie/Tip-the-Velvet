@@ -1,3 +1,4 @@
+import type { PersonalPayment } from '@/lib/payables'
 import { supabase } from '@/lib/supabase'
 import JSZip from 'jszip'
 import { compressReceipt } from '@/lib/receiptCompression'
@@ -183,7 +184,7 @@ export type PayablePatchInput = Partial<
     | 'amount'
     | 'vat_rate'
     | 'payment_route'
-    | 'payment_account'
+    | 'paid_to'
     | 'due_on'
     | 'advanced_by'
     | 'tag'
@@ -323,4 +324,16 @@ export const getEconomyOverviewData = async (): Promise<{
     })),
     bills: bills.data ?? [],
   }
+}
+
+// Personal payments across all events.
+export const getPersonalPayments = async (): Promise<PersonalPayment[]> => {
+  const { data, error } = await supabase
+    .from('event_payables')
+    .select('id, paid_to, paid_on, amount')
+    .eq('payment_route', 'private')
+    .not('paid_to', 'is', null)
+
+  if (error) throw error
+  return data ?? []
 }

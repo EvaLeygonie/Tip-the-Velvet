@@ -906,3 +906,16 @@ export const getEventScheduleInfo = async (eventId: string): Promise<EventSchedu
     location: data?.location ?? null,
   }
 }
+
+// Where the archive card crops an event's picture (0 = top, 100 = bottom). Needs the
+// image_position_y column (supabase/migrations/20261222_image_position.sql).
+export async function saveImagePosition(isOldEvent: boolean, id: string, y: number) {
+  const { data, error } = await supabase
+    .from(isOldEvent ? 'old_events' : 'events')
+    .update({ image_position_y: y })
+    .eq('id', id)
+    .select('id')
+  if (error) throw error
+  // A blocked update (RLS) returns no error and no rows
+  if (!data || data.length === 0) throw new Error('Image position was not saved')
+}

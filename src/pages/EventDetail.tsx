@@ -150,7 +150,14 @@ export const EventDetail = () => {
     )
 
   return (
-    <div className="page-shell">
+    <div
+      className="page-shell"
+      style={
+        {
+          '--glow-color': (event && 'glow_color' in event ? event.glow_color : null) || '#D4AF37',
+        } as React.CSSProperties
+      }
+    >
       <Seo
         path={`/events/${type}/${slug}`}
         noindex={!event || (!isOldEvent && (event as Event).status === 'draft')}
@@ -166,7 +173,7 @@ export const EventDetail = () => {
           )
         ).slice(0, 150)}
       />
-      <div className="bg-glow-spot" />
+      <div className="bg-glow-spot bg-glow-spot-tinted" />
       <div className="editor-container">
         <FloatingBackLink
           to="/events"

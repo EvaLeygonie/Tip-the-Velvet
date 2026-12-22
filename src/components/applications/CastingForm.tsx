@@ -340,7 +340,10 @@ export const ApplicationCard = ({ event }: { event: Event }) => {
   }
 
   return (
-    <div className="application-card">
+    <div
+      className="application-card"
+      style={{ '--glow-color': event.glow_color || '#D4AF37' } as React.CSSProperties}
+    >
       {/* EVENT INFO */}
       <div className="application-header">
         <div className="application-title">{event.title}</div>

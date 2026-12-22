@@ -4,10 +4,12 @@ import CloudinaryImage from '@/components/CloudinaryImage'
 import type { Event } from '@/types/types'
 import { formatDate } from '@/lib/utils'
 import { useLanguage } from '@/contexts/LanguageContext'
+import { useAuth } from '@/contexts/AuthContext'
 import { TicketButton } from './TicketButton'
 
 export const FeaturedEventCard = ({ event }: { event: Event }) => {
   const { language, t } = useLanguage()
+  const { user } = useAuth()
   const isTBA = event.title === 'TBA'
 
   const glowColor = event.glow_color || '#D4AF37'
@@ -46,19 +48,23 @@ export const FeaturedEventCard = ({ event }: { event: Event }) => {
 
   return (
     <div className="featured-card-shell p-4 sm:p-6 md:p-10 group relative" style={glowVars}>
-      {event.status === 'draft' && (
+      {(event.status === 'draft' || user) && (
         <div className="absolute top-3 right-3 z-10 flex items-center gap-2">
-          <span className="text-xs px-2 py-0.5 rounded-full border border-amber-500/40 bg-black/60 text-amber-400">
-            {t('Utkast – syns bara för admin', 'Draft – only visible to admins')}
-          </span>
-          <Link
-            to={`/admin/event-editor/${event.slug}`}
-            title={t('Redigera eventet', 'Edit the event')}
-            aria-label={t('Redigera eventet', 'Edit the event')}
-            className="p-1.5 rounded-full border border-amber-500/40 bg-black/60 text-amber-400 hover:bg-amber-400 hover:text-black transition-colors"
-          >
-            <Pencil className="h-3.5 w-3.5" />
-          </Link>
+          {event.status === 'draft' && (
+            <span className="text-xs px-2 py-0.5 rounded-full border border-amber-500/40 bg-black/60 text-amber-400">
+              {t('Utkast – syns bara för admin', 'Draft – only visible to admins')}
+            </span>
+          )}
+          {user && (
+            <Link
+              to={`/admin/event-editor/${event.slug}`}
+              title={t('Redigera eventet', 'Edit the event')}
+              aria-label={t('Redigera eventet', 'Edit the event')}
+              className="p-1.5 rounded-full border border-amber-500/40 bg-black/60 text-amber-400 hover:bg-amber-400 hover:text-black transition-colors"
+            >
+              <Pencil className="h-3.5 w-3.5" />
+            </Link>
+          )}
         </div>
       )}
       <div className="flex flex-col md:flex-row items-center gap-8 md:gap-16">

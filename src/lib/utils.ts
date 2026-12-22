@@ -471,3 +471,9 @@ export const formatActList = (titles: string[], svLang: boolean): string => {
   if (quoted.length === 2) return quoted.join(svLang ? ' och ' : ' and ')
   return `${quoted.slice(0, -1).join(', ')} ${svLang ? 'och' : 'and'} ${quoted[quoted.length - 1]}`
 }
+
+// Vertical crop position (0 = top, 50 = middle, 100 = bottom) chosen for an event's archive card.
+export const getImagePositionY = (event: { image_position_y?: number | null }): number => {
+  const value = event.image_position_y
+  return typeof value === 'number' && value >= 0 && value <= 100 ? value : 50
+}

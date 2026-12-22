@@ -545,12 +545,11 @@ export const summarizeLine = (line: PayableLine): LineSummary => {
   else if (owed) badge = 'owed'
   else if (paidCount > 0) badge = 'partial'
   // A personal payment or the association's own card needs no invoice. A personal payment still
-  // needs the account to pay into; then it waits for the payment.
+  // needs the name of who is paid; then it waits for the payment.
   else if (parts.every((p) => ['private', 'card'].includes(effectiveRoute(p)))) {
-    const needsAccount =
-      parts.some((p) => effectiveRoute(p) === 'private') &&
-      !parts.some((p) => p.payment_account?.trim())
-    badge = needsAccount ? 'details' : 'topay'
+    const needsPayee =
+      parts.some((p) => effectiveRoute(p) === 'private') && !parts.some((p) => p.paid_to?.trim())
+    badge = needsPayee ? 'details' : 'topay'
   } else badge = files > 0 ? 'invoice' : 'awaiting'
 
   return { total, files, badge, repayName: owed?.advanced_by?.trim() ?? '', parts }
@@ -659,3 +658,40 @@ export const summarizeEvents = (events: OverviewEvent[], bills: OverviewBill[]):
         billsWithoutAmount: own.filter((b) => b.amount === null).length,
       }
     })
+
+// A personal payment already made, on any event, as needed to warn about the yearly 999 kr limit.
+export interface PersonalPayment {
+  id: string
+  paid_to: string | null
+  paid_on: string | null
+  amount: number | null
+}
+
+const nameKey = (name: string | null) => (name ?? '').trim().replace(/\s+/g, ' ').toLowerCase()
+
+// Every name once, for the autocomplete list.
+export const payeeNames = (payments: PersonalPayment[]): string[] => {
+  const names = new Map<string, string>()
+  for (const p of payments) {
+    if (nameKey(p.paid_to)) names.set(nameKey(p.paid_to), p.paid_to!.trim())
+  }
+  return [...names.values()].sort((a, b) => a.localeCompare(b, 'sv'))
+}
+
+// What this person has already been paid in the year, not counting the row being edited.
+// null when nothing has been paid.
+export const paidToInYear = (
+  payments: PersonalPayment[],
+  name: string,
+  year: string,
+  excludeId: string
+): number | null => {
+  const matches = payments.filter(
+    (p) =>
+      p.id !== excludeId &&
+      nameKey(p.paid_to) === nameKey(name) &&
+      nameKey(name) !== '' &&
+      p.paid_on?.startsWith(year)
+  )
+  return matches.length ? matches.reduce((sum, p) => sum + (p.amount ?? 0), 0) : null
+}

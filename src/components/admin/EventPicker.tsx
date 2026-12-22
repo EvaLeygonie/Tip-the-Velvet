@@ -19,13 +19,27 @@ interface AllEventsOption {
 interface EventPickerProps {
   className?: string
   allOption?: AllEventsOption
+  // For a page that picks its own event without changing the one selected on the other pages.
+  value?: string
+  onChange?: (id: string) => void
+  upcomingOnly?: boolean
 }
 
 const ALL_VALUE = '__all__'
 
-export const EventPicker = ({ className, allOption }: EventPickerProps) => {
-  const { upcomingEvents, archivedEvents, selectedEventId, selectedEvent, setSelectedEventId } =
-    useCurrentEvent()
+export const EventPicker = ({
+  className,
+  allOption,
+  value,
+  onChange,
+  upcomingOnly,
+}: EventPickerProps) => {
+  const context = useCurrentEvent()
+  const { upcomingEvents } = context
+  const archivedEvents = upcomingOnly ? [] : context.archivedEvents
+  const selectedEventId = value ?? context.selectedEventId
+  const selectedEvent = [...upcomingEvents, ...archivedEvents].find((e) => e.id === selectedEventId)
+  const setSelectedEventId = onChange ?? context.setSelectedEventId
   const { t } = useLanguage()
 
   if (upcomingEvents.length === 0 && archivedEvents.length === 0) return null
@@ -52,6 +66,9 @@ export const EventPicker = ({ className, allOption }: EventPickerProps) => {
           className="text-center !pl-10 !pr-20 truncate"
         >
           {allOption && <option value={ALL_VALUE}>{allOption.label}</option>}
+          {!selectedEvent && !allOption?.active && (
+            <option value={selectedEventId}>{t('Välj event', 'Select event')}</option>
+          )}
           {upcomingEvents.length > 0 && (
             <optgroup label={t('✨ Kommande Event', '✨ Upcoming Events')}>
               {upcomingEvents.map((evt) => (

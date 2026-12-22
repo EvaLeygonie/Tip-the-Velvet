@@ -1,4 +1,5 @@
 import { useRef, useState } from 'react'
+import { useQuery } from '@tanstack/react-query'
 import { Loader2, Trash2, Upload } from 'lucide-react'
 import { FilesMenu } from '@/components/admin/economy/FilesMenu'
 import { useLanguage } from '@/contexts/LanguageContext'
@@ -7,6 +8,8 @@ import {
   PRIVATE_PAYMENT_LIMIT,
   effectiveRoute,
   exceedsPrivateLimit,
+  paidToInYear,
+  payeeNames,
   parseAmount,
   vatPart,
   rowFiles,
@@ -14,7 +17,7 @@ import {
   type PayableWithFiles,
   type RowFile,
 } from '@/lib/payables'
-import type { PayablePatchInput } from '@/services/payablesService'
+import { getPersonalPayments, type PayablePatchInput } from '@/services/payablesService'
 import type { PayableFile } from '@/types/types'
 
 interface PartPanelProps {
@@ -58,7 +61,7 @@ export const PartPanel = ({
   const [amountDraft, setAmountDraft] = useState(row.amount === null ? '' : String(row.amount))
   const [noteDraft, setNoteDraft] = useState(row.note ?? '')
   const [advancedDraft, setAdvancedDraft] = useState(row.advanced_by ?? '')
-  const [accountDraft, setAccountDraft] = useState(row.payment_account ?? '')
+  const [paidToDraft, setPaidToDraft] = useState(row.paid_to ?? '')
 
   // An artist who drives gets the fuel paid with the fee, so their travel is called fuel
   const travelTitle = row.artist?.byCar ? t('Bensin', 'Fuel') : t('Resa', 'Travel')
@@ -74,6 +77,16 @@ export const PartPanel = ({
   // Only a receipt has someone to pay back
   const advancedBy = route === 'receipt' ? (row.advanced_by?.trim() ?? '') : ''
 
+  const { data: personalPayments = [] } = useQuery({
+    queryKey: ['personal-payments', row.id, row.paid_to, row.paid_on],
+    queryFn: getPersonalPayments,
+    enabled: route === 'private',
+    staleTime: 0,
+  })
+  // The year the money goes out: the paid date, or this year while it is still unpaid
+  const paymentYear = (row.paid_on ?? todayIso()).slice(0, 4)
+  const alreadyPaid = paidToInYear(personalPayments, paidToDraft, paymentYear, row.id)
+
   const handleFiles = async (list: FileList | null) => {
     const files = list ? Array.from(list) : []
     if (!files.length) return
@@ -87,7 +100,7 @@ export const PartPanel = ({
   }
 
   const saveText = (
-    key: 'note' | 'advanced_by' | 'payment_account',
+    key: 'note' | 'advanced_by' | 'paid_to',
     draft: string,
     current: string | null
   ) => {
@@ -113,9 +126,26 @@ export const PartPanel = ({
 
       <div className="grid gap-3 grid-cols-2 sm:grid-cols-3 items-end">
         <div>
-          <label className="form-label-gold" htmlFor={`amount-${row.id}`}>
-            {t('Belopp (kr)', 'Amount (kr)')}
-          </label>
+          {/* One line of text, so a warning shares the label's baseline without moving the field */}
+          <div className="[text-align-last:justify]">
+            <label className="form-label-gold inline-block" htmlFor={`amount-${row.id}`}>
+              {t('Belopp (kr)', 'Amount (kr)')}
+            </label>{' '}
+            {exceedsPrivateLimit(route, row.amount) && (
+              <span
+                className="inline-block text-[11px] text-red-300"
+                title={t(
+                  `Över ${PRIVATE_PAYMENT_LIMIT} kr kräver en faktura.`,
+                  `Above ${PRIVATE_PAYMENT_LIMIT} kr needs an invoice.`
+                )}
+              >
+                {t(
+                  `Överstrider ${PRIVATE_PAYMENT_LIMIT} kr`,
+                  `Exceeds ${PRIVATE_PAYMENT_LIMIT} kr`
+                )}
+              </span>
+            )}
+          </div>
           <input
             id={`amount-${row.id}`}
             type="text"
@@ -255,26 +285,49 @@ export const PartPanel = ({
         )}
         {route === 'private' && (
           <div>
-            <label
-              className="form-label-gold"
-              htmlFor={`acct-${row.id}`}
-              title={t(
-                'Kontot pengarna ska föras över till. Utomlands: IBAN eller det personen skickar.',
-                'The account to transfer the money to. Abroad: an IBAN or whatever they send.'
+            <div className="[text-align-last:justify]">
+              <label
+                className="form-label-gold inline-block"
+                htmlFor={`paid-to-${row.id}`}
+                title={t(
+                  'Personen som får pengarna. Gränsen på 999 kr gäller per person och år.',
+                  'The person who gets the money. The 999 kr limit is per person and year.'
+                )}
+              >
+                {t('Betalas till', 'Paid to')}
+              </label>{' '}
+              {alreadyPaid !== null && (
+                <span
+                  className="inline-block text-[11px] text-yellow-400"
+                  title={t(
+                    `Den här personen har redan fått en privat betalning ${paymentYear}.`,
+                    `This person has already had a personal payment in ${paymentYear}.`
+                  )}
+                >
+                  {t(
+                    `Redan fått ${alreadyPaid} kr ${paymentYear}`,
+                    `Already got ${alreadyPaid} kr in ${paymentYear}`
+                  )}
+                </span>
               )}
-            >
-              {t('Konto', 'Account')}
-            </label>
+            </div>
             <input
-              id={`acct-${row.id}`}
+              id={`paid-to-${row.id}`}
               type="text"
-              value={accountDraft}
-              onChange={(e) => setAccountDraft(e.target.value)}
-              onBlur={() => saveText('payment_account', accountDraft, row.payment_account)}
+              value={paidToDraft}
+              onChange={(e) => setPaidToDraft(e.target.value)}
+              onBlur={() => saveText('paid_to', paidToDraft, row.paid_to)}
               onKeyDown={commitOnEnter}
-              placeholder={t('Kontonummer eller IBAN', 'Account number or IBAN')}
+              placeholder={t('Namn', 'Name')}
+              list={`payees-${row.id}`}
+              autoComplete="off"
               className={FIELD}
             />
+            <datalist id={`payees-${row.id}`}>
+              {payeeNames(personalPayments).map((name) => (
+                <option key={name} value={name} />
+              ))}
+            </datalist>
           </div>
         )}
         <div>
@@ -309,15 +362,6 @@ export const PartPanel = ({
           </div>
         </div>
       </div>
-
-      {exceedsPrivateLimit(route, row.amount) && (
-        <p className="text-[11px] text-red-300">
-          {t(
-            `Över ${PRIVATE_PAYMENT_LIMIT} kr kräver en faktura.`,
-            `Above ${PRIVATE_PAYMENT_LIMIT} kr needs an invoice.`
-          )}
-        </p>
-      )}
 
       <div className="flex items-end gap-3">
         <div className="flex-1">

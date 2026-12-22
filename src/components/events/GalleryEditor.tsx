@@ -443,7 +443,7 @@ export const GalleryEditor = ({
 
   return (
     <div className="space-y-6">
-      <div className="editor-container">
+      <div className="editor-container editor-tight">
         {/* TYPE SELECTION */}
         <div className="grid grid-cols-1 md:flex md:items-end gap-4 bg-black/20 p-4 rounded-xl border border-white/5 mb-2 text-left">
           <div className="form-field w-full md:w-64">

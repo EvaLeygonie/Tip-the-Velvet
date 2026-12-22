@@ -3,9 +3,12 @@ import { JoinUsCard } from '@/components/applications/JoinUsForm'
 import { SponsorCard } from '@/components/applications/SponsorForm'
 import { Heart, Briefcase, Star } from 'lucide-react'
 import { Seo } from '@/components/Seo'
+import { useMoodGlow } from '@/hooks/useMoodGlow'
 
 export const JoinUs = () => {
   const { t } = useLanguage()
+  // Only the two forms take the upcoming event's colour; the rest of the page stays gold
+  const mood = useMoodGlow()
 
   return (
     <div className="page-shell">
@@ -121,7 +124,9 @@ export const JoinUs = () => {
 
           {/* HÖGER: Själva formulärkortet */}
           <div className="lg:col-span-7">
-            <JoinUsCard />
+            <div style={mood}>
+              <JoinUsCard />
+            </div>
           </div>
         </section>
 
@@ -131,7 +136,9 @@ export const JoinUs = () => {
         <section className="grid grid-cols-1 lg:grid-cols-12 gap-16 xl:gap-24 items-center">
           {/* VÄNSTER */}
           <div className="lg:col-span-7 order-2 lg:order-1">
-            <SponsorCard />
+            <div style={mood}>
+              <SponsorCard />
+            </div>
           </div>
 
           {/* HÖGER */}
