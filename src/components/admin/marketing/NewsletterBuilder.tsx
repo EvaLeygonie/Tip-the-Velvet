@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Copy } from 'lucide-react'
 import { toast } from 'sonner'
 import { useLanguage } from '@/contexts/LanguageContext'
@@ -12,6 +12,7 @@ import {
   type NewsletterPreset,
 } from '@/lib/newsletter'
 import { POST_SCHEDULE, computeScheduledDate, toLocalIsoDate } from '@/lib/marketingSchedule'
+import { getSentNewsletters, setNewsletterSent } from '@/services/marketingService'
 import { isTicketReleased } from '@/lib/utils'
 import type { FixedMarketingPost, FixedMarketingPostType } from '@/services/marketingService'
 
@@ -142,6 +143,35 @@ export const NewsletterBuilder = ({ sources, postRecords }: Props) => {
   )
   const subject = subjectDraft ?? `${preset.subjectSv} / ${preset.subjectEng}: ${event.title}`
 
+  const [sent, setSent] = useState<Record<string, string>>({})
+
+  useEffect(() => {
+    getSentNewsletters(event.id)
+      .then(setSent)
+      .catch((err) => console.error('Could not load sent newsletters:', err))
+  }, [event.id])
+
+  const toggleSent = async (isSent: boolean) => {
+    const id = preset.id
+    const previous = sent[id]
+    const sentAt = isSent ? new Date().toISOString() : null
+    const apply = (value: string | null | undefined) =>
+      setSent((current) => {
+        const next = { ...current }
+        if (value == null) delete next[id]
+        else next[id] = value
+        return next
+      })
+    apply(sentAt)
+    try {
+      await setNewsletterSent(event.id, id, sentAt)
+    } catch (err) {
+      console.error(err)
+      apply(previous)
+      toast.error(t('Kunde inte spara.', 'Could not save.'))
+    }
+  }
+
   const sendPost = POST_SCHEDULE.find((i) => i.type === preset.sendWith)!
   const computed = computeScheduledDate(sendPost, event)
   const sendDate =
@@ -197,6 +227,11 @@ export const NewsletterBuilder = ({ sources, postRecords }: Props) => {
                   : 'border-accent/15 text-foreground/70 hover:border-accent/50'
               }`}
             >
+              {item.id in sent && (
+                <span aria-label={t('Skickat', 'Sent')} className="mr-1 text-green-400">
+                  ✓
+                </span>
+              )}
               {language === 'sv' ? item.nameSv : item.nameEng}
             </button>
           ))}
@@ -209,11 +244,23 @@ export const NewsletterBuilder = ({ sources, postRecords }: Props) => {
             <label htmlFor="newsletter-subject" className={label}>
               {t('Ämnesrad', 'Subject')}
             </label>
-            {sendDate && (
-              <span className="text-[11px] text-foreground/50">
-                {t(`Planerat utskick ${sendDate}`, `Planned for ${sendDate}`)}
-              </span>
-            )}
+            <span className="flex items-center gap-3 text-[11px] text-foreground/50">
+              {preset.id in sent
+                ? t(
+                    `Skickat ${toLocalIsoDate(new Date(sent[preset.id]))}`,
+                    `Sent ${toLocalIsoDate(new Date(sent[preset.id]))}`
+                  )
+                : sendDate && t(`Planerat utskick ${sendDate}`, `Planned for ${sendDate}`)}
+              <label className="flex items-center gap-1.5 text-foreground/70">
+                <input
+                  type="checkbox"
+                  checked={preset.id in sent}
+                  onChange={(e) => toggleSent(e.target.checked)}
+                  className="accent-accent"
+                />
+                {t('Skickat', 'Sent')}
+              </label>
+            </span>
           </div>
           <div className="flex items-stretch gap-2">
             <input

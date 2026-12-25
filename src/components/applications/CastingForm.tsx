@@ -17,6 +17,8 @@ import {
   sendApplicationConfirmationEmail,
 } from '@/services/applicationService'
 import { subscribeToList } from '@/services/newsletterService'
+import { useSignupCheck } from '@/hooks/useSignupCheck'
+import { SignupCheck } from '@/components/SignupCheck'
 import {
   CASTING_PAY_SV,
   CASTING_PAY_ENG,
@@ -59,6 +61,8 @@ export const ApplicationCard = ({ event }: { event: Event }) => {
   const preferredLang = language === 'eng' ? 'eng' : 'sv'
   const [agreed, setAgreed] = useState(false)
   const [wantsCastingNews, setWantsCastingNews] = useState(false)
+  // Robot check for the casting list checkbox; the application itself never depends on it
+  const check = useSignupCheck()
   const [submitting, setSubmitting] = useState(false)
 
   const [uploading, setUploading] = useState(false)
@@ -273,9 +277,10 @@ export const ApplicationCard = ({ event }: { event: Event }) => {
       setAgreed(false)
       setWantsCastingNews(false)
 
+      check.reset()
       // Not awaited: the application is saved, a failed list signup must not look like it wasn't
       if (wantsCastingNews) {
-        subscribeToList(applicantEmail, applicantLanguage, 'casting', true)
+        subscribeToList(applicantEmail, applicantLanguage, 'casting', true, check.proof)
           .then((result) => {
             if (result !== 'confirm_needed') return
             toast.info(
@@ -772,7 +777,10 @@ export const ApplicationCard = ({ event }: { event: Event }) => {
           <input
             type="checkbox"
             checked={wantsCastingNews}
-            onChange={(e) => setWantsCastingNews(e.target.checked)}
+            onChange={(e) => {
+              setWantsCastingNews(e.target.checked)
+              if (e.target.checked) check.start()
+            }}
             className="shrink-0"
           />
           <span>
@@ -783,10 +791,12 @@ export const ApplicationCard = ({ event }: { event: Event }) => {
           </span>
         </label>
 
+        {wantsCastingNews && <SignupCheck check={check} />}
+
         <button
           type="submit"
           className="w-full btn-gold py-3 disabled:opacity-50"
-          disabled={submitting || !agreed}
+          disabled={submitting || !agreed || (wantsCastingNews && !check.ready && !check.failed)}
         >
           {submitting ? (
             <Loader2 className="h-4 w-4 animate-spin" />

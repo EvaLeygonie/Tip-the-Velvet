@@ -2,6 +2,18 @@ import type { Config } from '@netlify/edge-functions'
 import { renderEmailHtml } from './_shared/emailLayout.ts'
 import { addToList } from './_shared/mailchimp.ts'
 
+// Cloudflare's robot check. Skipped until TURNSTILE_SECRET_KEY is set in Netlify.
+const passesRobotCheck = async (token: string | null | undefined) => {
+  const secret = Deno.env.get('TURNSTILE_SECRET_KEY')
+  if (!secret) return true
+  if (!token) return false
+  const res = await fetch('https://challenges.cloudflare.com/turnstile/v0/siteverify', {
+    method: 'POST',
+    body: new URLSearchParams({ secret, response: token }),
+  })
+  return ((await res.json()) as { success?: boolean }).success === true
+}
+
 interface ResendError {
   message?: string
 }
@@ -20,10 +32,20 @@ export default async (req: Request): Promise<Response> => {
       language?: string
       list?: string
       quiet?: boolean
+      token?: string | null
+      trap?: string
     }
     const email = body.email?.trim()
     const { language, quiet } = body
     const list = body.list === 'casting' ? 'casting' : 'newsletter'
+
+    // Only a bot fills in the hidden field. It is told all went well, so it doesn't adapt.
+    if (body.trap) {
+      return new Response(JSON.stringify({ success: true }), {
+        status: 200,
+        headers: { 'Content-Type': 'application/json' },
+      })
+    }
 
     if (!email) {
       return new Response(JSON.stringify({ error: 'E-postadress krävs.' }), {
@@ -38,6 +60,13 @@ export default async (req: Request): Promise<Response> => {
     if (!API_KEY?.includes('-') || !AUDIENCE_ID) {
       return new Response(JSON.stringify({ error: 'Serverkonfigurationsfel.' }), {
         status: 500,
+        headers: { 'Content-Type': 'application/json' },
+      })
+    }
+
+    if (!(await passesRobotCheck(body.token))) {
+      return new Response(JSON.stringify({ error: 'robot_check_failed' }), {
+        status: 400,
         headers: { 'Content-Type': 'application/json' },
       })
     }

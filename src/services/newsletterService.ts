@@ -10,12 +10,13 @@ export const subscribeToList = async (
   email: string,
   language: string,
   list: MailingList,
-  quiet = false
+  quiet = false,
+  proof: { token: string | null; trap: string } = { token: null, trap: '' }
 ): Promise<SubscribeResult> => {
   const response = await fetch('/api/subscribe', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ email, language, list, quiet }),
+    body: JSON.stringify({ email, language, list, quiet, ...proof }),
   })
   const data = await response.json()
 

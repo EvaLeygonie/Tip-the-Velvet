@@ -3,6 +3,8 @@ import { useState } from 'react'
 import { useLanguage } from '@/contexts/LanguageContext'
 import { toast } from 'sonner'
 import { subscribeToList } from '@/services/newsletterService'
+import { useSignupCheck } from '@/hooks/useSignupCheck'
+import { SignupCheck } from '@/components/SignupCheck'
 
 export const Footer = () => {
   const { language, t } = useLanguage()
@@ -11,12 +13,14 @@ export const Footer = () => {
     'idle' | 'loading' | 'success' | 'error' | 'already_subscribed' | 'confirm_needed'
   >('idle')
 
+  const check = useSignupCheck()
+
   const handleSubscribe = async (e: React.FormEvent) => {
     e.preventDefault()
     setStatus('loading')
 
     try {
-      const result = await subscribeToList(email, language, 'newsletter')
+      const result = await subscribeToList(email, language, 'newsletter', false, check.proof)
 
       if (result === 'already_subscribed' || result === 'confirm_needed') {
         setStatus(result)
@@ -44,6 +48,8 @@ export const Footer = () => {
     } catch (error) {
       console.error(error)
       setStatus('error')
+    } finally {
+      check.reset()
     }
   }
 
@@ -127,7 +133,11 @@ export const Footer = () => {
           >
             <h4>{t('Nyhetsbrev', 'Newsletter')}</h4>
 
-            <form onSubmit={handleSubscribe} className="space-y-3 max-w-xs">
+            <form
+              onSubmit={handleSubscribe}
+              onFocus={check.start}
+              className="relative space-y-3 max-w-xs"
+            >
               <input
                 type="email"
                 value={email}
@@ -136,9 +146,10 @@ export const Footer = () => {
                 placeholder={t('Din e-post', 'Your email')}
                 required
               />
+              <SignupCheck check={check} />
               <button
                 type="submit"
-                disabled={status === 'loading'}
+                disabled={status === 'loading' || (check.active && !check.ready)}
                 className="!py-2 !min-h-0 btn-gold w-full"
               >
                 {status === 'loading' ? '...' : t('Prenumerera', 'Subscribe')}

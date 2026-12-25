@@ -313,3 +313,47 @@ export const setHolidayPosted = async (
   })
   if (insertError) throw insertError
 }
+
+//=== NEWSLETTERS SENT ===///
+// The emails themselves go out from Mailchimp; the board ticks them off here. Stored like the
+// holiday posts: a 'custom' row without event_id (so it never shows among the event's own
+// posts), titled `newsletter:<eventId>:<presetId>`.
+
+const newsletterTitle = (eventId: string, presetId: string) => `newsletter:${eventId}:${presetId}`
+
+// presetId -> when it was ticked as sent
+export const getSentNewsletters = async (eventId: string): Promise<Record<string, string>> => {
+  const prefix = newsletterTitle(eventId, '')
+  const { data, error } = await supabase
+    .from('marketing_posts')
+    .select('title, posted_at')
+    .is('event_id', null)
+    .like('title', `${prefix}%`)
+    .eq('is_posted', true)
+  if (error) throw error
+  return Object.fromEntries(
+    (data || []).map((row) => [row.title!.slice(prefix.length), row.posted_at ?? ''])
+  )
+}
+
+export const setNewsletterSent = async (
+  eventId: string,
+  presetId: string,
+  sentAt: string | null
+): Promise<void> => {
+  const values = { is_posted: sentAt !== null, posted_at: sentAt }
+  const title = newsletterTitle(eventId, presetId)
+  const { data, error } = await supabase
+    .from('marketing_posts')
+    .update(values)
+    .is('event_id', null)
+    .eq('title', title)
+    .select('id')
+  if (error) throw error
+  if (data.length > 0) return
+
+  const { error: insertError } = await supabase
+    .from('marketing_posts')
+    .insert({ post_type: 'custom', title, ...values })
+  if (insertError) throw insertError
+}

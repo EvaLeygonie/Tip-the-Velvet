@@ -2,26 +2,36 @@ import { useState } from 'react'
 import { Loader2 } from 'lucide-react'
 import { useLanguage } from '@/contexts/LanguageContext'
 import { subscribeToList, type SubscribeResult } from '@/services/newsletterService'
+import { useSignupCheck } from '@/hooks/useSignupCheck'
+import { SignupCheck } from '@/components/SignupCheck'
 
 export const CastingNewsSignup = () => {
   const { language, t } = useLanguage()
   const [email, setEmail] = useState('')
   const [status, setStatus] = useState<'idle' | 'loading' | 'error' | SubscribeResult>('idle')
 
+  const check = useSignupCheck()
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
     setStatus('loading')
     try {
-      setStatus(await subscribeToList(email, language, 'casting'))
+      setStatus(await subscribeToList(email, language, 'casting', false, check.proof))
       setEmail('')
     } catch (err) {
       console.error(err)
       setStatus('error')
+    } finally {
+      check.reset()
     }
   }
 
   return (
-    <form onSubmit={handleSubmit} className="mt-6 max-w-sm mx-auto space-y-3">
+    <form
+      onSubmit={handleSubmit}
+      onFocus={check.start}
+      className="relative mt-6 max-w-sm mx-auto space-y-3"
+    >
       <label htmlFor="casting-news-email" className="form-label-gold block">
         {t('Få mejl när nästa casting öppnar', 'Get an email when casting opens')}
       </label>
@@ -33,7 +43,12 @@ export const CastingNewsSignup = () => {
         placeholder={t('Din e-post', 'Your email')}
         required
       />
-      <button type="submit" className="btn-gold w-full" disabled={status === 'loading'}>
+      <SignupCheck check={check} />
+      <button
+        type="submit"
+        className="btn-gold w-full"
+        disabled={status === 'loading' || (check.active && !check.ready)}
+      >
         {status === 'loading' ? (
           <Loader2 className="h-4 w-4 animate-spin" />
         ) : (
