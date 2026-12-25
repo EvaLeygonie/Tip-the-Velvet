@@ -1,11 +1,10 @@
 import { createHash } from 'node:crypto'
 
 // One Mailchimp audience, split by tags: the newsletter is sent to one tag and casting call news
-// to another. Everyone on the casting list is also tagged Artist. The names must match the tags in
-// Mailchimp exactly.
+// to another. The names must match the tags in Mailchimp exactly.
 export const LIST_TAGS = {
   newsletter: ['Newsletter'],
-  casting: ['Casting', 'Artist'],
+  casting: ['Casting'],
 } as const
 export type MailingList = keyof typeof LIST_TAGS
 

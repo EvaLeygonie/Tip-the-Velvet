@@ -25,7 +25,7 @@ describe('addToList', () => {
     expect(result).toBe('added')
     expect(calls[1]).toEqual([
       'POST',
-      { email_address: 'A@Example.com', status: 'subscribed', tags: ['Casting', 'Artist'] },
+      { email_address: 'A@Example.com', status: 'subscribed', tags: ['Casting'] },
     ])
   })
 
@@ -36,15 +36,8 @@ describe('addToList', () => {
     expect(calls).toHaveLength(2)
   })
 
-  it('adds the missing Artist tag to someone already on the casting list', async () => {
-    const member = { status: 'subscribed', tags: [{ name: 'Casting' }] }
-    const { result, calls } = await run(reply(200, member), reply(204))
-    expect(result).toBe('added')
-    expect(calls[1]).toEqual(['POST', { tags: [{ name: 'Artist', status: 'active' }] }])
-  })
-
   it('changes nothing when already on the list', async () => {
-    const member = { status: 'subscribed', tags: [{ name: 'Casting' }, { name: 'Artist' }] }
+    const member = { status: 'subscribed', tags: [{ name: 'Casting' }] }
     const { result, calls } = await run(reply(200, member))
     expect(result).toBe('already_on_list')
     expect(calls).toHaveLength(1)

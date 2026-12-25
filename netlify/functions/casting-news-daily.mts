@@ -1,9 +1,11 @@
 // Runs once a day and sends the casting call emails that are due, for events where the board has
-// switched on automatic sending. The board gets an email about each send and each failure.
+// switched on automatic sending. The board gets an email about each send and each failure. It also
+// carries out requested test runs, which go to the board address only.
 import { buildCastingNews } from '../../src/lib/castingNews.ts'
 import type { CastingNewsKind } from '../edge-functions/_shared/castingNewsHtml.ts'
 import { dueKinds, todayInSweden } from '../edge-functions/_shared/castingSchedule.ts'
 import {
+  castingEmail,
   castingList,
   deliver,
   recordSendError,
@@ -33,6 +35,9 @@ interface EventRow {
   casting_info_eng: string | null
 }
 
+const EVENT_FIELDS =
+  'id,title,subtitle,location,status,event_start,reveal_date,casting_call_start,casting_call_deadline,casting_info_sv,casting_info_eng'
+
 interface MailRow {
   kind: CastingNewsKind
   subject_sv: string | null
@@ -43,6 +48,29 @@ interface MailRow {
   sent_hashes: string[]
   send_error: string | null
 }
+
+// The board's saved text, or else the template filled in from the event
+const contentFor = (event: EventRow, kind: CastingNewsKind, row: MailRow | undefined) =>
+  row?.subject_sv && row.subject_eng && row.body_sv && row.body_eng
+    ? {
+        subjectSv: row.subject_sv,
+        subjectEng: row.subject_eng,
+        bodySv: row.body_sv,
+        bodyEng: row.body_eng,
+      }
+    : buildCastingNews(
+        {
+          title: event.title,
+          subtitle: event.subtitle,
+          location: event.location,
+          eventStart: event.event_start,
+          castingCallStart: event.casting_call_start,
+          castingCallDeadline: event.casting_call_deadline,
+          castingInfoSv: event.casting_info_sv,
+          castingInfoEng: event.casting_info_eng,
+        },
+        kind
+      )
 
 export const runCastingSchedule = async (
   env: Record<string, string | undefined>,
@@ -84,10 +112,53 @@ export const runCastingSchedule = async (
   }
   const message = (error: unknown) => (error instanceof Error ? error.message : String(error))
 
+  // The opening email, to the board address only. Nothing is recorded as sent, and the request is
+  // cleared whatever happens, so it never repeats by itself.
+  const runTests = async () => {
+    let tests: (EventRow & { casting_mails_auto: boolean })[]
+    try {
+      tests = await read(
+        `/rest/v1/events?casting_mails_test=is.true&select=${EVENT_FIELDS},casting_mails_auto`
+      )
+    } catch (error) {
+      console.error('Casting emails: could not look for test runs:', error)
+      return
+    }
+    for (const event of tests) {
+      try {
+        const rows = await read<MailRow[]>(
+          `/rest/v1/casting_news_mails?event_id=eq.${event.id}&kind=eq.open&select=*`
+        )
+        const content = contentFor(event, 'open', rows[0])
+        const count = (await castingList(apiKey, audienceId)).length
+        // The same batch endpoint as the real send
+        const res = await resend(resendKey, '/emails/batch', [
+          castingEmail(BOARD_EMAIL, 'both', 'open', content, apiKey),
+        ])
+        if (!res.ok) throw new Error(`Resend svarade ${res.status}.`)
+        await tellBoard(
+          `Test klart: ${event.title}`,
+          `Testmejlet har skickats till den här adressen.\n` +
+            `Det riktiga mejlet skulle gå till ${count} personer den ${event.casting_call_start ?? '(startdatum saknas)'}.\n` +
+            `Automatiskt utskick är ${event.casting_mails_auto ? 'PÅ' : 'AV. Slå på det för att mejlet ska gå ut'}.`
+        )
+      } catch (error) {
+        console.error(error)
+        await tellBoard(`Testet misslyckades: ${event.title}`, message(error))
+      }
+      const cleared = await db(`/rest/v1/events?id=eq.${event.id}`, {
+        method: 'PATCH',
+        body: JSON.stringify({ casting_mails_test: false }),
+      })
+      if (!cleared.ok) console.error('Casting emails: could not clear the test:', cleared.status)
+    }
+  }
+  await runTests()
+
   let events: EventRow[]
   try {
     events = await read<EventRow[]>(
-      '/rest/v1/events?casting_mails_auto=is.true&status=eq.published&select=id,title,subtitle,location,status,event_start,reveal_date,casting_call_start,casting_call_deadline,casting_info_sv,casting_info_eng'
+      `/rest/v1/events?casting_mails_auto=is.true&status=eq.published&select=${EVENT_FIELDS}`
     )
   } catch (error) {
     console.error(error)
@@ -113,27 +184,7 @@ export const runCastingSchedule = async (
         const row = states[kind] as MailRow | undefined
         const name = `${KIND_NAMES[kind]} (${event.title})`
         try {
-          const content =
-            row?.subject_sv && row.subject_eng && row.body_sv && row.body_eng
-              ? {
-                  subjectSv: row.subject_sv,
-                  subjectEng: row.subject_eng,
-                  bodySv: row.body_sv,
-                  bodyEng: row.body_eng,
-                }
-              : buildCastingNews(
-                  {
-                    title: event.title,
-                    subtitle: event.subtitle,
-                    location: event.location,
-                    eventStart: event.event_start,
-                    castingCallStart: event.casting_call_start,
-                    castingCallDeadline: event.casting_call_deadline,
-                    castingInfoSv: event.casting_info_sv,
-                    castingInfoEng: event.casting_info_eng,
-                  },
-                  kind
-                )
+          const content = contentFor(event, kind, row)
           const sentHashes = row?.sent_hashes ?? []
           const remaining = (await castingList(apiKey, audienceId)).filter(
             (r) => !sentHashes.includes(r.hash)

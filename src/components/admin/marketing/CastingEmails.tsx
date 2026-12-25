@@ -14,6 +14,8 @@ import {
   sendCastingTest,
   getCastingAuto,
   setCastingAuto,
+  getCastingTest,
+  setCastingTest,
   setCastingNewsSent,
   type CastingNewsRecord,
 } from '@/services/castingNewsService'
@@ -361,6 +363,7 @@ export const CastingEmails = () => {
   const [failed, setFailed] = useState(false)
   const [languages, setLanguages] = useState<Record<MailLanguage, number> | null>(null)
   const [autoState, setAutoState] = useState<{ eventId: string; auto: boolean | null } | null>(null)
+  const [testState, setTestState] = useState<{ eventId: string; test: boolean | null } | null>(null)
   const confirm = useConfirm()
 
   useEffect(() => {
@@ -399,6 +402,11 @@ export const CastingEmails = () => {
     getCastingAuto(selectedEventId).then((auto) => setAutoState({ eventId: selectedEventId, auto }))
   }, [selectedEventId])
 
+  useEffect(() => {
+    if (!selectedEventId) return
+    getCastingTest(selectedEventId).then((test) => setTestState({ eventId: selectedEventId, test }))
+  }, [selectedEventId])
+
   const refresh = async () => {
     const records = await getCastingNews(selectedEventId)
     setLoaded((current) => (current ? { ...current, records } : current))
@@ -415,6 +423,18 @@ export const CastingEmails = () => {
 
   const auto = autoState?.eventId === selectedEventId ? autoState.auto : null
   const count = languages ? languages.sv + languages.en + languages.both : null
+
+  const test = testState?.eventId === selectedEventId ? testState.test : null
+
+  const toggleTest = async () => {
+    try {
+      await setCastingTest(selectedEventId, !test)
+      setTestState({ eventId: selectedEventId, test: !test })
+    } catch (err) {
+      console.error(err)
+      toast.error(t('Kunde inte spara.', 'Could not save.'))
+    }
+  }
 
   const toggleAuto = async (isAuto: boolean) => {
     if (isAuto) {
@@ -484,8 +504,25 @@ export const CastingEmails = () => {
               {t('Automatiskt', 'Automatic')}
             </label>
           )}
+          {test !== null && (
+            <button
+              type="button"
+              onClick={toggleTest}
+              className="btn-gold-outline text-[11px] py-1 px-3 min-h-0"
+            >
+              {test ? t('Avbryt test', 'Cancel test') : t('Testa utskicket', 'Test the send')}
+            </button>
+          )}
         </div>
       </div>
+      {test && (
+        <p className="text-xs text-accent">
+          {t(
+            'Test väntar: nästa körning skickar öppningsmejlet bara till velvet-inkorgen. Sparad text används, annars mallen.',
+            'Test waiting: the next run sends the opening email to the velvet inbox only. Saved text is used, or else the template.'
+          )}
+        </p>
+      )}
       {CASTING_NEWS_KINDS.map((kind) => (
         <CastingEmailRow
           key={`${loaded.eventId}-${kind}`}

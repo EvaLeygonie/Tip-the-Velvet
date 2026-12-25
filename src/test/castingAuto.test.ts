@@ -67,11 +67,12 @@ const eventRow = {
   casting_call_deadline: '2027-02-15',
 }
 
-const fakeServices = (batchStatus = 200) => {
+const fakeServices = (batchStatus = 200, testRows: unknown[] = []) => {
   const calls: { url: string; method: string; body: string }[] = []
   vi.stubGlobal('fetch', async (url: string, init: RequestInit = {}) => {
     calls.push({ url, method: init.method ?? 'GET', body: String(init.body ?? '') })
     const reply = (data: unknown, status = 200) => new Response(JSON.stringify(data), { status })
+    if (url.includes('casting_mails_test=')) return reply(testRows)
     if (url.includes('/events?')) return reply([eventRow])
     if (url.includes('/casting_news_mails?') && !init.method) return reply([])
     if (url.includes('tag-search')) return reply({ tags: [{ id: 1, name: 'Casting' }] })
@@ -102,6 +103,17 @@ describe('daily casting job', () => {
     await runCastingSchedule(env, '2027-01-02')
     expect(calls.some((c) => c.method === 'PATCH' && c.body.includes('dagsgränsen'))).toBe(true)
     expect(calls.find((c) => c.url.endsWith('/emails'))?.body).toContain('Fel vid utskick')
+  })
+
+  it('sends a test to the board only and clears the request', async () => {
+    const calls = fakeServices(200, [eventRow])
+    await runCastingSchedule(env, '2026-12-28')
+    const batches = calls.filter((c) => c.url.endsWith('/emails/batch'))
+    expect(batches).toHaveLength(1)
+    expect(batches[0].body).toContain('velvet.gbg@gmail.com')
+    expect(batches[0].body).not.toContain('a@x.test')
+    expect(calls.some((c) => c.body.includes('sent_hashes'))).toBe(false)
+    expect(calls.some((c) => c.body === '{"casting_mails_test":false}')).toBe(true)
   })
 
   it('does nothing when a setting is missing', async () => {

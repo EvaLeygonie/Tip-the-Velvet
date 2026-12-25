@@ -95,6 +95,25 @@ export const setCastingAuto = async (eventId: string, isAuto: boolean): Promise<
   if (error) throw error
 }
 
+// A requested test run (see the daily job). null when the column doesn't exist yet.
+export const getCastingTest = async (eventId: string): Promise<boolean | null> => {
+  const { data, error } = await db
+    .from('events')
+    .select('casting_mails_test')
+    .eq('id', eventId)
+    .maybeSingle()
+  if (error) return null
+  return Boolean((data as { casting_mails_test?: boolean } | null)?.casting_mails_test)
+}
+
+export const setCastingTest = async (eventId: string, isRequested: boolean): Promise<void> => {
+  const { error } = await db
+    .from('events')
+    .update({ casting_mails_test: isRequested })
+    .eq('id', eventId)
+  if (error) throw error
+}
+
 export interface CastingMailProblem {
   eventTitle: string
   kind: CastingNewsKind
