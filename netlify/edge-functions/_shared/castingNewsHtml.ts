@@ -1,5 +1,6 @@
 // The look of a casting call email. Used by the send function and by the admin preview, so what
 // the board previews is what gets sent.
+import { parseLine } from './castingMarkup.ts'
 import { renderEmailHtml } from './emailLayout.ts'
 
 export const CASTING_NEWS_KINDS = ['open', 'reminder', 'closed'] as const
@@ -24,10 +25,30 @@ export const mailLanguageFor = (mailchimpLanguage: string | undefined): MailLang
 const escapeHtml = (text: string) =>
   text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;')
 
+const lineToHtml = (line: string) =>
+  escapeHtml(line).replace(
+    /https?:\/\/[^\s<]+/g,
+    (url) => `<a href="${url}" style="color: #d4af37;">${url}</a>`
+  )
+
+// Headings and bullets are blocks of their own, so they take no line break after them
+const BLOCK_STYLE = {
+  heading: 'font-size: 19px; font-weight: bold; color: #d4af37; margin: 6px 0 4px;',
+  subheading: 'font-size: 16px; font-weight: bold; color: #d4af37; margin: 4px 0 2px;',
+  bullet: 'padding-left: 18px; text-indent: -12px;',
+}
+
 const textToHtml = (text: string) =>
-  escapeHtml(text.trim())
-    .replace(/https?:\/\/[^\s<]+/g, (url) => `<a href="${url}" style="color: #d4af37;">${url}</a>`)
-    .replace(/\n/g, '<br />')
+  text
+    .trim()
+    .split('\n')
+    .map((line, i, all) => {
+      const { kind, text: content } = parseLine(line)
+      if (kind === 'text') return lineToHtml(content) + (i < all.length - 1 ? '<br />' : '')
+      const bullet = kind === 'bullet' ? '• ' : ''
+      return `<span style="display: block; ${BLOCK_STYLE[kind]}">${bullet}${lineToHtml(content)}</span>`
+    })
+    .join('')
 
 const button = (label: string) =>
   `<p style="text-align: center; margin: 28px 0 0;"><a href="${CASTING_PAGE_URL}" style="display: inline-block; background-color: #d4af37; color: #141111; padding: 12px 28px; border-radius: 4px; text-decoration: none; font-weight: bold; letter-spacing: 1px;">${label}</a></p>`

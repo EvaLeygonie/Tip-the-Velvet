@@ -12,6 +12,9 @@ import {
   saveCastingNews,
   sendCastingNews,
   sendCastingTest,
+  getCastingAuto,
+  setCastingAuto,
+  setCastingNewsSent,
   type CastingNewsRecord,
 } from '@/services/castingNewsService'
 import { buildCastingNews, type CastingNewsEvent } from '@/lib/castingNews'
@@ -23,22 +26,26 @@ import {
   type CastingNewsKind,
   type MailLanguage,
 } from '../../../../netlify/edge-functions/_shared/castingNewsHtml.ts'
+import {
+  addDays,
+  dueKinds,
+  sendWindow,
+  todayInSweden,
+} from '../../../../netlify/edge-functions/_shared/castingSchedule.ts'
 
 type EventForMails = CastingNewsEvent & { revealDate: string | null }
 type Records = Partial<Record<CastingNewsKind, CastingNewsRecord>>
 
-const shiftDate = (isoDate: string, days: number) => {
-  const date = new Date(`${isoDate.slice(0, 10)}T12:00:00`)
-  date.setDate(date.getDate() + days)
-  return toLocalIsoDate(date)
-}
-
-// The day each email is meant to go out, matching the dashboard to-dos
+// The day each email is meant to go out
 const plannedDate = (event: EventForMails, kind: CastingNewsKind): string | null => {
+  const window = sendWindow(kind, {
+    start: event.castingCallStart,
+    deadline: event.castingCallDeadline,
+  })
+  if (window) return window.from
   const { castingCallStart: start, castingCallDeadline: deadline } = event
   if (kind === 'open') return start?.slice(0, 10) ?? null
-  if (!deadline) return null
-  return shiftDate(deadline, kind === 'reminder' ? -7 : 1)
+  return deadline && kind === 'closed' ? addDays(deadline, 1) : null
 }
 
 interface RowProps {
@@ -46,12 +53,22 @@ interface RowProps {
   event: EventForMails
   kind: CastingNewsKind
   record: CastingNewsRecord | undefined
+  // Sent by the daily job on its planned date
+  auto: boolean
   // How many on the casting list get each version; null until known
   languages: Record<MailLanguage, number> | null
   onChanged: () => Promise<void>
 }
 
-const CastingEmailRow = ({ eventId, event, kind, record, languages, onChanged }: RowProps) => {
+const CastingEmailRow = ({
+  eventId,
+  event,
+  kind,
+  record,
+  auto,
+  languages,
+  onChanged,
+}: RowProps) => {
   const { t } = useLanguage()
   const confirm = useConfirm()
   const [open, setOpen] = useState(false)
@@ -155,6 +172,13 @@ const CastingEmailRow = ({ eventId, event, kind, record, languages, onChanged }:
       }
     })
 
+  const handleToggleSent = (isSent: boolean) =>
+    run(async () => {
+      await setCastingNewsSent(eventId, kind, isSent)
+      if (isSent) await completeCastingMailTodo(eventId, kind)
+      await onChanged()
+    })
+
   const field = (key: keyof CastingNewsContent, title: string, rows?: number) => (
     <div>
       <label className="form-label-block text-xs">{title}</label>
@@ -178,30 +202,52 @@ const CastingEmailRow = ({ eventId, event, kind, record, languages, onChanged }:
 
   return (
     <div className="admin-panel velvet-surface overflow-hidden" style={{ padding: 0 }}>
-      <button
-        type="button"
-        onClick={() => setOpen(!open)}
-        aria-expanded={open}
-        className="w-full p-3 flex items-center gap-3 text-left"
-      >
-        <span className="text-accent/50">
-          {open ? <ChevronUp className="h-4 w-4" /> : <ChevronDown className="h-4 w-4" />}
-        </span>
-        <span className="font-decorative text-sm text-foreground flex-1">{label}</span>
-        <span className="text-[11px] text-foreground/60">
-          {record?.sentAt
-            ? t(
-                `Skickat ${record.sentAt.slice(0, 10)} till ${record.sentCount}`,
-                `Sent ${record.sentAt.slice(0, 10)} to ${record.sentCount}`
-              )
-            : planned
-              ? t(`Planerat ${planned}`, `Planned ${planned}`)
-              : t('Datum saknas', 'No date')}
-        </span>
-      </button>
+      <div className="flex items-center gap-3 pr-3">
+        <button
+          type="button"
+          onClick={() => setOpen(!open)}
+          aria-expanded={open}
+          className="flex-1 p-3 pr-0 flex items-center gap-3 text-left"
+        >
+          <span className="text-accent/50">
+            {open ? <ChevronUp className="h-4 w-4" /> : <ChevronDown className="h-4 w-4" />}
+          </span>
+          <span className="font-decorative text-sm text-foreground flex-1">{label}</span>
+          <span
+            className={`text-[11px] ${record?.sendError ? 'text-red-400 font-semibold' : 'text-foreground/60'}`}
+          >
+            {record?.sendError
+              ? t('Misslyckades', 'Failed')
+              : record?.sentAt
+                ? record.sentCount > 0
+                  ? t(
+                      `Skickat ${record.sentAt.slice(0, 10)} till ${record.sentCount}`,
+                      `Sent ${record.sentAt.slice(0, 10)} to ${record.sentCount}`
+                    )
+                  : t(
+                      `Markerat ${record.sentAt.slice(0, 10)}`,
+                      `Marked ${record.sentAt.slice(0, 10)}`
+                    )
+                : planned
+                  ? auto
+                    ? t(`Skickas automatiskt ${planned}`, `Sends automatically ${planned}`)
+                    : t(`Planerat ${planned}`, `Planned ${planned}`)
+                  : t('Datum saknas', 'No date')}
+          </span>
+        </button>
+        <input
+          type="checkbox"
+          checked={!!record?.sentAt}
+          disabled={busy}
+          onChange={(e) => handleToggleSent(e.target.checked)}
+          aria-label={t(`${label}: skickat`, `${label}: sent`)}
+          className="h-4 w-4 shrink-0 accent-accent"
+        />
+      </div>
 
       {open && (
         <div className="border-t border-accent/10 bg-black/20 p-4 space-y-4">
+          {record?.sendError && <p className="velvet-warning-box text-xs">{record.sendError}</p>}
           {record?.content && (
             <p className="text-xs text-foreground/60">
               {t(
@@ -231,12 +277,6 @@ const CastingEmailRow = ({ eventId, event, kind, record, languages, onChanged }:
           )}
 
           <div className="space-y-2">
-            <p className="text-xs text-foreground/60">
-              {t(
-                'Varje person får en version, på sitt sparade språk. Saknas språk får de båda i samma mejl.',
-                'Each person gets one version, in their saved language. With no language saved, they get both in one email.'
-              )}
-            </p>
             <div className="flex flex-wrap items-center gap-2">
               <span className="text-xs text-foreground/60">{t('Förhandsvisa:', 'Preview:')}</span>
               {(
@@ -312,7 +352,7 @@ const CastingEmailRow = ({ eventId, event, kind, record, languages, onChanged }:
 
 export const CastingEmails = () => {
   const { t } = useLanguage()
-  const { selectedEventId, selectedEvent } = useCurrentEvent()
+  const { selectedEventId } = useCurrentEvent()
   const [loaded, setLoaded] = useState<{
     eventId: string
     event: EventForMails
@@ -320,9 +360,8 @@ export const CastingEmails = () => {
   } | null>(null)
   const [failed, setFailed] = useState(false)
   const [languages, setLanguages] = useState<Record<MailLanguage, number> | null>(null)
-
-  const castingInfoSv = selectedEvent?.casting_info_sv ?? null
-  const castingInfoEng = selectedEvent?.casting_info_eng ?? null
+  const [autoState, setAutoState] = useState<{ eventId: string; auto: boolean | null } | null>(null)
+  const confirm = useConfirm()
 
   useEffect(() => {
     if (!selectedEventId) return
@@ -333,7 +372,7 @@ export const CastingEmails = () => {
         setFailed(false)
         setLoaded({
           eventId: selectedEventId,
-          event: { ...data, castingInfoSv, castingInfoEng },
+          event: data,
           records,
         })
       })
@@ -344,7 +383,7 @@ export const CastingEmails = () => {
     return () => {
       stale = true
     }
-  }, [selectedEventId, castingInfoSv, castingInfoEng])
+  }, [selectedEventId])
 
   useEffect(() => {
     if (!selectedEventId) return
@@ -353,6 +392,11 @@ export const CastingEmails = () => {
     getCastingRecipients(selectedEventId, 'open')
       .then((data) => setLanguages(data.languages))
       .catch((err) => console.error('Could not count the casting list:', err))
+  }, [selectedEventId])
+
+  useEffect(() => {
+    if (!selectedEventId) return
+    getCastingAuto(selectedEventId).then((auto) => setAutoState({ eventId: selectedEventId, auto }))
   }, [selectedEventId])
 
   const refresh = async () => {
@@ -369,16 +413,78 @@ export const CastingEmails = () => {
   }
   if (loaded?.eventId !== selectedEventId) return null
 
+  const auto = autoState?.eventId === selectedEventId ? autoState.auto : null
+  const count = languages ? languages.sv + languages.en + languages.both : null
+
+  const toggleAuto = async (isAuto: boolean) => {
+    if (isAuto) {
+      const { event, records } = loaded
+      const states = Object.fromEntries(
+        CASTING_NEWS_KINDS.map((kind) => [
+          kind,
+          { sent_at: records[kind]?.sentAt ?? null, send_error: records[kind]?.sendError },
+        ])
+      )
+      // Emails whose day has already come would go out on the next morning run
+      const dueNow = dueKinds(
+        {
+          status: 'published',
+          revealDate: event.revealDate,
+          start: event.castingCallStart,
+          deadline: event.castingCallDeadline,
+        },
+        states,
+        todayInSweden()
+      )
+      const ok = await confirm({
+        title: t('Skicka automatiskt?', 'Send automatically?'),
+        message: `${t(
+          'De tre mejlen skickas på sina datum till hela castinglistan, med sparad text eller annars mallen. Skickade mejl går inte att ångra.',
+          'The three emails go to the whole casting list on their dates, using your saved text or else the template. A sent email cannot be taken back.'
+        )}${
+          dueNow.length
+            ? ` ${t(
+                `OBS: ${dueNow.length} mejl är redan aktuellt och skickas vid nästa körning, på morgonen.`,
+                `Note: ${dueNow.length} email is already due and will go out at the next morning run.`
+              )}`
+            : ''
+        }`,
+        confirmLabel: t('Slå på', 'Switch on'),
+      })
+      if (!ok) return
+    }
+    try {
+      await setCastingAuto(selectedEventId, isAuto)
+      setAutoState({ eventId: selectedEventId, auto: isAuto })
+    } catch (err) {
+      console.error(err)
+      toast.error(t('Kunde inte spara.', 'Could not save.'))
+    }
+  }
+
   return (
     <div className="space-y-2">
       <div className="flex flex-col gap-1 sm:flex-row sm:items-center sm:justify-between sm:gap-4">
         <h3 className="font-decorative text-lg text-foreground/90">Casting call</h3>
-        <p className="text-[11px] text-foreground/50 sm:text-right">
-          {t(
-            'Skickas härifrån till alla med taggen Casting i Mailchimp, på deras språk. Inget skickas av sig självt.',
-            'Sent from here to everyone tagged Casting in Mailchimp, in their language. Nothing sends by itself.'
+        <div className="flex items-center gap-3 sm:justify-end">
+          <p className="text-[11px] text-foreground/50">
+            {auto
+              ? t('Mejlen skickas automatiskt till', 'The emails are sent automatically to')
+              : t('På castinglistan', 'On the casting list')}
+            : {count ?? '…'} {t('personer', 'people')}
+          </p>
+          {auto !== null && (
+            <label className="flex items-center gap-1.5 text-[11px] text-foreground/70">
+              <input
+                type="checkbox"
+                checked={auto}
+                onChange={(e) => toggleAuto(e.target.checked)}
+                className="accent-accent"
+              />
+              {t('Automatiskt', 'Automatic')}
+            </label>
           )}
-        </p>
+        </div>
       </div>
       {CASTING_NEWS_KINDS.map((kind) => (
         <CastingEmailRow
@@ -386,6 +492,7 @@ export const CastingEmails = () => {
           eventId={loaded.eventId}
           event={loaded.event}
           kind={kind}
+          auto={!!auto}
           record={loaded.records[kind]}
           languages={languages}
           onChanged={refresh}

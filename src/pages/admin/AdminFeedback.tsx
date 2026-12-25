@@ -731,7 +731,9 @@ export const AdminFeedback = () => {
                             <span className="text-[10px] uppercase tracking-wider px-1.5 py-0.5 rounded border border-accent/20 text-foreground/50">
                               {row.source === 'diversia'
                                 ? 'Diversia'
-                                : t('Gammalt formulär', 'Old form')}
+                                : row.source === 'artist'
+                                  ? t('Artist', 'Artist')
+                                  : t('Gammalt formulär', 'Old form')}
                               {row.rating === null && ` · ${t('inget betyg', 'no rating')}`}
                             </span>
                           )}

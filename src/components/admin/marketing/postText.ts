@@ -11,6 +11,7 @@ import { buildSaveTheDateText } from './SaveTheDateCard'
 import { buildArtistsSoonText } from './ArtistsSoonCard'
 import { buildFacebookEventText } from './FacebookEventCard'
 import { buildCastingCallOpenText } from './CastingCallOpenCard'
+import { buildCastingCallReminderText } from './CastingCallReminderCard'
 import { buildCastingCallClosedText } from './CastingCallClosedCard'
 import { buildTicketCountdownText } from './TicketCountdownCard'
 import { buildTicketReleaseText } from './TicketReleaseCard'
@@ -60,6 +61,7 @@ const EVENT_ONLY: Partial<Record<FixedMarketingPostType, (event: EventMarketingD
   artists_soon: buildArtistsSoonText,
   facebook_event: buildFacebookEventText,
   casting_call_open: buildCastingCallOpenText,
+  casting_call_reminder: buildCastingCallReminderText,
   casting_call_closed: buildCastingCallClosedText,
   ticket_countdown: buildTicketCountdownText,
   ticket_release: buildTicketReleaseText,
@@ -74,7 +76,21 @@ const EVENT_ONLY: Partial<Record<FixedMarketingPostType, (event: EventMarketingD
   photos_shared: buildPhotosSharedText,
 }
 
-export const buildPostText = (
+export const eventPageUrl = (slug: string) => `https://tipthevelvet.nu/events/event/${slug}`
+
+export const eventLinkLine = (slug: string) => `🔗 Event: ${eventPageUrl(slug)}`
+
+// The link goes just above the hashtags, which stay last
+export const withEventLink = (text: string, slug: string | null | undefined): string => {
+  if (!text || !slug) return text
+  const paragraphs = text.split('\n\n')
+  const last = paragraphs[paragraphs.length - 1].trim()
+  const at = /^(#\S+\s*)+$/.test(last) ? paragraphs.length - 1 : paragraphs.length
+  paragraphs.splice(at, 0, eventLinkLine(slug))
+  return paragraphs.join('\n\n')
+}
+
+const buildTemplateText = (
   type: FixedMarketingPostType,
   { event, performers, sponsorRows, entertainers }: PostSources
 ): string => {
@@ -96,3 +112,6 @@ export const buildPostText = (
       return EVENT_ONLY[type]?.(event) ?? ''
   }
 }
+
+export const buildPostText = (type: FixedMarketingPostType, sources: PostSources): string =>
+  withEventLink(buildTemplateText(type, sources), sources.event.slug)

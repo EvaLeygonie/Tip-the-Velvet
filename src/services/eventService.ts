@@ -148,6 +148,9 @@ export interface EventMarketingData {
   revealDate: string | null
   castingCallDeadline: string | null
   castingCallStart: string | null
+  // The theme text from the event editor, used by the casting call emails
+  castingInfoSv: string | null
+  castingInfoEng: string | null
   ticketReleaseDate: string | null
   pinterestLink: string | null
   fbAlbumUrl: string | null
@@ -168,7 +171,7 @@ export const getEventMarketingData = async (
   const { data, error } = await supabase
     .from('events')
     .select(
-      'id, title, subtitle, slug, image_id, description_sv, description_eng, ticket_url, hashtags, location, event_start, reveal_date, casting_call_deadline, casting_call_start, ticket_release_date, pinterest_link, fb_album_url, photobooth_url, photographer:public_photographers!events_photographer_id_fkey(name, link)'
+      'id, title, subtitle, slug, image_id, description_sv, description_eng, ticket_url, hashtags, location, event_start, reveal_date, casting_call_deadline, casting_call_start, casting_info_sv, casting_info_eng, ticket_release_date, pinterest_link, fb_album_url, photobooth_url, photographer:public_photographers!events_photographer_id_fkey(name, link)'
     )
     .eq('id', eventId)
     .maybeSingle()
@@ -196,6 +199,8 @@ export const getEventMarketingData = async (
     photoboothUrl: data.photobooth_url,
     castingCallDeadline: data.casting_call_deadline,
     castingCallStart: data.casting_call_start,
+    castingInfoSv: data.casting_info_sv,
+    castingInfoEng: data.casting_info_eng,
     ticketReleaseDate: data.ticket_release_date,
     photographer: photographer?.name
       ? { name: photographer.name, instagramHandle: extractInstagramHandle(photographer.link) }

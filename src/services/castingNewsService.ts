@@ -6,11 +6,17 @@ import type {
   CastingNewsKind,
   MailLanguage,
 } from '../../netlify/edge-functions/_shared/castingNewsHtml.ts'
+import {
+  problemKinds,
+  todayInSweden,
+} from '../../netlify/edge-functions/_shared/castingSchedule.ts'
 
 export interface CastingNewsRecord {
   content: CastingNewsContent | null
   sentAt: string | null
   sentCount: number
+  // Set when the last send stopped part-way or failed
+  sendError: string | null
 }
 
 // Not in the generated database types until they're next regenerated
@@ -24,6 +30,7 @@ interface Row {
   body_eng: string | null
   sent_at: string | null
   sent_hashes: string[]
+  send_error?: string | null
 }
 
 export const getCastingNews = async (
@@ -46,9 +53,89 @@ export const getCastingNews = async (
             : null,
         sentAt: row.sent_at,
         sentCount: row.sent_hashes.length,
+        sendError: row.send_error ?? null,
       },
     ])
   )
+}
+
+// The "sent" checkbox, for marking an email by hand. Who has already received it is kept either
+// way, so sending again never reaches the same person twice.
+export const setCastingNewsSent = async (
+  eventId: string,
+  kind: CastingNewsKind,
+  isSent: boolean
+): Promise<void> => {
+  const { error } = await db
+    .from('casting_news_mails')
+    .upsert({ event_id: eventId, kind, sent_at: isSent ? new Date().toISOString() : null })
+  if (error) throw error
+  // Dealt with by hand, so an earlier failure no longer matters. A separate write, so ticking the
+  // box works even before the send_error column exists.
+  await db
+    .from('casting_news_mails')
+    .update({ send_error: null })
+    .match({ event_id: eventId, kind })
+}
+
+// Whether the daily job sends this event's emails by itself. null when the database has no such
+// setting yet (docs/casting-mail-auto.sql not run).
+export const getCastingAuto = async (eventId: string): Promise<boolean | null> => {
+  const { data, error } = await db
+    .from('events')
+    .select('casting_mails_auto')
+    .eq('id', eventId)
+    .maybeSingle()
+  if (error) return null
+  return Boolean((data as { casting_mails_auto?: boolean } | null)?.casting_mails_auto)
+}
+
+export const setCastingAuto = async (eventId: string, isAuto: boolean): Promise<void> => {
+  const { error } = await db.from('events').update({ casting_mails_auto: isAuto }).eq('id', eventId)
+  if (error) throw error
+}
+
+export interface CastingMailProblem {
+  eventTitle: string
+  kind: CastingNewsKind
+  // null when the day has passed without the email going out
+  error: string | null
+}
+
+// Failed or missed automatic sends, for the dashboard
+export const getCastingMailProblems = async (): Promise<CastingMailProblem[]> => {
+  const { data: events, error } = await db
+    .from('events')
+    .select('id, title, status, reveal_date, casting_call_start, casting_call_deadline')
+    .eq('casting_mails_auto', true)
+    .neq('status', 'archived')
+  if (error) throw error
+  if (!events.length) return []
+
+  const { data: rows, error: rowsError } = await db
+    .from('casting_news_mails')
+    .select('*')
+    .in(
+      'event_id',
+      events.map((e) => e.id)
+    )
+  if (rowsError) throw rowsError
+
+  const today = todayInSweden()
+  return events.flatMap((event) => {
+    const states = Object.fromEntries(
+      (rows as (Row & { event_id: string })[])
+        .filter((row) => row.event_id === event.id)
+        .map((row) => [row.kind, row])
+    )
+    const dates = {
+      status: event.status,
+      revealDate: event.reveal_date,
+      start: event.casting_call_start,
+      deadline: event.casting_call_deadline,
+    }
+    return problemKinds(dates, states, today).map((p) => ({ eventTitle: event.title, ...p }))
+  })
 }
 
 // null goes back to the standard text

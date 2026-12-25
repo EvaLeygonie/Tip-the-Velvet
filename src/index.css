@@ -292,11 +292,14 @@ body {
   }
 
   .featured-card-shell {
-    @apply relative border rounded-2xl w-full max-w-7xl mx-auto backdrop-blur-md transition-all duration-500 event-card-dynamic overflow-hidden;
+    @apply relative border rounded-2xl w-full max-w-7xl mx-auto transition-all duration-500 event-card-dynamic overflow-hidden;
   }
 
+  /* A gradient rather than a blurred disc: Safari draws large CSS blurs as hard-edged rectangles
+     while the card is hovered */
   .featured-card-glow {
-    @apply hidden md:block absolute -right-20 top-1/2 -translate-y-1/2 w-72 h-72 rounded-full blur-[100px] opacity-20 pointer-events-none -z-10 transition-all duration-500 group-hover:opacity-30 bg-glow-spot-dynamic;
+    @apply hidden md:block absolute -right-56 top-1/2 -translate-y-1/2 w-[36rem] h-[36rem] opacity-20 pointer-events-none -z-10 transition-opacity duration-500 group-hover:opacity-30;
+    background: radial-gradient(closest-side, var(--glow-color, transparent), transparent);
   }
 
   .featured-card-title {
@@ -320,10 +323,6 @@ body {
   }
 
   /* --- CSS VAR THEME HELPERS --- */
-
-  .bg-glow-spot-dynamic {
-    background-color: var(--glow-color);
-  }
 
   .event-card-dynamic {
     background: linear-gradient(

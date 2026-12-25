@@ -9,12 +9,21 @@ import {
   CASTING_PAY_ENG,
   CASTING_TRAVEL_SV,
   CASTING_TRAVEL_ENG,
-} from '@/lib/castingTerms'
+  CASTING_MEDIA_SV,
+  CASTING_MEDIA_ENG,
+} from './castingTerms.ts'
 
 export type CastingNewsEvent = Pick<
   EventMarketingData,
-  'title' | 'subtitle' | 'location' | 'eventStart' | 'castingCallStart' | 'castingCallDeadline'
-> & { castingInfoSv: string | null; castingInfoEng: string | null }
+  | 'title'
+  | 'subtitle'
+  | 'location'
+  | 'eventStart'
+  | 'castingCallStart'
+  | 'castingCallDeadline'
+  | 'castingInfoSv'
+  | 'castingInfoEng'
+>
 
 const formatDate = (value: string | null, locale: 'sv-SE' | 'en-GB') => {
   if (!value) return null
@@ -35,25 +44,34 @@ const buildBody = (event: CastingNewsEvent, kind: CastingNewsKind, isSv: boolean
   const deadline = formatDate(event.castingCallDeadline, locale)
   const show = formatDate(event.eventStart, locale)
   const castingInfo = (isSv ? event.castingInfoSv : event.castingInfoEng)?.trim()
-  const eventLines = lines(show && `📅 ${show}`, event.location && `📍 ${event.location}`)
+  const eventLines = lines(
+    show && `📅 ${t('Eventdatum', 'Event date')}: ${show}`,
+    event.location && `📍 ${event.location}`
+  )
 
   if (kind === 'open') {
     return paragraphs(
       t(
-        `Nu öppnar vårt casting call till ${event.title}!`,
-        `Our casting call for ${event.title} is now open!`
+        `Vårt casting call till ${event.title} öppnar idag!`,
+        `Our casting call for ${event.title} opens today!`
       ),
-      castingInfo,
-      eventLines,
       lines(
-        start && `${t('Ansökan öppnar', 'Applications open')}: ${start}`,
-        deadline && `${t('Sista ansökningsdag', 'Deadline')}: ${deadline}`
+        eventLines,
+        start && `🎭 ${t('Ansökan öppnar', 'Applications open')}: ${start}`,
+        deadline && `⏳ ${t('Sista ansökningsdag', 'Deadline')}: ${deadline}`
       ),
-      lines(t('💰 Ersättning', '💰 Pay'), t(CASTING_PAY_SV, CASTING_PAY_ENG)),
+      lines(t('## 💰 Ersättning', '## 💰 Pay'), t(CASTING_PAY_SV, CASTING_PAY_ENG)),
+      lines(t('## 🎥 Foto & film', '## 🎥 Photo & video'), t(CASTING_MEDIA_SV, CASTING_MEDIA_ENG)),
       lines(
-        t('🚆 Resa och boende', '🚆 Travel and accommodation'),
+        t('## 🚆 Resa & boende', '## 🚆 Travel & accommodation'),
         t(CASTING_TRAVEL_SV, CASTING_TRAVEL_ENG)
-      )
+      ),
+      castingInfo &&
+        lines(
+          t('## ✨ För dig som vill söka', '## ✨ For those who want to apply'),
+          t('⚠️ Spoilervarning för gäster!', '⚠️ Spoiler warning for guests!')
+        ),
+      castingInfo
     )
   }
 

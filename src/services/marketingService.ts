@@ -1,4 +1,5 @@
 import { supabase } from '@/lib/supabase'
+import type { Database } from '@/types/database.types'
 
 // Matches marketing_post_type's DB values (minus 'custom') — the board's real posting
 // calendar, see src/lib/marketingSchedule.ts for labels/suggested dates/template mapping.
@@ -6,6 +7,7 @@ export type FixedMarketingPostType =
   | 'save_the_date'
   | 'facebook_event'
   | 'casting_call_open'
+  | 'casting_call_reminder'
   | 'casting_call_closed'
   | 'ticket_countdown'
   | 'ticket_release'
@@ -59,6 +61,7 @@ export const getMarketingPosts = async (
     save_the_date: { ...EMPTY_FIXED_POST },
     facebook_event: { ...EMPTY_FIXED_POST },
     casting_call_open: { ...EMPTY_FIXED_POST },
+    casting_call_reminder: { ...EMPTY_FIXED_POST },
     casting_call_closed: { ...EMPTY_FIXED_POST },
     ticket_countdown: { ...EMPTY_FIXED_POST },
     ticket_release: { ...EMPTY_FIXED_POST },
@@ -89,6 +92,10 @@ export const getMarketingPosts = async (
   return map
 }
 
+// casting_call_reminder is newer than the generated database types
+type DbPostType = Database['public']['Enums']['marketing_post_type']
+const dbPostType = (postType: FixedMarketingPostType) => postType as DbPostType
+
 // Manual read-then-write rather than .upsert()'s onConflict shorthand — the uniqueness
 // guarantee here is a *partial* index (WHERE post_type != 'custom', so future custom posts
 // can repeat), and PostgREST's generated ON CONFLICT clause can only target a full
@@ -103,7 +110,7 @@ const findFixedPostRow = async (
     .from('marketing_posts')
     .select('id')
     .eq('event_id', eventId)
-    .eq('post_type', postType)
+    .eq('post_type', dbPostType(postType))
     .maybeSingle()
   if (error) throw error
   return data
@@ -124,9 +131,12 @@ export const setMarketingPostStatus = async (
       .eq('id', existing.id)
     if (error) throw error
   } else {
-    const { error } = await supabase
-      .from('marketing_posts')
-      .insert({ event_id: eventId, post_type: postType, is_posted: isPosted, posted_at })
+    const { error } = await supabase.from('marketing_posts').insert({
+      event_id: eventId,
+      post_type: dbPostType(postType),
+      is_posted: isPosted,
+      posted_at,
+    })
     if (error) throw error
   }
 }
@@ -149,7 +159,7 @@ export const saveMarketingPostContent = async (
   } else {
     const { error } = await supabase
       .from('marketing_posts')
-      .insert({ event_id: eventId, post_type: postType, content, is_posted: false })
+      .insert({ event_id: eventId, post_type: dbPostType(postType), content, is_posted: false })
     if (error) throw error
   }
 }
@@ -170,9 +180,12 @@ export const setMarketingPostDate = async (
       .eq('id', existing.id)
     if (error) throw error
   } else {
-    const { error } = await supabase
-      .from('marketing_posts')
-      .insert({ event_id: eventId, post_type: postType, post_date: postDate, is_posted: false })
+    const { error } = await supabase.from('marketing_posts').insert({
+      event_id: eventId,
+      post_type: dbPostType(postType),
+      post_date: postDate,
+      is_posted: false,
+    })
     if (error) throw error
   }
 }
@@ -255,4 +268,48 @@ export const updateCustomPost = async (
 export const deleteCustomPost = async (id: string): Promise<void> => {
   const { error } = await supabase.from('marketing_posts').delete().eq('id', id)
   if (error) throw error
+}
+
+//=== HOLIDAY POSTS ===///
+// Recurring posts that belong to no event: a 'custom' row without event_id, titled
+// `holiday:<id>` and dated to that year's occurrence, so each year starts unticked.
+
+const holidayTitle = (holidayId: string) => `holiday:${holidayId}`
+
+// Keys of the form `<holidayId>:<yyyy-mm-dd>` for every occurrence ticked as posted.
+export const getPostedHolidays = async (): Promise<string[]> => {
+  const { data, error } = await supabase
+    .from('marketing_posts')
+    .select('title, post_date')
+    .is('event_id', null)
+    .like('title', 'holiday:%')
+    .eq('is_posted', true)
+  if (error) throw error
+  return (data || []).map((row) => `${row.title?.slice('holiday:'.length)}:${row.post_date}`)
+}
+
+export const setHolidayPosted = async (
+  holidayId: string,
+  dateIso: string,
+  isPosted: boolean
+): Promise<void> => {
+  const posted_at = isPosted ? new Date().toISOString() : null
+  const { data, error } = await supabase
+    .from('marketing_posts')
+    .update({ is_posted: isPosted, posted_at })
+    .is('event_id', null)
+    .eq('title', holidayTitle(holidayId))
+    .eq('post_date', dateIso)
+    .select('id')
+  if (error) throw error
+  if (data.length > 0) return
+
+  const { error: insertError } = await supabase.from('marketing_posts').insert({
+    post_type: 'custom',
+    title: holidayTitle(holidayId),
+    post_date: dateIso,
+    is_posted: isPosted,
+    posted_at,
+  })
+  if (insertError) throw insertError
 }

@@ -132,7 +132,8 @@ export interface Bilingual {
 const isHashtagLine = (line: string) => /^(#\S+\s*)+$/.test(line.trim())
 // Date, place and ticket link are at the top of the email, once
 const isFooterLine = (line: string, title: string) =>
-  /^(📆|📅|🗓|📍|🎟)/u.test(line.trim()) || line.trim().toLowerCase() === title.toLowerCase()
+  /^(📆|📅|🗓|📍|🎟|🔗 Event:)/u.test(line.trim()) ||
+  line.trim().toLowerCase() === title.toLowerCase()
 const isCredits = (paragraph: string) => /^(🎭 Artister|🔥 Förshow|🖤 Sponsorer)/u.test(paragraph)
 
 // Small capitals lose the title's own capital letters, so put the real title back
@@ -190,6 +191,7 @@ export interface NewsletterHeader {
   dateEng: string
   location: string | null
   ticketUrl: string | null
+  eventUrl?: string | null
 }
 
 export const composeNewsletter = (header: NewsletterHeader, blocks: Bilingual[]) => {
@@ -199,6 +201,7 @@ export const composeNewsletter = (header: NewsletterHeader, blocks: Bilingual[])
       (isSv ? header.dateSv : header.dateEng) && `📅 ${isSv ? header.dateSv : header.dateEng}`,
       header.location && `📍 ${header.location}`,
       header.ticketUrl && `🎟️ ${isSv ? 'Biljetter' : 'Tickets'}: ${header.ticketUrl}`,
+      header.eventUrl && `🔗 ${isSv ? 'Läs mer' : 'Read more'}: ${header.eventUrl}`,
     ]
       .filter(Boolean)
       .join('\n')

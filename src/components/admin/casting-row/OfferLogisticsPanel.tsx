@@ -1,4 +1,4 @@
-import { Save, BusFront, Home, DollarSign, Loader2, Crown } from 'lucide-react'
+import { Save, Send, Check, BusFront, Home, DollarSign, Loader2, Crown } from 'lucide-react'
 import { useLanguage } from '@/contexts/LanguageContext'
 import type { CastingApplication, CastingApplicationWithActs } from '@/types/types'
 
@@ -18,6 +18,14 @@ interface OfferLogisticsPanelProps {
   isDirty: boolean
   saving: boolean
   onSave: (e?: React.MouseEvent) => void
+  // Once an offer is out: save and tell the artist, or ask a booked artist to approve first.
+  askLabel: string | null
+  highlightAsk: boolean
+  onSaveAndAsk: () => void
+  removesAct: boolean
+  // Books the artist without waiting for them to press Accept; null when not possible.
+  onConfirmForArtist: (() => void) | null
+  confirmArmed: boolean
 }
 
 // Fee / travel / accommodation / role editing for an application the board has said yes to.
@@ -37,6 +45,12 @@ export const OfferLogisticsPanel = ({
   isDirty,
   saving,
   onSave,
+  askLabel,
+  highlightAsk,
+  onSaveAndAsk,
+  removesAct,
+  onConfirmForArtist,
+  confirmArmed,
 }: OfferLogisticsPanelProps) => {
   const { t } = useLanguage()
   const acts = application.casting_application_acts ?? []
@@ -64,18 +78,42 @@ export const OfferLogisticsPanel = ({
             <option value="headliner">Headliner</option>
           </select>
         </label>
-        <button
-          type="button"
-          onClick={onSave}
-          disabled={saving || !isDirty}
-          className={`text-[11px] py-1 px-3 flex items-center gap-1 rounded-lg shrink-0 whitespace-nowrap min-h-0 sm:min-w-0 ${
-            isDirty ? 'btn-gold btn-gold-glow-active' : 'btn-gold-inactive'
-          }`}
-        >
-          {saving ? <Loader2 className="w-3 h-3 animate-spin" /> : <Save className="w-3 h-3" />}
-          {t('Uppdatera', 'Update')}
-        </button>
+        <div className="flex flex-wrap justify-end gap-2">
+          <button
+            type="button"
+            onClick={onSave}
+            disabled={saving || !isDirty}
+            className={`text-[11px] py-1 px-3 flex items-center gap-1 rounded-lg shrink-0 whitespace-nowrap min-h-0 sm:min-w-0 ${
+              isDirty && !highlightAsk ? 'btn-gold btn-gold-glow-active' : 'btn-gold-inactive'
+            }`}
+          >
+            {saving ? <Loader2 className="w-3 h-3 animate-spin" /> : <Save className="w-3 h-3" />}
+            {askLabel ? t('Spara', 'Save') : t('Uppdatera', 'Update')}
+          </button>
+          {askLabel && (
+            <button
+              type="button"
+              onClick={onSaveAndAsk}
+              disabled={saving || !isDirty}
+              className={`text-[11px] py-1 px-3 flex items-center gap-1 rounded-lg shrink-0 whitespace-nowrap min-h-0 sm:min-w-0 ${
+                isDirty && highlightAsk ? 'btn-gold btn-gold-glow-active' : 'btn-gold-inactive'
+              }`}
+            >
+              <Send className="w-3 h-3" />
+              {askLabel}
+            </button>
+          )}
+        </div>
       </div>
+
+      {removesAct && (
+        <div className="text-[11px] text-amber-400 bg-amber-500/10 border border-amber-500/30 rounded px-3 py-2">
+          {t(
+            'En bokad akt tas bort. Dess musik och scenanteckningar raderas när ändringen börjar gälla.',
+            'A booked act is being removed. Its music and stage notes are deleted when the change takes effect.'
+          )}
+        </div>
+      )}
 
       {acts.length > 1 && chosenActsCount === 0 && (
         <div className="text-[11px] text-amber-400 bg-amber-500/10 border border-amber-500/30 rounded px-3 py-2">
@@ -171,6 +209,22 @@ export const OfferLogisticsPanel = ({
           )}
         </div>
       </div>
+
+      {onConfirmForArtist && (
+        <div className="flex justify-end border-t border-accent/10 pt-3">
+          <button
+            type="button"
+            onClick={onConfirmForArtist}
+            disabled={saving}
+            className="text-[11px] py-1 px-3 flex items-center gap-1 rounded-lg border border-emerald-600/50 text-emerald-400 hover:bg-emerald-500/10 min-h-0"
+          >
+            <Check className="w-3 h-3" />
+            {confirmArmed
+              ? t('Klicka igen för att boka', 'Click again to book')
+              : t('Bekräfta åt artisten', 'Confirm for the artist')}
+          </button>
+        </div>
+      )}
     </div>
   )
 }

@@ -20,6 +20,8 @@ import { subscribeToList } from '@/services/newsletterService'
 import {
   CASTING_PAY_SV,
   CASTING_PAY_ENG,
+  CASTING_MEDIA_SV,
+  CASTING_MEDIA_ENG,
   CASTING_TRAVEL_SV,
   CASTING_TRAVEL_ENG,
 } from '@/lib/castingTerms'
@@ -661,6 +663,9 @@ export const ApplicationCard = ({ event }: { event: Event }) => {
           </span>
           <div className="text-sm text-foreground/90 italic font-medium">
             {t(CASTING_PAY_SV, CASTING_PAY_ENG)}
+          </div>
+          <div className="text-sm text-foreground/90 italic font-medium">
+            {t(CASTING_MEDIA_SV, CASTING_MEDIA_ENG)}
           </div>
         </div>
 

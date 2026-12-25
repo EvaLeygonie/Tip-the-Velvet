@@ -15,6 +15,8 @@ export interface PostScheduleItem {
   revealOffset?: PostOffset
   // The casting posts use the casting call's own dates from the event editor when they are set
   castingDate?: 'start' | 'deadline'
+  // Days from that casting date, for posts that go out before or after it
+  castingDays?: number
 }
 
 // The board's real posting calendar. Host/Headliner/Artist reveals are deliberately not
@@ -48,6 +50,16 @@ export const POST_SCHEDULE: PostScheduleItem[] = [
     hasTemplate: true,
   },
   {
+    type: 'casting_call_reminder',
+    offset: { unit: 'days', amount: -Math.round(3.5 * 30.44 + 7) },
+    revealOffset: { unit: 'weeks', amount: 6 },
+    castingDate: 'deadline',
+    castingDays: -7,
+    labelSv: 'Casting call stänger om en vecka',
+    labelEng: 'Casting call closes in a week',
+    hasTemplate: true,
+  },
+  {
     type: 'casting_call_closed',
     offset: { unit: 'months', amount: -3.5 },
     // Open for six weeks
@@ -59,28 +71,29 @@ export const POST_SCHEDULE: PostScheduleItem[] = [
   },
   {
     type: 'ticket_countdown',
-    offset: { unit: 'days', amount: -Math.round(3 * 30.44 + 7) },
+    offset: { unit: 'weeks', amount: -13 },
     labelSv: 'Biljettsläpp countdown',
     labelEng: 'Ticket release countdown',
     hasTemplate: true,
   },
   {
     type: 'ticket_release',
-    offset: { unit: 'months', amount: -3 },
+    offset: { unit: 'weeks', amount: -12 },
     labelSv: 'Biljettsläpp',
     labelEng: 'Ticket release',
     hasTemplate: true,
   },
   {
     type: 'pinterest_board',
-    offset: { unit: 'months', amount: -2.5 },
+    offset: { unit: 'months', amount: -4.5 },
+    revealOffset: { unit: 'weeks', amount: 4 },
     labelSv: 'Pinterest-board',
     labelEng: 'Pinterest board',
     hasTemplate: true,
   },
   {
     type: 'volunteers_needed',
-    offset: { unit: 'weeks', amount: -8 },
+    offset: { unit: 'weeks', amount: -10 },
     labelSv: 'Volontärer sökes',
     labelEng: 'Volunteers needed',
     hasTemplate: true,
@@ -94,42 +107,42 @@ export const POST_SCHEDULE: PostScheduleItem[] = [
   },
   {
     type: 'artists_all_together',
-    offset: { unit: 'weeks', amount: -4 },
+    offset: { unit: 'days', amount: -24 },
     labelSv: 'Artisterna, alla tillsammans',
     labelEng: 'Artists, all together',
     hasTemplate: true,
   },
   {
     type: 'sponsors_sales_table',
-    offset: { unit: 'weeks', amount: -3 },
+    offset: { unit: 'weeks', amount: -9 },
     labelSv: 'Sponsorer',
     labelEng: 'Sponsors',
     hasTemplate: false,
   },
   {
     type: 'contest',
-    offset: { unit: 'weeks', amount: -3 },
+    offset: { unit: 'days', amount: -20 },
     labelSv: 'Tävling',
     labelEng: 'Contest',
     hasTemplate: false,
   },
   {
     type: 'photo_corner',
-    offset: { unit: 'weeks', amount: -3 },
+    offset: { unit: 'days', amount: -17 },
     labelSv: 'Photo-hörna',
     labelEng: 'Photo corner',
     hasTemplate: false,
   },
   {
     type: 'share_like_invite',
-    offset: { unit: 'weeks', amount: -2 },
+    offset: { unit: 'days', amount: -12 },
     labelSv: 'Share, like, invite',
     labelEng: 'Share, like, invite',
     hasTemplate: false,
   },
   {
     type: 'evening_schedule',
-    offset: { unit: 'weeks', amount: -2 },
+    offset: { unit: 'days', amount: -10 },
     labelSv: 'Kvällens upplägg',
     labelEng: "Evening's schedule",
     hasTemplate: false,
@@ -143,14 +156,14 @@ export const POST_SCHEDULE: PostScheduleItem[] = [
   },
   {
     type: 'venue_rules',
-    offset: { unit: 'weeks', amount: -1 },
+    offset: { unit: 'days', amount: -4 },
     labelSv: 'Venue-regler',
     labelEng: 'Venue rules',
     hasTemplate: false,
   },
   {
     type: 'evening_schedule_reminder',
-    offset: { unit: 'weeks', amount: -1 },
+    offset: { unit: 'days', amount: -2 },
     labelSv: 'Kvällens upplägg igen',
     labelEng: "Evening's schedule, again",
     hasTemplate: false,
@@ -171,7 +184,7 @@ export const POST_SCHEDULE: PostScheduleItem[] = [
   },
   {
     type: 'evaluation',
-    offset: { unit: 'days', amount: 5 },
+    offset: { unit: 'days', amount: 3 },
     labelSv: 'Utvärdering',
     labelEng: 'Evaluation',
     hasTemplate: false,
@@ -218,7 +231,8 @@ export const computeScheduledDate = (
   }
 ): Date | null => {
   const casting = item.castingDate === 'start' ? event.castingCallStart : event.castingCallDeadline
-  if (item.castingDate && casting) return computeSuggestedDate(casting, { unit: 'days', amount: 0 })
+  if (item.castingDate && casting)
+    return computeSuggestedDate(casting, { unit: 'days', amount: item.castingDays ?? 0 })
   if (item.revealOffset && event.revealDate) {
     return computeSuggestedDate(event.revealDate, item.revealOffset)
   }

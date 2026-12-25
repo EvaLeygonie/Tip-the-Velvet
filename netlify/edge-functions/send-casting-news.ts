@@ -1,14 +1,18 @@
 import type { Config } from '@netlify/edge-functions'
-import { createHash } from 'node:crypto'
 import {
   CASTING_NEWS_KINDS,
-  mailLanguageFor,
-  renderCastingNews,
   type CastingNewsContent,
   type CastingNewsKind,
   type MailLanguage,
 } from './_shared/castingNewsHtml.ts'
-import { unsubscribeUrl } from './_shared/unsubscribeLink.ts'
+import {
+  castingEmail,
+  castingList,
+  deliver,
+  resend,
+  rowPath,
+  type Db,
+} from './_shared/castingSend.ts'
 
 interface Body {
   mode: 'info' | 'test' | 'send'
@@ -18,50 +22,8 @@ interface Body {
   testLanguage?: MailLanguage
 }
 
-interface Recipient {
-  email: string
-  language: MailLanguage
-  hash: string
-}
-
 const json = (data: unknown, status = 200) =>
   new Response(JSON.stringify(data), { status, headers: { 'Content-Type': 'application/json' } })
-
-const sha256 = (text: string) => createHash('sha256').update(text).digest('hex')
-
-// Everyone subscribed in Mailchimp who has the Casting tag
-const castingList = async (apiKey: string, audienceId: string): Promise<Recipient[]> => {
-  const base = `https://${apiKey.split('-')[1]}.api.mailchimp.com/3.0/lists/${audienceId}`
-  const get = async (path: string) => {
-    const res = await fetch(`${base}${path}`, {
-      headers: { Authorization: `Basic ${btoa(`anyuser:${apiKey}`)}` },
-    })
-    if (!res.ok) throw new Error('Kunde inte hämta listan från Mailchimp.')
-    return res.json()
-  }
-
-  const { tags } = (await get('/tag-search?name=Casting')) as {
-    tags: { id: number; name: string }[]
-  }
-  const tag = tags.find((t) => t.name === 'Casting')
-  if (!tag) return []
-
-  const recipients: Recipient[] = []
-  for (let offset = 0; ; offset += 1000) {
-    const { members } = (await get(
-      `/segments/${tag.id}/members?count=1000&offset=${offset}&fields=members.email_address,members.status,members.language`
-    )) as { members: { email_address: string; status: string; language?: string }[] }
-    for (const m of members) {
-      if (m.status !== 'subscribed') continue
-      recipients.push({
-        email: m.email_address,
-        language: mailLanguageFor(m.language),
-        hash: sha256(m.email_address.toLowerCase()),
-      })
-    }
-    if (members.length < 1000) return recipients
-  }
-}
 
 export default async (request: Request): Promise<Response> => {
   if (request.method !== 'POST') return json({ error: 'Method not allowed' }, 405)
@@ -78,7 +40,7 @@ export default async (request: Request): Promise<Response> => {
     }
 
     // The database is queried as the person asking, so its own rules apply
-    const db = (path: string, init: RequestInit = {}) =>
+    const db: Db = (path, init = {}) =>
       fetch(`${supabaseUrl}${path}`, {
         ...init,
         headers: {
@@ -106,38 +68,17 @@ export default async (request: Request): Promise<Response> => {
       !!content?.subjectSv && !!content.subjectEng && !!content.bodySv && !!content.bodyEng
     if (mode !== 'info' && !hasContent) return json({ error: 'Ämne eller text saknas.' }, 400)
 
-    const email = (to: string, language: MailLanguage) => {
-      const unsubscribe = unsubscribeUrl(to, apiKey)
-      return {
-        from: 'Tip the Velvet <info@tipthevelvet.nu>',
-        to: [to],
-        reply_to: 'velvet.gbg@gmail.com',
-        ...renderCastingNews(content!, kind, language, unsubscribe),
-        headers: {
-          'List-Unsubscribe': `<${unsubscribe}>`,
-          'List-Unsubscribe-Post': 'List-Unsubscribe=One-Click',
-        },
-      }
-    }
-    const resend = (path: string, body: unknown, idempotencyKey?: string) =>
-      fetch(`https://api.resend.com${path}`, {
-        method: 'POST',
-        headers: {
-          Authorization: `Bearer ${resendKey}`,
-          'Content-Type': 'application/json',
-          ...(idempotencyKey && { 'Idempotency-Key': idempotencyKey }),
-        },
-        body: JSON.stringify(body),
-      })
-
     if (mode === 'test') {
-      const res = await resend('/emails', email(user.email, testLanguage ?? 'both'))
+      const res = await resend(
+        resendKey,
+        '/emails',
+        castingEmail(user.email, testLanguage ?? 'both', kind, content!, apiKey)
+      )
       if (!res.ok) return json({ error: 'Testmejlet kunde inte skickas.' }, 502)
       return json({ sentTo: user.email })
     }
 
-    const rowPath = `/rest/v1/casting_news_mails?event_id=eq.${eventId}&kind=eq.${kind}`
-    const rowRes = await db(`${rowPath}&select=sent_hashes`)
+    const rowRes = await db(`${rowPath(eventId, kind)}&select=sent_hashes`)
     if (!rowRes.ok) return json({ error: 'Kunde inte läsa från databasen.' }, 500)
     const sentHashes = ((await rowRes.json()) as { sent_hashes: string[] }[])[0]?.sent_hashes ?? []
 
@@ -155,47 +96,17 @@ export default async (request: Request): Promise<Response> => {
     if (mode !== 'send') return json({ error: 'Felaktig förfrågan.' }, 400)
     if (remaining.length === 0) return json({ error: 'Alla på listan har redan fått mejlet.' }, 400)
 
-    // Save the text before anything goes out, so a database problem stops the send
-    const saved = await db('/rest/v1/casting_news_mails', {
-      method: 'POST',
-      headers: { Prefer: 'resolution=merge-duplicates' },
-      body: JSON.stringify({
-        event_id: eventId,
-        kind,
-        subject_sv: content!.subjectSv,
-        subject_eng: content!.subjectEng,
-        body_sv: content!.bodySv,
-        body_eng: content!.bodyEng,
-      }),
+    const { sent, error } = await deliver({
+      db,
+      apiKey,
+      resendKey,
+      eventId,
+      kind,
+      content: content!,
+      remaining,
+      sentHashes,
     })
-    if (!saved.ok) return json({ error: 'Kunde inte spara i databasen.' }, 500)
-
-    let sent = 0
-    // Resend takes at most 100 emails per call
-    for (let i = 0; i < remaining.length; i += 100) {
-      const chunk = remaining.slice(i, i + 100)
-      const res = await resend(
-        '/emails/batch',
-        chunk.map((r) => email(r.email, r.language)),
-        `casting-${eventId}-${kind}-${sha256(chunk.map((r) => r.hash).join())}`
-      )
-      if (!res.ok) {
-        console.error('Resend batch failed:', res.status, await res.text())
-        return json(
-          {
-            error: `${sent} av ${remaining.length} skickades. Resten stoppades av Resend (dagsgränsen?). Tryck Skicka igen senare.`,
-          },
-          502
-        )
-      }
-      sent += chunk.length
-      sentHashes.push(...chunk.map((r) => r.hash))
-      const marked = await db(rowPath, {
-        method: 'PATCH',
-        body: JSON.stringify({ sent_at: new Date().toISOString(), sent_hashes: sentHashes }),
-      })
-      if (!marked.ok) console.error('Could not record the send:', marked.status)
-    }
+    if (error) return json({ error: `${error} Tryck Skicka igen senare.` }, 502)
     return json({ sent })
   } catch (error) {
     console.error(error)

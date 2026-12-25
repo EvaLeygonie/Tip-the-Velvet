@@ -107,7 +107,9 @@ export const CastingCall = () => {
                   {event.casting_call_deadline && (
                     <p className="text-foreground/70 font-sans leading-relaxed">
                       {t('Sista ansökningsdag: ', 'Application deadline: ')}
-                      {formatDate(language, event.casting_call_deadline)}
+                      <span className="text-[#b0566a]">
+                        {formatDate(language, event.casting_call_deadline)}
+                      </span>
                     </p>
                   )}
                 </div>

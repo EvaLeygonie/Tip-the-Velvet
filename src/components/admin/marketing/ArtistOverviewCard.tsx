@@ -27,6 +27,7 @@ const ROLE_LABEL: Record<AdminEventPerformerRow['lineup_role'], string> = {
   host: 'Host',
   headliner: 'Headliner',
 }
+import { eventLinkLine } from './postText'
 
 interface ArtistOverviewCardProps {
   row: AdminEventPerformerRow
@@ -34,6 +35,7 @@ interface ArtistOverviewCardProps {
     id: string
     title: string
     ticketUrl: string | null
+    slug: string | null
     hashtags: string | null
     eventStart: string | null
     location: string | null
@@ -105,6 +107,7 @@ export const ArtistOverviewCard = ({ row, event, onChanged }: ArtistOverviewCard
     if (event.ticketUrl) {
       sections.push(`🎟️${toDoubleStruck('Biljetter/Tickets:')} ${event.ticketUrl}`)
     }
+    if (event.slug) sections.push(eventLinkLine(event.slug))
     sections.push(hashtags)
 
     try {

@@ -5,6 +5,7 @@ import { hubLinkExpiry, saveMyLink } from '@/lib/myLinks'
 import { getCastingApplicationByToken } from '@/services/applicationService'
 import { BookingDecisionCard } from '@/components/applications/BookingDecisionCard'
 import { BookedArtistForm } from '@/components/applications/BookedArtistForm'
+import { PendingChangeBanner } from '@/components/applications/PendingChangeBanner'
 import { FloatingBackLink } from '@/components/FloatingBackLink'
 import { useLanguage } from '@/contexts/LanguageContext'
 import { useAuth } from '@/contexts/AuthContext'
@@ -167,7 +168,14 @@ export const ArtistBookingPortal = () => {
         </div>
 
         {showBookedForm ? (
-          <BookedArtistForm application={application} />
+          <>
+            <PendingChangeBanner application={application} onAccepted={refetchData} />
+            {/* Keyed on the acts so an accepted act change reloads the form */}
+            <BookedArtistForm
+              key={(application.acts ?? []).map((act) => act.performer_act_id).join()}
+              application={application}
+            />
+          </>
         ) : (
           <BookingDecisionCard
             key={application.id}

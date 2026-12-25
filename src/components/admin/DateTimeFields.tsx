@@ -16,14 +16,14 @@ export const DateTimeFields = ({ value, onDateChange, onTimeChange }: DateTimeFi
         type="date"
         value={date}
         onChange={(e) => onDateChange(e.target.value)}
-        className="editor-input !w-[7.25rem] !max-w-none shrink-0 !border-none !bg-transparent !p-0 !text-left text-xs [color-scheme:dark]"
+        className="editor-input !flex !h-6 !min-h-0 !w-[7.25rem] items-center !max-w-none shrink-0 !border-none !bg-transparent !p-0 !text-left text-xs [color-scheme:dark]"
       />
       <input
         type="time"
         value={time}
         disabled={!date}
         onChange={(e) => onTimeChange(e.target.value)}
-        className="editor-input !w-[3.75rem] !max-w-none shrink-0 !border-none !bg-transparent !p-0 [&::-webkit-calendar-picker-indicator]:hidden !text-left text-xs [color-scheme:dark]"
+        className="editor-input !h-6 !w-[3.75rem] !max-w-none shrink-0 !border-none !bg-transparent !p-0 [&::-webkit-calendar-picker-indicator]:hidden !text-left text-xs [color-scheme:dark]"
       />
     </div>
   )

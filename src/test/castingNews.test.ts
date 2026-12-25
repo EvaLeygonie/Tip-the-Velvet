@@ -22,7 +22,7 @@ describe('casting news', () => {
   it('fills in the dates and leaves out what is missing', () => {
     const { bodyEng } = buildCastingNews(event, 'open')
     expect(bodyEng).toContain('Deadline: 15 February 2027')
-    expect(bodyEng).toContain('📅 15 May 2027')
+    expect(bodyEng).toContain('📅 Event date: 15 May 2027')
     expect(bodyEng).not.toContain('📍')
     expect(bodyEng).toContain('A garden <wakes>.')
     expect(bodyEng).not.toContain('null')

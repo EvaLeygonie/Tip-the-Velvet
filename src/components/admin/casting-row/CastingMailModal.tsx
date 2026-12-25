@@ -16,6 +16,8 @@ interface CastingMailModalProps {
   isSending: boolean
   onSend: () => void
   onClose: () => void
+  // Set when the mail asks a booked artist to approve a change; replaces the offer terms box.
+  changeLines?: string[]
 }
 
 // Draft-and-send dialog for the offer / decline / follow-up email to an applicant.
@@ -31,6 +33,7 @@ export const CastingMailModal = ({
   isSending,
   onSend,
   onClose,
+  changeLines,
 }: CastingMailModalProps) => {
   const { t } = useLanguage()
   return createPortal(
@@ -45,11 +48,13 @@ export const CastingMailModal = ({
       >
         <div>
           <h4 className="font-decorative text-lg text-accent text-center">
-            {application.review_status === 'yes'
-              ? t('Förbered erbjudande-länk', 'Prepare offer link')
-              : application.review_status === 'maybe'
-                ? t('Förbered intressemail', 'Prepare follow-up email')
-                : t('Förbered svarsmail', 'Prepare reply email')}
+            {changeLines
+              ? t('Förbered ändringsmail', 'Prepare change email')
+              : application.review_status === 'yes'
+                ? t('Förbered erbjudande-länk', 'Prepare offer link')
+                : application.review_status === 'maybe'
+                  ? t('Förbered intressemail', 'Prepare follow-up email')
+                  : t('Förbered svarsmail', 'Prepare reply email')}
           </h4>
           <p className="text-xs text-muted-foreground text-center">
             {t('Mottagare:', 'Recipient:')}{' '}
@@ -58,7 +63,16 @@ export const CastingMailModal = ({
           </p>
         </div>
 
-        {application.review_status === 'yes' && (
+        {changeLines && (
+          <div className="p-3 bg-black/40 border border-accent/20 rounded text-xs space-y-1 text-foreground/80 font-mono">
+            <div className="text-gold font-bold uppercase">{t('Ändringar:', 'Changes:')}</div>
+            {changeLines.map((line) => (
+              <div key={line}>• {line}</div>
+            ))}
+          </div>
+        )}
+
+        {!changeLines && application.review_status === 'yes' && (
           <div className="p-3 bg-black/40 border border-accent/20 rounded text-xs space-y-1 text-foreground/80 font-mono">
             <div className="text-gold font-bold uppercase">
               {t('Villkor som medföljer i mailet:', 'Terms included in mail:')}

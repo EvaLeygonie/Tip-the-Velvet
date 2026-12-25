@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { Copy } from 'lucide-react'
 import { toast } from 'sonner'
 import { useLanguage } from '@/contexts/LanguageContext'
-import { buildPostText, sortArtistsForReveal, type PostSources } from './postText'
+import { buildPostText, eventPageUrl, sortArtistsForReveal, type PostSources } from './postText'
 import {
   NEWSLETTER_PRESETS,
   composeNewsletter,
@@ -136,6 +136,7 @@ export const NewsletterBuilder = ({ sources, postRecords }: Props) => {
       location: event.location,
       ticketUrl:
         event.ticketUrl && isTicketReleased(event.ticketReleaseDate) ? event.ticketUrl : null,
+      eventUrl: event.slug ? eventPageUrl(event.slug) : null,
     },
     blocks
   )

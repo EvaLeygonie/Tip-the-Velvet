@@ -26,6 +26,7 @@ describe('computeScheduledDate', () => {
     }
     expect(iso(computeScheduledDate(item('casting_call_open'), withDates))).toBe('2027-01-02')
     expect(iso(computeScheduledDate(item('casting_call_closed'), withDates))).toBe('2027-02-15')
+    expect(iso(computeScheduledDate(item('casting_call_reminder'), withDates))).toBe('2027-02-08')
   })
 
   it('moves with the reveal date', () => {
@@ -35,7 +36,7 @@ describe('computeScheduledDate', () => {
 
   it('keeps later posts on the show date', () => {
     expect(iso(computeScheduledDate(item('one_week_left'), event))).toBe('2027-05-08')
-    expect(iso(computeScheduledDate(item('ticket_release'), event))).toBe('2027-02-15')
+    expect(iso(computeScheduledDate(item('ticket_release'), event))).toBe('2027-02-20')
   })
 
   it('falls back to the show date when there is no reveal date', () => {

@@ -10,6 +10,7 @@ import type {
   CreateStaffVolunteerInput,
   CreateSponsorInput,
   DietaryCategory,
+  BookingTerms,
 } from '@/types/types'
 
 //=== READ ===///
@@ -321,6 +322,36 @@ export const confirmAndMigrateArtist = async (
 
   return data as unknown as MigrationResult
 }
+
+// The two functions from docs/booking-changes.sql (cast until the types are regenerated).
+const callRpc = async (name: string, args: Record<string, unknown>): Promise<void> => {
+  const rpc = supabase.rpc.bind(supabase) as unknown as (
+    fn: string,
+    params: Record<string, unknown>
+  ) => PromiseLike<{ error: Error | null }>
+  const { error } = await rpc(name, args)
+  if (error) throw error
+}
+
+export type BookingTermsAction = 'request' | 'save' | 'agree' | 'withdraw' | 'confirm'
+
+export const bookingTermsAdmin = (
+  applicationId: string,
+  action: BookingTermsAction,
+  terms: BookingTerms = {}
+) =>
+  callRpc('booking_terms_admin', {
+    p_application_id: applicationId,
+    p_action: action,
+    p_terms: terms,
+  })
+
+export const acceptBookingChange = (applicationId: string, token: string, requestedAt: string) =>
+  callRpc('accept_booking_change', {
+    p_application_id: applicationId,
+    p_token: token,
+    p_requested_at: requestedAt,
+  })
 
 export interface PerformerBioInput {
   bio_sv?: string

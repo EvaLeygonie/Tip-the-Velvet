@@ -1,9 +1,12 @@
 import { adminEmailHeaders } from '@/services/emailService'
 import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
-import type { CastingApplication, CastingApplicationWithActs } from '@/types/types'
+import type { BookingTerms, CastingApplication, CastingApplicationWithActs } from '@/types/types'
 import { getImageSrc } from '@/lib/utils'
 import { buildCastingMailDraft } from '@/lib/castingMail'
+import { buildChangeMail, describeChanges, diffTerms, needsApproval } from '@/lib/bookingTerms'
+import type { BookingTermsAction } from '@/services/applicationService'
+import { PendingChangeNotice } from './casting-row/PendingChangeNotice'
 import { ApplicantColumn } from './casting-row/ApplicantColumn'
 import { BookingStatusBanners } from './casting-row/BookingStatusBanners'
 import { OfferLogisticsPanel } from './casting-row/OfferLogisticsPanel'
@@ -42,6 +45,11 @@ interface CastingApplicationRowProps {
     lineupRole?: CastingApplication['lineup_role']
   ) => Promise<void>
   onToggleActSelected: (applicationId: string, actId: string, isSelected: boolean) => Promise<void>
+  onBookingTerms: (
+    id: string,
+    action: BookingTermsAction,
+    terms?: BookingTerms
+  ) => Promise<CastingApplicationWithActs | undefined>
   onCancelConfirmedBooking: (
     applicationId: string,
     newReviewStatus: CastingApplication['review_status']
@@ -56,9 +64,10 @@ export const CastingApplicationRow = ({
   onSaveNotes,
   onUpdateLogistics,
   onToggleActSelected,
+  onBookingTerms,
   onCancelConfirmedBooking,
 }: CastingApplicationRowProps) => {
-  const { t } = useLanguage()
+  const { t, language } = useLanguage()
   const [isExpanded, setIsExpanded] = useState(false)
   const [notes, setNotes] = useState(application.admin_notes || '')
   const [savingNotes, setSavingNotes] = useState(false)
@@ -80,9 +89,20 @@ export const CastingApplicationRow = ({
   const [isCancellingBooking, setIsCancellingBooking] = useState(false)
 
   const acts = application.casting_application_acts ?? []
+  const isBooked = application.booking_status === 'confirmed'
+  // On a booked artist, act ticks are only a draft until Save or "ask"; before that they are
+  // stored as soon as they are clicked.
+  const [draftActIds, setDraftActIds] = useState<string[]>(() =>
+    acts.filter((act) => act.is_selected).map((act) => act.id)
+  )
+  const isActChosen = (act: (typeof acts)[number]) =>
+    isBooked ? draftActIds.includes(act.id) : act.is_selected
+  // True while the mail dialog is for a change to an existing booking.
+  const [changeTerms, setChangeTerms] = useState<BookingTerms | null>(null)
+  const [confirmArmed, setConfirmArmed] = useState(false)
   // Selection is only a meaningful concept once there's a decision to make (yes/maybe) —
   // for pending/no rows just show how many acts were submitted, no "chosen/" framing.
-  const chosenActsCount = acts.filter((act) => act.is_selected).length
+  const chosenActsCount = acts.filter(isActChosen).length
   const showChosenFraction =
     application.review_status === 'yes' || application.review_status === 'maybe'
   // For the fee calculation specifically: treat "nothing selected yet" as 1 act, so a
@@ -102,7 +122,9 @@ export const CastingApplicationRow = ({
   const computeFreshOfferFee = () =>
     (Number(application.requested_fee) || 0) * effectiveActsCountForFee
   const [offerFee, setOfferFee] = useState<number>(() => {
-    if (acts.length <= 1 && application.proposed_fee) return Number(application.proposed_fee)
+    // A booked fee is what was agreed, never recalculated.
+    if ((isBooked || acts.length <= 1) && application.proposed_fee)
+      return Number(application.proposed_fee)
     return computeFreshOfferFee()
   })
   // Multi-act only: the per-act rate currently driving the live total. Starts as the
@@ -111,7 +133,11 @@ export const CastingApplicationRow = ({
   // multiply/divide around what the admin actually set, not the original ask. The
   // artist's original request stays available separately as a fixed reference (rendered
   // below), never overwritten by this.
-  const [perActRate, setPerActRate] = useState<number>(() => Number(application.requested_fee) || 0)
+  const [perActRate, setPerActRate] = useState<number>(() =>
+    isBooked && application.proposed_fee
+      ? Math.round(Number(application.proposed_fee) / effectiveActsCountForFee)
+      : Number(application.requested_fee) || 0
+  )
   const [needsTravel, setNeedsTravel] = useState<boolean>(
     () => application.needs_travel_costs || false
   )
@@ -135,7 +161,7 @@ export const CastingApplicationRow = ({
   // stale-total bug just fixed) — the admin should see a visible "this needs saving" cue
   // rather than the total silently self-correcting with no indication anything changed.
   const [isLogisticsDirty, setIsLogisticsDirty] = useState<boolean>(() => {
-    if (acts.length <= 1) return false
+    if (acts.length <= 1 || isBooked) return false
     return Number(application.proposed_fee || 0) !== computeFreshOfferFee()
   })
 
@@ -261,9 +287,120 @@ export const CastingApplicationRow = ({
   })
   const currentMailBodyText = customMailBodyText !== null ? customMailBodyText : defaultBody
 
+  const draftDiff = () =>
+    diffTerms(application, {
+      fee: Number(offerFee),
+      needsTravel,
+      travel: Number(travelAmount),
+      needsAccom,
+      actIds: draftActIds,
+    })
+  const bookedDiff = isBooked ? draftDiff() : {}
+  const removesAct =
+    isBooked && acts.some((act) => act.is_selected && !draftActIds.includes(act.id))
+
+  // Show what the database now says, after an action that changed the terms.
+  const resetFrom = (app: CastingApplicationWithActs) => {
+    const ids = app.casting_application_acts.filter((a) => a.is_selected).map((a) => a.id)
+    const fee = Number(app.proposed_fee ?? app.requested_fee ?? 0)
+    setDraftActIds(ids)
+    setOfferFee(fee)
+    const count = app.casting_application_acts.length > 1 ? Math.max(ids.length, 1) : 1
+    prevActsCountForFeeRef.current = count
+    setPerActRate(Math.round(fee / count))
+    setNeedsTravel(app.needs_travel_costs || false)
+    setTravelAmount(Number(app.travel_cost_amount) || 0)
+    setNeedsAccom(app.needs_accommodation || false)
+    setIsLogisticsDirty(false)
+  }
+
+  const runBookingAction = async (
+    action: BookingTermsAction,
+    terms: BookingTerms | undefined,
+    successMessage: string
+  ) => {
+    setSavingLogistics(true)
+    try {
+      // The role needs no approval, so it is saved directly alongside.
+      if (
+        (action === 'save' || action === 'request') &&
+        lineupRole !== (application.lineup_role || 'performer')
+      ) {
+        await onUpdateLogistics(
+          application.id,
+          application.initial_reply_sent || false,
+          application.booking_status,
+          undefined,
+          undefined,
+          undefined,
+          undefined,
+          lineupRole
+        )
+      }
+      const updated = await onBookingTerms(application.id, action, terms)
+      // A request leaves the agreed terms as they were; the fields go back to showing those.
+      if (updated) resetFrom(updated)
+      toast.success(successMessage)
+      return updated
+    } catch (err) {
+      console.error('Kunde inte ändra villkoren:', err)
+      toast.error(t('Kunde inte spara ändringarna.', 'Could not save changes.'))
+    } finally {
+      setSavingLogistics(false)
+    }
+  }
+
+  const openChangeMail = (app: CastingApplicationWithActs, terms: BookingTerms) => {
+    const mail = buildChangeMail(app, terms, eventTitle)
+    setChangeTerms(terms)
+    setMailSubject(mail.subject)
+    setCustomMailBodyText(mail.body)
+    setShowMailModal(true)
+  }
+
+  const handleSaveAndAsk = async () => {
+    const terms = draftDiff()
+    if (Object.keys(terms).length === 0) {
+      await handleSaveLogisticsOnly()
+      return
+    }
+    const updated = await runBookingAction(
+      'request',
+      terms,
+      t('Väntar på artistens godkännande.', 'Waiting for the artist to approve.')
+    )
+    if (updated?.pending_terms) openChangeMail(updated, updated.pending_terms)
+  }
+
+  const handleConfirmForArtist = async () => {
+    if (!confirmArmed) {
+      setConfirmArmed(true)
+      return
+    }
+    setConfirmArmed(false)
+    if (acts.length > 1 && chosenActsCount === 0) {
+      toast.error(t('Välj minst en akt först.', 'Select at least one act first.'))
+      return
+    }
+    if (!(await handleSaveLogisticsOnly())) return
+    await runBookingAction(
+      'confirm',
+      { fee: Number(offerFee), travel: needsTravel ? Number(travelAmount) : 0 },
+      t('Artisten är bokad.', 'The artist is booked.')
+    )
+  }
+
   // SPARA ENDAST ERBJUDANDEVILLKOR (TYST)
   const handleSaveLogisticsOnly = async (e?: React.MouseEvent) => {
     if (e) e.stopPropagation()
+    if (isBooked) {
+      const saved = await runBookingAction(
+        'save',
+        draftDiff(),
+        t('Erbjudandets villkor sparades!', 'Offer terms saved!')
+      )
+      return Boolean(saved)
+    }
     setSavingLogistics(true)
 
     const finalFee = Number(offerFee)
@@ -285,9 +422,11 @@ export const CastingApplicationRow = ({
 
       setIsLogisticsDirty(false)
       toast.success(t('Erbjudandets villkor sparades!', 'Offer terms saved!'))
+      return true
     } catch (err) {
       console.error('Fel vid sparande av logistik:', err)
       toast.error(t('Kunde inte spara ändringarna.', 'Could not save changes.'))
+      return false
     } finally {
       setSavingLogistics(false)
     }
@@ -307,6 +446,11 @@ export const CastingApplicationRow = ({
   }
 
   const handleActCheckboxChange = async (actId: string, checked: boolean) => {
+    if (isBooked) {
+      setDraftActIds((ids) => (checked ? [...ids, actId] : ids.filter((id) => id !== actId)))
+      setIsLogisticsDirty(true)
+      return
+    }
     try {
       await onToggleActSelected(application.id, actId, checked)
     } catch (err) {
@@ -412,8 +556,8 @@ export const CastingApplicationRow = ({
     }
   }
 
-  const handleOpenMailModal = async (e: React.MouseEvent) => {
-    e.stopPropagation()
+  const handleOpenMailModal = async (e?: React.MouseEvent) => {
+    e?.stopPropagation()
 
     // A "yes" offer is inherently tied to specific acts at a specific price — with
     // nothing selected on a multi-act application, chosenActTitles below falls back to
@@ -462,6 +606,7 @@ export const CastingApplicationRow = ({
         : `Tip the Velvet - Regarding your application${chosenSubjectActSuffix ? ` -${chosenSubjectActSuffix}` : ''}`
     }
 
+    setChangeTerms(null)
     setMailSubject(subject)
     setCustomMailBodyText(null)
     setShowMailModal(true)
@@ -494,6 +639,13 @@ export const CastingApplicationRow = ({
         toast.error(
           t('Kunde inte skicka mailet, försök igen.', 'Could not send email, please try again.')
         )
+        return
+      }
+
+      // A change to a booking: the statuses stay as they are.
+      if (changeTerms) {
+        toast.success(t('Mailet har skickats framgångsrikt!', 'Email sent successfully!'))
+        setShowMailModal(false)
         return
       }
 
@@ -563,6 +715,11 @@ export const CastingApplicationRow = ({
             <div className="truncate">
               <div className="font-decorative text-base text-foreground tracking-wide truncate flex items-center gap-1.5">
                 <span className="truncate">{application.performer_name}</span>
+                {isBooked && application.pending_terms && (
+                  <span className="shrink-0 font-body text-[10px] font-bold uppercase bg-amber-500/15 text-amber-400 px-1.5 py-0.5 rounded-full">
+                    {t('Ändring väntar', 'Change waiting')}
+                  </span>
+                )}
                 {roleLabel && (
                   <RoleIcon
                     className="shrink-0 h-4 w-4 text-accent"
@@ -750,6 +907,34 @@ export const CastingApplicationRow = ({
                 />
               )}
 
+              {isBooked && application.pending_terms && (
+                <PendingChangeNotice
+                  since={application.pending_terms.requested_at}
+                  lines={describeChanges(
+                    application,
+                    acts,
+                    application.pending_terms,
+                    language === 'sv'
+                  )}
+                  busy={savingLogistics}
+                  onEmail={() => openChangeMail(application, application.pending_terms!)}
+                  onAgreed={() =>
+                    void runBookingAction(
+                      'agree',
+                      undefined,
+                      t('Ändringen gäller nu.', 'The change now applies.')
+                    )
+                  }
+                  onWithdraw={() =>
+                    void runBookingAction(
+                      'withdraw',
+                      undefined,
+                      t('Ändringen togs tillbaka.', 'The change was withdrawn.')
+                    )
+                  }
+                />
+              )}
+
               {/* LOGISTIK-PANEL — fee/travel/accommodation editing and the send-offer flow
                   only make sense once the board has actually said yes; for maybe/no/pending
                   it's just the bare act-selection checkboxes below, no fee math attached. */}
@@ -770,6 +955,21 @@ export const CastingApplicationRow = ({
                   isDirty={isLogisticsDirty}
                   saving={savingLogistics}
                   onSave={handleSaveLogisticsOnly}
+                  askLabel={
+                    isBooked
+                      ? t('Spara och fråga artisten', 'Save & ask artist to approve')
+                      : application.booking_status === 'pending_confirmation'
+                        ? t('Spara och mejla nytt erbjudande', 'Save & email new offer')
+                        : null
+                  }
+                  highlightAsk={isBooked && needsApproval(bookedDiff)}
+                  onSaveAndAsk={() => {
+                    if (isBooked) void handleSaveAndAsk()
+                    else void handleOpenMailModal()
+                  }}
+                  removesAct={removesAct}
+                  onConfirmForArtist={!isBooked && !isCancelled ? handleConfirmForArtist : null}
+                  confirmArmed={confirmArmed}
                 />
               )}
 
@@ -799,7 +999,7 @@ export const CastingApplicationRow = ({
                         >
                           <input
                             type="checkbox"
-                            checked={act.is_selected}
+                            checked={isActChosen(act)}
                             onChange={(e) => handleActCheckboxChange(act.id, e.target.checked)}
                             onClick={(e) => e.stopPropagation()}
                             title={t('Välj akt för erbjudande', 'Select act for the offer')}
@@ -890,6 +1090,13 @@ export const CastingApplicationRow = ({
           isSending={isSendingMail}
           onSend={handleSendCastingMail}
           onClose={() => setShowMailModal(false)}
+          changeLines={
+            changeTerms
+              ? describeChanges(application, acts, changeTerms, isSv).map(
+                  (c) => `${c.label}: ${c.from} → ${c.to}`
+                )
+              : undefined
+          }
         />
       )}
 

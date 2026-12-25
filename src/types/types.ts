@@ -16,7 +16,20 @@ export type PublicEventEntertainer = Views<'public_event_entertainers'>
 export type EventPerformer = Tables<'event_performers'>
 export type EventPayable = Tables<'event_payables'>
 export type PayableFile = Tables<'event_payable_files'>
-export type CastingApplication = Tables<'casting_applications'>
+// The terms an admin and artist can change after booking. Only the keys that differ are stored.
+export interface BookingTerms {
+  fee?: number
+  needs_travel?: boolean
+  travel?: number
+  needs_accommodation?: boolean
+  act_ids?: string[]
+}
+export type PendingTerms = BookingTerms & { requested_at: string }
+// Written by docs/booking-changes.sql; typed here because they are jsonb.
+export type CastingApplication = Omit<
+  Tables<'casting_applications'>,
+  'pending_terms' | 'terms_log'
+> & { pending_terms?: PendingTerms | null }
 export type CastingApplicationAct = Tables<'casting_application_acts'>
 export type CastingApplicationWithActs = CastingApplication & {
   casting_application_acts: CastingApplicationAct[]

@@ -10,11 +10,13 @@ import {
   syncConfirmedBookingTerms,
   updateActSelection,
   cancelConfirmedBooking,
+  bookingTermsAdmin,
+  type BookingTermsAction,
 } from '@/services/applicationService'
 import { updateEvent } from '@/services/eventService'
 import { useLanguage } from '@/contexts/LanguageContext'
 import { useCurrentEvent } from '@/contexts/CurrentEventContext'
-import type { CastingApplication, CastingApplicationWithActs } from '@/types/types'
+import type { BookingTerms, CastingApplication, CastingApplicationWithActs } from '@/types/types'
 import { CastingApplicationRow } from '@/components/admin/CastingApplicationRow'
 import { DollarSign, Music, Users, Mail, Loader2 } from 'lucide-react'
 import { withTimeout } from '@/lib/utils'
@@ -247,6 +249,26 @@ export const CastingTab = ({ onOpenTab }: { onOpenTab: (tab: 'show' | 'travel') 
     }
   }
 
+  // Terms changes go through one database function, then the list is read again (no spinner).
+  // Returns the fresh application so the row can reset what it shows.
+  const handleBookingTerms = async (
+    id: string,
+    action: BookingTermsAction,
+    terms?: BookingTerms
+  ) => {
+    await withTimeout(
+      bookingTermsAdmin(id, action, terms),
+      15000,
+      t(
+        'Nätverksanropet tog för lång tid. Kontrollera din anslutning.',
+        'The network request took too long. Check your connection.'
+      )
+    )
+    const data = await getApplicationsFromEvent(selectedEventId!)
+    setApplications(data)
+    return data.find((app) => app.id === id)
+  }
+
   // Removing an already-confirmed artist — deletes their event_performers/performer_acts
   // for this event (and the performers row too, if they now have no footprint left at any
   // other event) via cancel_confirmed_booking, then reflects the same locally: cancelled
@@ -445,6 +467,7 @@ export const CastingTab = ({ onOpenTab }: { onOpenTab: (tab: 'show' | 'travel') 
                 onStatusChange={handleStatusChange}
                 onSaveNotes={handleSaveNotes}
                 onUpdateLogistics={handleUpdateLogisticsStatus}
+                onBookingTerms={handleBookingTerms}
                 onToggleActSelected={handleToggleActSelected}
                 onCancelConfirmedBooking={handleCancelConfirmedBooking}
               />

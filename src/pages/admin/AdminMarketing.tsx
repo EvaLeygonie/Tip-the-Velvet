@@ -35,6 +35,7 @@ import { EntertainerOverviewCard } from '@/components/admin/marketing/Entertaine
 import { getEventEntertainers, type EventEntertainer } from '@/services/entertainerService'
 import { StandardPostRow } from '@/components/admin/marketing/StandardPostRow'
 import { buildPostText, sortArtistsForReveal } from '@/components/admin/marketing/postText'
+import { HolidayPosts } from '@/components/admin/marketing/HolidayPosts'
 import { NewsletterBuilder } from '@/components/admin/marketing/NewsletterBuilder'
 import { CustomPostForm } from '@/components/admin/marketing/CustomPostForm'
 import { CustomPostRow } from '@/components/admin/marketing/CustomPostRow'
@@ -211,6 +212,7 @@ export const AdminMarketing = () => {
                 title: eventData?.title ?? '',
                 ticketUrl,
                 hashtags,
+                slug: eventData?.slug ?? null,
                 eventStart: eventData?.eventStart ?? null,
                 location: eventData?.location ?? null,
               }}
@@ -342,6 +344,7 @@ export const AdminMarketing = () => {
                           id: selectedEventId,
                           ticketUrl,
                           hashtags,
+                          slug: eventData?.slug ?? null,
                           eventStart: eventData?.eventStart ?? null,
                           location: eventData?.location ?? null,
                         }}
@@ -405,13 +408,15 @@ export const AdminMarketing = () => {
               </div>
 
               <div className="space-y-2">
-                <h3 className="font-decorative text-lg text-foreground/90">
-                  {t('Säsongsidéer', 'Seasonal ideas')}
-                </h3>
-                <div className="admin-panel velvet-surface p-4 text-sm text-foreground/60 space-y-1">
-                  <p>🎄 {t('Jul-inlägg', 'Christmas post')}</p>
-                  <p>💝 {t('Alla hjärtans dag-inlägg', "Valentine's Day post")}</p>
+                <div className="flex items-center justify-between">
+                  <h3 className="font-decorative text-lg text-foreground/90">
+                    {t('Högtider', 'Holidays')}
+                  </h3>
+                  <span className="text-[11px] text-foreground/50">
+                    {t('Postat på sociala medier', 'Posted on social media')}
+                  </span>
                 </div>
+                <HolidayPosts />
               </div>
             </div>
           </div>

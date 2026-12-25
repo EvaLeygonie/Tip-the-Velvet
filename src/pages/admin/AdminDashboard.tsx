@@ -57,6 +57,8 @@ import {
 import { getRecentFeedback, type RecentFeedback } from '@/services/feedbackService'
 import { StarRating } from '@/components/feedback/StarRating'
 import { TodoListCard } from '@/components/admin/dashboard/TodoListCard'
+import { CastingMailAlerts } from '@/components/admin/dashboard/CastingMailAlerts'
+import { UnansweredChanges } from '@/components/admin/dashboard/UnansweredChanges'
 import { ToPrintCard } from '@/components/admin/dashboard/ToPrintCard'
 import { SiteImagesCard } from '@/components/admin/dashboard/SiteImagesCard'
 import { EventHighlightCard } from '@/components/admin/dashboard/EventHighlightCard'
@@ -528,6 +530,15 @@ export const AdminDashboard = () => {
       <div className="bg-glow-spot" />
       <h1>Dashboard</h1>
       <div className="gold-divider" />
+
+      <CastingMailAlerts />
+      {/* Only shows still to come: a change for a past one no longer needs chasing */}
+      <UnansweredChanges
+        applications={castingApplications.filter((app) =>
+          upcomingEvents.some((evt) => evt.id === app.event_id)
+        )}
+        onOpen={openCastingApplication}
+      />
 
       {!loading && upcomingDeadlines.length > 0 && (
         <div className="flex justify-center mt-4 mb-2">

@@ -19,12 +19,14 @@ import {
 import { EntertainerProfileModal } from '@/components/admin/event-plan/EntertainerProfileModal'
 
 const CLOUD_NAME = import.meta.env.VITE_CLOUDINARY_CLOUD_NAME
+import { eventLinkLine } from './postText'
 
 interface EntertainerOverviewCardProps {
   row: EventEntertainer
   event: {
     id: string
     ticketUrl: string | null
+    slug: string | null
     hashtags: string | null
     eventStart: string | null
     location: string | null
@@ -86,6 +88,7 @@ export const EntertainerOverviewCard = ({
     if (event.ticketUrl) {
       sections.push(`🎟️${toDoubleStruck('Biljetter/Tickets:')} ${event.ticketUrl}`)
     }
+    if (event.slug) sections.push(eventLinkLine(event.slug))
     sections.push(hashtags)
 
     try {
