@@ -78,7 +78,11 @@ const fakeServices = (batchStatus = 200, testRows: unknown[] = []) => {
     if (url.includes('tag-search')) return reply({ tags: [{ id: 1, name: 'Casting' }] })
     if (url.includes('/segments/'))
       return reply({
-        members: [{ email_address: 'a@x.test', status: 'subscribed', language: 'sv' }],
+        members: [
+          { email_address: 'a@x.test', status: 'subscribed', language: 'sv' },
+          { email_address: 'b@x.test', status: 'transactional', language: 'en' },
+          { email_address: 'c@x.test', status: 'unsubscribed', language: 'en' },
+        ],
       })
     if (url.endsWith('/emails/batch')) return reply({}, batchStatus)
     return reply({})
@@ -92,7 +96,10 @@ describe('daily casting job', () => {
   it('sends the due email, records it and tells the board', async () => {
     const calls = fakeServices()
     await runCastingSchedule(env, '2027-01-02')
-    expect(calls.filter((c) => c.url.endsWith('/emails/batch'))).toHaveLength(1)
+    const batch = calls.filter((c) => c.url.endsWith('/emails/batch'))
+    expect(batch).toHaveLength(1)
+    expect(batch[0].body).toContain('b@x.test')
+    expect(batch[0].body).not.toContain('c@x.test')
     expect(calls.some((c) => c.method === 'PATCH' && c.body.includes('sent_hashes'))).toBe(true)
     expect(calls.find((c) => c.url.endsWith('/emails'))?.body).toContain('Skickat')
   })

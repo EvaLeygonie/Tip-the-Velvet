@@ -2,6 +2,8 @@ import { createHash } from 'node:crypto'
 
 // One Mailchimp audience, split by tags: the newsletter is sent to one tag and casting call news
 // to another. The names must match the tags in Mailchimp exactly.
+// Someone who only wants casting news is added as non-subscribed ('transactional' in the API):
+// Mailchimp then can't send them marketing emails, so a newsletter can't reach them by mistake.
 export const LIST_TAGS = {
   newsletter: ['Newsletter'],
   casting: ['Casting'],
@@ -54,14 +56,16 @@ export const addToList = async (
   if (existing.status === 404) {
     await request(members, 'POST', {
       email_address: email,
-      status: 'subscribed',
+      status: list === 'casting' ? 'transactional' : 'subscribed',
       tags: wanted,
       language,
     })
     return 'added'
   }
 
-  const subscribed = existing.data.status === 'subscribed'
+  // Non-subscribed people are on the casting list already; for the newsletter they opt in now
+  const nonSubscribed = existing.data.status === 'transactional'
+  const subscribed = existing.data.status === 'subscribed' || (nonSubscribed && list === 'casting')
   const missing = wanted.filter((tag) => !existing.data.tags?.some((t) => t.name === tag))
   // The newest choice wins
   if (language && existing.data.language !== language) {
@@ -75,6 +79,11 @@ export const addToList = async (
     })
   }
   if (subscribed) return 'added'
+
+  if (nonSubscribed) {
+    await request(member, 'PATCH', { status: 'subscribed' })
+    return 'added'
+  }
 
   // Someone who has unsubscribed (or never confirmed) is not silently re-added: 'pending' makes
   // Mailchimp email them a confirmation link.

@@ -21,7 +21,7 @@ export type Db = (path: string, init?: RequestInit) => Promise<Response>
 
 const sha256 = (text: string) => createHash('sha256').update(text).digest('hex')
 
-// Everyone subscribed in Mailchimp who has the Casting tag
+// Everyone in Mailchimp with the Casting tag who is subscribed or non-subscribed (casting news only)
 export const castingList = async (apiKey: string, audienceId: string): Promise<Recipient[]> => {
   const base = `https://${apiKey.split('-')[1]}.api.mailchimp.com/3.0/lists/${audienceId}`
   const get = async (path: string) => {
@@ -41,10 +41,10 @@ export const castingList = async (apiKey: string, audienceId: string): Promise<R
   const recipients: Recipient[] = []
   for (let offset = 0; ; offset += 1000) {
     const { members } = (await get(
-      `/segments/${tag.id}/members?count=1000&offset=${offset}&fields=members.email_address,members.status,members.language`
+      `/segments/${tag.id}/members?count=1000&offset=${offset}&include_transactional=true&fields=members.email_address,members.status,members.language`
     )) as { members: { email_address: string; status: string; language?: string }[] }
     for (const m of members) {
-      if (m.status !== 'subscribed') continue
+      if (m.status !== 'subscribed' && m.status !== 'transactional') continue
       recipients.push({
         email: m.email_address,
         language: mailLanguageFor(m.language),

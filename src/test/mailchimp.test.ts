@@ -25,7 +25,7 @@ describe('addToList', () => {
     expect(result).toBe('added')
     expect(calls[1]).toEqual([
       'POST',
-      { email_address: 'A@Example.com', status: 'subscribed', tags: ['Casting'] },
+      { email_address: 'A@Example.com', status: 'transactional', tags: ['Casting'] },
     ])
   })
 
@@ -38,6 +38,13 @@ describe('addToList', () => {
 
   it('changes nothing when already on the list', async () => {
     const member = { status: 'subscribed', tags: [{ name: 'Casting' }] }
+    const { result, calls } = await run(reply(200, member))
+    expect(result).toBe('already_on_list')
+    expect(calls).toHaveLength(1)
+  })
+
+  it('leaves a casting-only contact non-subscribed', async () => {
+    const member = { status: 'transactional', tags: [{ name: 'Casting' }] }
     const { result, calls } = await run(reply(200, member))
     expect(result).toBe('already_on_list')
     expect(calls).toHaveLength(1)
