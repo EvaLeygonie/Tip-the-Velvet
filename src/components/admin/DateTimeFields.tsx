@@ -11,7 +11,7 @@ export const DateTimeFields = ({ value, onDateChange, onTimeChange }: DateTimeFi
   const date = value?.slice(0, 10) ?? ''
   const time = value?.slice(11, 16) ?? ''
   return (
-    <div className="flex items-center gap-2 sm:justify-end">
+    <div className="flex items-center gap-2 h-11 px-3 rounded border border-accent/20 bg-black/40 sm:h-auto sm:p-0 sm:border-0 sm:bg-transparent sm:justify-end">
       <input
         type="date"
         value={date}

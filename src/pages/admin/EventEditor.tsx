@@ -22,7 +22,7 @@ import { deleteRow } from '@/services/databaseService'
 import { uploadToCloudinary, deleteFromCloudinary } from '@/services/cloudinaryService'
 import { ImageCategory } from '@/types/media'
 import { useConfirm } from '@/contexts/ConfirmContext'
-import { syncCastingMailTodos } from '@/services/todoService'
+import { syncCastingMailTodos, syncEventReminderTodos } from '@/services/todoService'
 
 interface DropdownOption {
   id: string
@@ -30,7 +30,7 @@ interface DropdownOption {
 }
 
 export const EventEditor = () => {
-  const { t } = useLanguage()
+  const { t, language } = useLanguage()
   const { refreshEvents } = useCurrentEvent()
   const confirm = useConfirm()
   const navigate = useNavigate()
@@ -323,6 +323,13 @@ export const EventEditor = () => {
         }
       }
 
+      try {
+        await syncEventReminderTodos(saved.id, payload, language === 'sv')
+      } catch (err) {
+        console.error(err)
+        toast.error(t('Kunde inte skapa påminnelserna.', 'Could not create the reminders.'))
+      }
+
       toast.success(slug ? t('Uppdaterat!', 'Updated!') : t('Skapat!', 'Created!'))
       await refreshEvents()
 
@@ -414,42 +421,46 @@ export const EventEditor = () => {
             </div>
 
             {/* REVEAL & CASTING CALL */}
-            <div className="flex flex-col sm:flex-row gap-4 sm:gap-6 items-stretch sm:items-center bg-black/50 border border-accent/10 rounded-xl px-4 sm:px-6 py-3 mt-6 sm:mt-auto">
-              <div className="flex items-center gap-3 w-full sm:w-auto">
-                <Eye className="w-5 h-5 text-accent shrink-0" />
-                <label className="form-label-gold whitespace-nowrap">
-                  {t('Publiceras:', 'Reveal Date:')}
-                </label>
+            <div className="flex flex-col sm:flex-row sm:flex-wrap gap-4 sm:gap-x-6 items-stretch sm:items-center bg-black/50 border border-accent/10 rounded-xl px-4 sm:px-6 py-3 mt-6 sm:mt-auto">
+              <div className="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-3 w-full sm:w-auto min-w-0">
+                <div className="flex items-center gap-3">
+                  <Eye className="w-5 h-5 text-accent shrink-0" />
+                  <label className="form-label-gold whitespace-nowrap">
+                    {t('Publiceras:', 'Reveal Date:')}
+                  </label>
+                </div>
                 <input
                   type="date"
                   name="reveal_date"
                   value={formData.reveal_date || ''}
                   onChange={handleChange}
-                  className="editor-input bg-black/20 border border-white/5 rounded px-2 py-1 text-sm text-foreground/90 flex-1 focus:border-accent/40 outline-none"
+                  className="editor-input bg-black/20 border border-white/5 rounded px-2 py-1 text-sm text-foreground/90 w-full sm:!w-40 min-w-0 focus:border-accent/40 outline-none"
                 />
               </div>
 
-              <div className="hidden sm:block w-px h-8 bg-accent/20 self-center" />
-
-              <div className="flex items-center gap-3 w-full sm:w-auto">
-                <Users className="w-5 h-5 text-accent shrink-0" />
-                <label className="form-label-gold whitespace-nowrap">
-                  {t('Casting Call:', 'Casting Call:')}
-                </label>
-                <input
-                  type="date"
-                  name="casting_call_start"
-                  value={formData.casting_call_start || ''}
-                  onChange={handleChange}
-                  className="editor-input bg-black/20 border border-white/5 rounded px-2 py-1 text-sm text-foreground/90 flex-1 focus:border-accent/40 outline-none"
-                />
-                <input
-                  type="date"
-                  name="casting_call_deadline"
-                  value={formData.casting_call_deadline || ''}
-                  onChange={handleChange}
-                  className="editor-input bg-black/20 border border-white/5 rounded px-2 py-1 text-sm text-foreground/90 flex-1 focus:border-accent/40 outline-none"
-                />
+              <div className="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-3 w-full sm:w-auto min-w-0">
+                <div className="flex items-center gap-3">
+                  <Users className="w-5 h-5 text-accent shrink-0" />
+                  <label className="form-label-gold whitespace-nowrap">
+                    {t('Casting Call:', 'Casting Call:')}
+                  </label>
+                </div>
+                <div className="flex flex-wrap gap-2 sm:gap-3">
+                  <input
+                    type="date"
+                    name="casting_call_start"
+                    value={formData.casting_call_start || ''}
+                    onChange={handleChange}
+                    className="editor-input bg-black/20 border border-white/5 rounded px-2 py-1 text-sm text-foreground/90 !w-auto flex-1 min-w-[8.5rem] sm:flex-none sm:!w-40 focus:border-accent/40 outline-none"
+                  />
+                  <input
+                    type="date"
+                    name="casting_call_deadline"
+                    value={formData.casting_call_deadline || ''}
+                    onChange={handleChange}
+                    className="editor-input bg-black/20 border border-white/5 rounded px-2 py-1 text-sm text-foreground/90 !w-auto flex-1 min-w-[8.5rem] sm:flex-none sm:!w-40 focus:border-accent/40 outline-none"
+                  />
+                </div>
               </div>
             </div>
           </div>
@@ -462,7 +473,7 @@ export const EventEditor = () => {
                 name="status"
                 value={formData.status || 'draft'}
                 onChange={handleChange}
-                className="admin-select !w-auto !py-1"
+                className="admin-select h-11 sm:h-auto !w-auto !py-1"
               >
                 <option value="draft">{t('Utkast', 'Draft')}</option>
                 <option value="published">{t('Publicerat', 'Published')}</option>
@@ -473,7 +484,7 @@ export const EventEditor = () => {
 
             <div className="panel-row">
               <label className="form-label-gold">URL:</label>
-              <div className="flex items-center gap-1 bg-black/40 px-3 py-1 rounded border border-accent/10 flex-1">
+              <div className="flex items-center gap-1 h-11 sm:h-auto bg-black/40 px-3 py-1 rounded border border-accent/20 sm:border-accent/10 sm:flex-1">
                 <span className="text-[10px] opacity-40 font-mono">/</span>
                 <input
                   name="slug"
@@ -509,7 +520,7 @@ export const EventEditor = () => {
                 name="venue_id"
                 value={formData.venue_id || ''}
                 onChange={handleVenueChange}
-                className="admin-select !w-auto !py-1"
+                className="admin-select h-11 sm:h-auto !w-auto !py-1"
               >
                 <option value="">-- {t('Välj plats...', 'Select location...')} --</option>
                 {venues.map((v) => (
@@ -581,7 +592,7 @@ export const EventEditor = () => {
                 {t('Glow Färg (Hex)', 'Glow Color (Hex)')}
               </label>
 
-              <div className="flex items-center gap-3">
+              <div className="flex flex-wrap items-center gap-3">
                 {isSupported() ? (
                   <button
                     type="button"
@@ -607,7 +618,7 @@ export const EventEditor = () => {
                     </svg>
                   </button>
                 ) : (
-                  <span className="text-[11px]">
+                  <span className="order-last w-full text-[11px]">
                     {t(
                       'EyeDropper API stöds inte av denna webbläsare',
                       'EyeDropper API not supported in this browser'
@@ -620,7 +631,7 @@ export const EventEditor = () => {
                   value={formData.glow_color || ''}
                   onChange={handleChange}
                   placeholder="#D4AF37"
-                  className="editor-input !py-2 font-mono text-xs flex-1"
+                  className="editor-input !py-2 font-mono text-xs flex-1 !w-auto min-w-0"
                 />
                 <div
                   className="w-10 h-10 rounded-md border border-white/20 shadow-lg"

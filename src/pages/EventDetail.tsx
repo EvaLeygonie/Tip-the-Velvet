@@ -89,9 +89,11 @@ export const EventDetail = () => {
   const [visibleCount, setVisibleCount] = useState(PAGE_SIZE)
   const pagedImages = shownImages.slice(0, visibleCount)
 
+  // The lightbox gets every image of the current filter, not just the batch in the grid, so
+  // "next" carries on through the series. Only the neighbouring slides are actually loaded.
   // Lightbox slides are served resized + auto format/quality instead of the full uploaded file:
   // Cloudinary's free plan is capped on bandwidth (credits), and the lightbox preloads neighbours.
-  const lightBoxSlides = pagedImages.map((img) => ({
+  const lightBoxSlides = shownImages.map((img) => ({
     src: getImageSrc(`f_auto,q_auto,c_limit,w_1600/${img.image_id}`),
     alt: img.event_slug || '',
   }))

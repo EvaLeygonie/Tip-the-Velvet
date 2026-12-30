@@ -298,7 +298,7 @@ export const FoodTab = ({
                         {person.subtitle}
                       </span>
                     </div>
-                    <div className="flex items-center gap-2 shrink-0">
+                    <div className="ml-auto flex min-w-0 flex-wrap items-center justify-end gap-2">
                       <DietaryCategoryPicker
                         value={person.category}
                         onChange={(value) => setCategory(person, value)}

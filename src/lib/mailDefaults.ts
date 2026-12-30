@@ -14,6 +14,14 @@ export const infoMailDefaults = (eventTitle: string, link: string): MailDefaults
   bodyEng: `All the practical info for ${eventTitle} is collected here:\n${link}\n\nThe page is updated as we go, so check back before the event. We will put the entry code on the page as soon as we have it, at the earliest the day before.\n\nTip: On the website you can find the link again under the link icon (“My links”) in the menu at the top, next to the login icon, but only on the computer or phone where you opened it. So please keep this email.\n\nBest regards,\nTip the Velvet`,
 })
 
+// Sent by hand on the day, once the venue has given us the code.
+export const entryCodeMailDefaults = (eventTitle: string, code: string): MailDefaults => ({
+  subjectSv: `Portkoden till ${eventTitle}`,
+  subjectEng: `Entry code for ${eventTitle}`,
+  bodySv: `Portkoden till ${eventTitle} är: ${code}\n\nSprid den gärna inte vidare.\n\nVarma hälsningar,\nTip the Velvet`,
+  bodyEng: `The entry code for ${eventTitle} is: ${code}\n\nPlease don't pass it on.\n\nBest regards,\nTip the Velvet`,
+})
+
 // To door volunteers whose 1-hour shift was split into two 30-minute shifts: they keep the first
 // half-hour and are asked to pick one more.
 export const doorSplitMailDefaults = (eventTitle: string, link: string): MailDefaults => ({

@@ -55,18 +55,18 @@ export const ActMusicEditor = ({
             placeholder={t('Låttitel (t.ex. Feeling Good)', 'Track Title')}
             value={newTrackTitle}
             onChange={(e) => onTitleChange(e.target.value)}
-            className="login-input text-xs"
+            className="text-xs"
           />
           <input
             type="text"
             placeholder={t('Låtartist / Kompositör (t.ex. Nina Simone)', 'Track Artist')}
             value={newTrackArtist}
             onChange={(e) => onArtistChange(e.target.value)}
-            className="login-input text-xs"
+            className="text-xs"
           />
         </div>
 
-        <div className="flex items-center gap-3 pt-1">
+        <div className="flex flex-col sm:flex-row sm:items-center gap-3 pt-1">
           <div className="flex items-center gap-2 min-w-0 flex-1">
             <label
               htmlFor="temp-audio-up"
@@ -120,7 +120,7 @@ export const ActMusicEditor = ({
                 type="button"
                 onClick={onAddTrack}
                 disabled={!canAddTrack}
-                className={`text-xs py-1.5 px-4 flex items-center gap-1.5 shrink-0 rounded-lg ${
+                className={`text-xs py-1.5 px-4 flex items-center justify-center gap-1.5 shrink-0 rounded-lg ${
                   canAddTrack ? 'btn-gold btn-gold-glow-active' : 'btn-gold-inactive'
                 }`}
               >

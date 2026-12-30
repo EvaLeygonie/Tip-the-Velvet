@@ -53,6 +53,7 @@ import {
 import { VipManualEntryRow } from '@/components/admin/event-plan/VipManualEntryRow'
 import { StaffingCoverageStrip } from '@/components/admin/event-plan/StaffingCoverageStrip'
 import { DocumentsMenu } from '@/components/admin/event-plan/DocumentsMenu'
+import { ThankYouModal } from '@/components/admin/event-plan/ThankYouModal'
 import { InfoHubTab } from '@/components/admin/event-plan/InfoHubTab'
 import { FoodTab } from '@/components/admin/event-plan/FoodTab'
 import { ArtistShowTravelTab } from '@/components/admin/event-plan/ArtistShowTravelTab'
@@ -110,6 +111,7 @@ export const AdminEventPlan = () => {
   const [staffRows, setStaffRows] = useState<AdminEventStaffRow[]>([])
   const [organizerFood, setOrganizerFood] = useState<AdminEventOrganizerFoodRow[]>([])
   const [sponsorRows, setSponsorRows] = useState<AdminEventSponsorRow[]>([])
+  const [thankYouOpen, setThankYouOpen] = useState(false)
   const [vipEntries, setVipEntries] = useState<VipManualEntry[]>([])
   const [vipDrafts, setVipDrafts] = useState<VipManualEntry[]>([])
   const [loading, setLoading] = useState(false)
@@ -503,6 +505,22 @@ export const AdminEventPlan = () => {
     organizers: organizerFood,
     eventInfo: null,
   }
+  const staffNames = (...roles: string[]) =>
+    staffRows.filter((r) => roles.includes(r.role)).map((r) => r.display_name || r.staff.name)
+  const thankYouNames = () => ({
+    // The host reads the list, so they are not on it.
+    performers: performers
+      .filter((p) => p.lineup_role !== 'host')
+      .map((p) => p.performer.performer_name),
+    entertainers: staffNames('entertainment', 'musician', 'dj'),
+    technicians: staffNames('technician'),
+    photographers: staffNames('photographer'),
+    stageKittens: staffNames('stage_kitten'),
+    volunteers: staffNames('volunteer', 'doorman', 'artistic', 'other'),
+    organizers: STANDING_ORGANIZERS.map((o) => o.name),
+    sponsors: sponsorRows.map((r) => r.sponsor.name),
+  })
+
   return (
     <div className="page-shell">
       <div className="bg-glow-spot" />
@@ -532,7 +550,10 @@ export const AdminEventPlan = () => {
                   ],
                 ] as [EventPlanTab, string][][]
               ).map((tabs, rowIndex) => (
-                <div key={rowIndex} className="flex flex-wrap items-center justify-center gap-2">
+                <div
+                  key={rowIndex}
+                  className="relative flex flex-wrap items-center justify-center gap-2"
+                >
                   {tabs.map(([tab, label]) => (
                     <button
                       key={tab}
@@ -558,8 +579,20 @@ export const AdminEventPlan = () => {
                         'vipList',
                         'foodList',
                         'doorShifts',
+                        'entrance',
                       ]}
                       load={async () => ({ context: docContext, acts })}
+                      extras={[
+                        {
+                          key: 'thankYou',
+                          label: t('Tacklista', 'Thank-you list'),
+                          description: t(
+                            'Namnen värden tackar i slutet, går att ändra före utskrift',
+                            'The names the host thanks at the end, editable before printing'
+                          ),
+                          onDownload: () => setThankYouOpen(true),
+                        },
+                      ]}
                     />
                   )}
                 </div>
@@ -627,10 +660,10 @@ export const AdminEventPlan = () => {
                           {STANDING_ORGANIZERS.map((organizer) => (
                             <div
                               key={organizer.email}
-                              className="admin-panel velvet-surface p-3 flex items-center gap-3 text-sm text-foreground"
+                              className="admin-panel velvet-surface p-3 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-foreground"
                             >
-                              <span className="flex-1 min-w-0 truncate">{organizer.name}</span>
-                              <span className="text-foreground/50 text-xs shrink-0">
+                              <span className="flex-1 min-w-[8rem] truncate">{organizer.name}</span>
+                              <span className="min-w-0 break-all text-foreground/50 text-xs">
                                 {organizer.email}
                               </span>
                             </div>
@@ -654,9 +687,9 @@ export const AdminEventPlan = () => {
                             performers.map((row) => (
                               <div
                                 key={row.performer_id}
-                                className="admin-panel velvet-surface p-3 flex items-center gap-3 text-sm text-foreground"
+                                className="admin-panel velvet-surface p-3 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-foreground"
                               >
-                                <span className="flex-1 min-w-0 truncate">
+                                <span className="flex-1 min-w-[8rem] truncate">
                                   {row.performer.performer_name}
                                 </span>
                                 {row.plus_one_name && (
@@ -680,7 +713,7 @@ export const AdminEventPlan = () => {
                                   />
                                 </span>
                                 {row.performer.email && (
-                                  <span className="text-foreground/50 text-xs shrink-0">
+                                  <span className="min-w-0 break-all text-foreground/50 text-xs">
                                     {row.performer.email}
                                   </span>
                                 )}
@@ -706,9 +739,11 @@ export const AdminEventPlan = () => {
                             groupedStaff.map((person) => (
                               <div
                                 key={person.staff.id}
-                                className="admin-panel velvet-surface p-3 flex items-center gap-3 text-sm text-foreground"
+                                className="admin-panel velvet-surface p-3 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-foreground"
                               >
-                                <span className="flex-1 min-w-0 truncate">{person.staff.name}</span>
+                                <span className="flex-1 min-w-[8rem] truncate">
+                                  {person.staff.name}
+                                </span>
                                 {person.needs_food && (
                                   <span
                                     title={
@@ -724,11 +759,11 @@ export const AdminEventPlan = () => {
                                   </span>
                                 )}
                                 {person.staff.email && (
-                                  <span className="text-foreground/50 text-xs shrink-0">
+                                  <span className="min-w-0 break-all text-foreground/50 text-xs">
                                     {person.staff.email}
                                   </span>
                                 )}
-                                <span className="text-accent italic text-xs shrink-0">
+                                <span className="min-w-0 text-accent italic text-xs">
                                   {staffPersonRoleSummary(t, person.rows)}
                                 </span>
                               </div>
@@ -755,17 +790,17 @@ export const AdminEventPlan = () => {
                               .map((row) => (
                                 <div
                                   key={row.performer_id}
-                                  className="admin-panel velvet-surface p-3 flex items-center gap-3 text-sm text-foreground"
+                                  className="admin-panel velvet-surface p-3 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-foreground"
                                 >
-                                  <span className="flex-1 min-w-0 truncate">
+                                  <span className="flex-1 min-w-[8rem] truncate">
                                     {row.plus_one_name}
                                   </span>
                                   {row.plus_one_email && (
-                                    <span className="text-foreground/50 text-xs shrink-0">
+                                    <span className="min-w-0 break-all text-foreground/50 text-xs">
                                       {row.plus_one_email}
                                     </span>
                                   )}
-                                  <span className="text-accent italic text-xs shrink-0">
+                                  <span className="min-w-0 text-accent italic text-xs">
                                     +1 {row.performer.performer_name}
                                   </span>
                                 </div>
@@ -929,6 +964,13 @@ export const AdminEventPlan = () => {
           staffName={entertainerTarget.name}
           onClose={() => setEntertainerTarget(null)}
           onSaved={async () => setStaffRows(await getEventStaffForAdmin(selectedEventId))}
+        />
+      )}
+      {thankYouOpen && (
+        <ThankYouModal
+          eventTitle={eventTitle}
+          names={thankYouNames()}
+          onClose={() => setThankYouOpen(false)}
         />
       )}
     </div>

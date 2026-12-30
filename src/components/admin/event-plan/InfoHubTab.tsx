@@ -49,7 +49,12 @@ import { getDocumentHint } from '@/lib/documentHints'
 import { groupStaffRowsByPerson } from '@/lib/staffRowGrouping'
 import { downloadEventDocuments, loadEventDocContext } from '@/lib/eventDocuments'
 import { GroupMailModal, type MailRecipient as Recipient } from './GroupMailModal'
-import { doorSplitMailDefaults, infoMailDefaults, infoUpdateMailDefaults } from '@/lib/mailDefaults'
+import {
+  doorSplitMailDefaults,
+  entryCodeMailDefaults,
+  infoMailDefaults,
+  infoUpdateMailDefaults,
+} from '@/lib/mailDefaults'
 import { InfoItemEditor } from './InfoItemEditor'
 import { VenueInfoCard } from './VenueInfoCard'
 import { InfoDoorShifts } from './InfoDoorShifts'
@@ -153,6 +158,25 @@ export const InfoHubTab = ({
     }
     return byAudience
   }, [performers, staffRows])
+
+  // Everyone working, including roles that have no info page of their own (DJ, entertainment).
+  const everyoneWorking = useMemo(() => {
+    const people = new Map<string, Recipient>()
+    const rows = [
+      ...performers.map((r) => ({ ...r.performer, name: r.performer.performer_name })),
+      ...staffRows.map((r) => r.staff),
+    ]
+    for (const { email, name, language } of rows) {
+      if (email)
+        people.set(email.toLowerCase(), {
+          email,
+          name,
+          language: language === 'eng' ? 'eng' : 'sv',
+        })
+    }
+    return [...people.values()]
+  }, [performers, staffRows])
+  const [codeMailOpen, setCodeMailOpen] = useState(false)
 
   const volunteerNames = useMemo(
     () => Array.from(new Set(staffRows.filter(isDoorStaffRow).map((r) => r.staff.name))),
@@ -565,6 +589,7 @@ export const InfoHubTab = ({
                 <VenueInfoCard
                   venue={access.venue}
                   onSaved={(venue) => setAccess((prev) => (prev ? { ...prev, venue } : prev))}
+                  onSendCode={() => setCodeMailOpen(true)}
                 />
               )}
               {rows.length > 0 && (
@@ -654,6 +679,15 @@ export const InfoHubTab = ({
           onSplit={handleDoorSplit}
         />
       </section>
+
+      {codeMailOpen && access?.venue?.door_code && (
+        <GroupMailModal
+          title={t('Portkod till', 'Entry code to')}
+          recipients={everyoneWorking}
+          defaults={entryCodeMailDefaults(eventTitle, access.venue.door_code)}
+          onClose={() => setCodeMailOpen(false)}
+        />
+      )}
 
       {doorSplitMail && links && (
         <GroupMailModal

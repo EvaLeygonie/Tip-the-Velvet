@@ -69,14 +69,14 @@ export const HolidayPosts = () => {
                 type="button"
                 onClick={() => setOpen(isOpen ? null : post.id)}
                 aria-expanded={isOpen}
-                className="flex flex-1 items-center gap-3 text-left"
+                className="flex min-w-0 flex-1 items-center gap-3 text-left"
               >
                 {isOpen ? (
                   <ChevronUp className="h-4 w-4 shrink-0 text-accent/50" />
                 ) : (
                   <ChevronDown className="h-4 w-4 shrink-0 text-accent/50" />
                 )}
-                <span className="flex-1 truncate font-decorative text-sm text-foreground">
+                <span className="min-w-0 flex-1 truncate font-decorative text-sm text-foreground">
                   {name}
                 </span>
               </button>

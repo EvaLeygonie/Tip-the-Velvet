@@ -108,22 +108,25 @@ export const EventScheduleFlipCard = ({
             )}
           </div>
 
-          <div className="promo-flip-face promo-flip-face-back bg-gradient-to-b from-black/90 to-black/70 p-6 sm:p-8 flex flex-col items-center justify-center overflow-y-auto">
-            <h3 className="font-decorative text-accent text-xl text-center shrink-0 mb-3">
-              {t('Kvällens upplägg', "Tonight's schedule")}
-            </h3>
-            <div className="space-y-2.5 text-center">
-              {SCHEDULE_ITEMS.map((item, i) => {
-                const timeLabel = item.timeSv ? t(item.timeSv, item.timeEng ?? '') : item.time
-                return (
-                  <div key={i} className="text-xs sm:text-sm leading-snug">
-                    {timeLabel && (
-                      <span className="text-accent font-semibold mr-1.5">{timeLabel}</span>
-                    )}
-                    <span className="text-foreground/85">{t(item.textSv, item.textEng)}</span>
-                  </div>
-                )
-              })}
+          <div className="promo-flip-face promo-flip-face-back bg-gradient-to-b from-black/90 to-black/70 p-4 sm:p-8 flex flex-col items-center overflow-y-auto">
+            {/* my-auto, not justify-center: centring would cut off the top when it has to scroll */}
+            <div className="my-auto">
+              <h3 className="font-decorative text-accent text-lg sm:text-xl text-center shrink-0 mb-2 sm:mb-3">
+                {t('Kvällens upplägg', "Tonight's schedule")}
+              </h3>
+              <div className="space-y-1.5 sm:space-y-2.5 text-center">
+                {SCHEDULE_ITEMS.map((item, i) => {
+                  const timeLabel = item.timeSv ? t(item.timeSv, item.timeEng ?? '') : item.time
+                  return (
+                    <div key={i} className="text-xs sm:text-sm leading-snug">
+                      {timeLabel && (
+                        <span className="text-accent font-semibold mr-1.5">{timeLabel}</span>
+                      )}
+                      <span className="text-foreground/85">{t(item.textSv, item.textEng)}</span>
+                    </div>
+                  )
+                })}
+              </div>
             </div>
           </div>
         </div>

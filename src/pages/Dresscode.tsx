@@ -15,17 +15,8 @@ import { Seo } from '@/components/Seo'
 export const Dresscode = () => {
   const { t } = useLanguage()
 
-  const moodboardImages = [
-    { src: img1, className: 'md:col-span-2 md:row-span-2' },
-    { src: img2, className: 'md:col-span-1 md:row-span-1' },
-    { src: img4, className: 'md:col-span-1 md:row-span-2' },
-    { src: img3, className: 'md:col-span-1 md:row-span-1' },
-
-    { src: img5, className: 'md:col-span-1 md:row-span-2' },
-    { src: img7, className: 'md:col-span-1 md:row-span-2' },
-    { src: img6, className: 'md:col-span-1 md:row-span-2' },
-    { src: img8, className: 'md:col-span-1 md:row-span-2' },
-  ]
+  // Ordered so the portrait and landscape photos mix across the columns
+  const moodboardImages = [img1, img4, img5, img2, img7, img6, img3, img8]
 
   return (
     <div className="page-shell">
@@ -220,15 +211,15 @@ export const Dresscode = () => {
             </div>
           </div>
 
-          {/* Bento Grid */}
-          <div className="velvet-gallery-grid !mt-0">
-            {moodboardImages.map((image, index) => (
-              <div key={index} className={`group velvet-gallery-item ${image.className}`}>
+          {/* Masonry columns: every photo keeps its own shape, so nothing is cropped */}
+          <div className="columns-1 sm:columns-2 lg:columns-3 gap-3 sm:gap-4">
+            {moodboardImages.map((src, index) => (
+              <div key={src} className="group velvet-gallery-item mb-3 sm:mb-4 break-inside-avoid">
                 <div className="velvet-gallery-overlay" />
                 <img
-                  src={image.src}
+                  src={src}
                   alt={`Style inspiration ${index + 1}`}
-                  className="velvet-gallery-image"
+                  className="velvet-gallery-image block"
                 />
               </div>
             ))}

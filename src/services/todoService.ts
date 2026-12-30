@@ -1,5 +1,6 @@
 import { supabase } from '@/lib/supabase'
 import type { Todo, CreateTodoInput } from '@/types/types'
+import { plannedReminders, REMINDER_PREFIX } from '@/lib/eventReminders'
 
 const CASTING_MAIL_SOURCE = 'casting_mail'
 
@@ -158,6 +159,54 @@ export const syncCastingMailTodos = async (
     } else if (!existing.is_done && existing.due_date !== item.due) {
       await updateTodo(existing.id, { due_date: item.due })
     }
+  }
+  return created
+}
+
+// The planning reminders for a show (see lib/eventReminders). Like the casting ones, they follow
+// the dates in the event editor. One whose date has already passed is not created.
+export const syncEventReminderTodos = async (
+  eventId: string,
+  event: { event_start?: string | null; ticket_release_date?: string | null },
+  isSv: boolean
+): Promise<number> => {
+  const today = new Date().toISOString().slice(0, 10)
+  const { data, error } = await supabase
+    .from('todos')
+    .select('id, source, due_date, is_done')
+    .eq('event_id', eventId)
+    .like('source', `${REMINDER_PREFIX}%`)
+  if (error) throw error
+
+  let created = 0
+  for (const { stage, source, due } of plannedReminders(event)) {
+    const existing = data.find((row) => row.source === source)
+    if (!existing) {
+      if (due < today) continue
+      await createTodo({
+        title: isSv ? stage.sv : stage.eng,
+        due_date: due,
+        event_id: eventId,
+        source,
+      })
+      created++
+    } else if (!existing.is_done && existing.due_date !== due) {
+      // A moved date gets a new email.
+      const { error: moveError } = await supabase
+        .from('todos')
+        .update({ due_date: due, reminded_at: null } as never)
+        .eq('id', existing.id)
+      if (moveError) throw moveError
+    }
+  }
+  // The ticket date is in now, so that reminder is done.
+  if (event.ticket_release_date) {
+    const { error: doneError } = await supabase
+      .from('todos')
+      .update({ is_done: true })
+      .eq('event_id', eventId)
+      .eq('source', `${REMINDER_PREFIX}tickets`)
+    if (doneError) throw doneError
   }
   return created
 }

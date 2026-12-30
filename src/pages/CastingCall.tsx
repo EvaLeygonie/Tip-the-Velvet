@@ -100,14 +100,14 @@ export const CastingCall = () => {
                   </h2>
                   <p className="text-foreground/90 font-sans text-lg leading-relaxed">
                     {t('Castingen öppnar den ', 'The casting call opens on ')}
-                    <span className="text-accent font-semibold">
+                    <span className="block text-accent font-semibold">
                       {formatDate(language, event.casting_call_start)}
                     </span>
                   </p>
                   {event.casting_call_deadline && (
                     <p className="text-foreground/70 font-sans leading-relaxed">
                       {t('Sista ansökningsdag: ', 'Application deadline: ')}
-                      <span className="text-[#b0566a]">
+                      <span className="block text-[#b0566a]">
                         {formatDate(language, event.casting_call_deadline)}
                       </span>
                     </p>

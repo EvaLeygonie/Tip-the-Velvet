@@ -170,7 +170,7 @@ export const EventAssetPanel = ({
         {/* Left: event image + the three download actions stacked beside it, spanning
             the same height as the image instead of wrapping below it. Widened from 360px
             since "Download all sponsor logos" is the longest label yet to fit here. */}
-        <div className="flex gap-4 sm:w-[400px] shrink-0">
+        <div className="flex flex-col sm:flex-row items-center sm:items-start gap-4 sm:w-[400px] shrink-0">
           <div className="shrink-0 w-36 h-36 rounded border border-accent/20 overflow-hidden bg-black/30">
             {event.imageId ? (
               <img
@@ -185,7 +185,7 @@ export const EventAssetPanel = ({
             )}
           </div>
 
-          <div className="flex-1 h-36 flex flex-col justify-between">
+          <div className="w-full sm:w-auto sm:flex-1 sm:h-36 flex flex-col gap-2 sm:gap-0 justify-between">
             <button
               type="button"
               onClick={handleDownloadEventImage}

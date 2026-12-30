@@ -83,7 +83,7 @@ export const StandardPostRow = ({
       style={{ padding: 0 }}
     >
       <div
-        className="p-3 flex items-center gap-3 cursor-pointer"
+        className="p-3 flex flex-wrap sm:flex-nowrap items-center gap-3 cursor-pointer"
         onClick={() => setIsExpanded(!isExpanded)}
       >
         <div className="text-accent/50 shrink-0">
@@ -112,25 +112,28 @@ export const StandardPostRow = ({
         >
           <Copy className="h-3.5 w-3.5" />
         </button>
-        <input
-          type="date"
-          value={savedPostDate ?? suggestedDateIso ?? ''}
-          title={
-            savedPostDate
-              ? t('Manuellt datum', 'Manual date')
-              : t('Föreslaget datum', 'Suggested date')
-          }
-          onClick={(e) => e.stopPropagation()}
-          onChange={(e) => onDateChanged(e.target.value || null)}
-          // Inline width, not a w-[…] utility class — index.css's global
-          // input[type='date'] { width: 100% } rule (needed elsewhere for full-width form
-          // fields) otherwise wins the cascade here and stretches the input to fill the
-          // row, shoving the checkbox out of view. An inline style always beats an external
-          // stylesheet rule, so it's the reliable way to override it locally without
-          // touching the global rule.
-          style={{ width: '150px' }}
-          className="h-7 text-xs bg-black/40 border border-accent/20 rounded px-2 text-white shrink-0"
-        />
+        {/* On phones the date drops to its own line, so the title stays readable */}
+        <span className="order-last basis-full pl-7 sm:order-none sm:basis-auto sm:pl-0">
+          <input
+            type="date"
+            value={savedPostDate ?? suggestedDateIso ?? ''}
+            title={
+              savedPostDate
+                ? t('Manuellt datum', 'Manual date')
+                : t('Föreslaget datum', 'Suggested date')
+            }
+            onClick={(e) => e.stopPropagation()}
+            onChange={(e) => onDateChanged(e.target.value || null)}
+            // Inline width, not a w-[…] utility class — index.css's global
+            // input[type='date'] { width: 100% } rule (needed elsewhere for full-width form
+            // fields) otherwise wins the cascade here and stretches the input to fill the
+            // row, shoving the checkbox out of view. An inline style always beats an external
+            // stylesheet rule, so it's the reliable way to override it locally without
+            // touching the global rule.
+            style={{ width: '150px' }}
+            className="h-7 text-xs bg-black/40 border border-accent/20 rounded px-2 text-white shrink-0"
+          />
+        </span>
         <input
           type="checkbox"
           checked={isPosted}

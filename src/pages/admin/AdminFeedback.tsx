@@ -385,12 +385,12 @@ export const AdminFeedback = () => {
         <div className="max-w-5xl mx-auto px-4 space-y-8 mb-12">
           <section className="admin-panel p-5 sm:p-6 space-y-4">
             <div className="flex flex-wrap items-center justify-between gap-3 lg:flex-nowrap">
-              <div className="flex items-center gap-3">
-                <label className="form-label-gold whitespace-nowrap">
+              <div className="flex flex-wrap items-center gap-3 w-full sm:w-auto">
+                <label className="form-label-gold whitespace-nowrap basis-full sm:basis-auto">
                   {t('Omdömen öppnar', 'Feedback opens')}
                 </label>
                 <select
-                  className="velvet-select w-56"
+                  className="velvet-select !w-auto flex-1 min-w-0 sm:!w-56 sm:flex-none"
                   value={settings.feedback_mode}
                   onChange={(e) =>
                     void saveSettings({ feedback_mode: e.target.value as FeedbackMode })
@@ -426,7 +426,7 @@ export const AdminFeedback = () => {
                   }`}
                 />
               </div>
-              <div className="flex flex-wrap items-center justify-end gap-3 ml-auto lg:flex-nowrap">
+              <div className="grid w-full gap-3 sm:flex sm:w-auto sm:flex-wrap sm:items-center sm:justify-end sm:ml-auto lg:flex-nowrap">
                 <a
                   href={`/events/event/${settings.slug}/feedback?preview=1`}
                   target="_blank"
@@ -659,7 +659,7 @@ export const AdminFeedback = () => {
                     [
                       ['all', t('Alla', 'All')],
                       ['reviews', t('Recensioner', 'Reviews')],
-                      ['details', t('Detaljerade svar', 'Detailed answers')],
+                      ['details', t('Detaljer', 'Details')],
                     ] as const
                   ).map(([key, label]) => (
                     <button

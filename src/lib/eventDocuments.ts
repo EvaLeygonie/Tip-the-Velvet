@@ -5,6 +5,7 @@ import { staffPersonRoleSummary, vipCategoryLabel } from '@/lib/contactLabels'
 import {
   ensureInfoLinks,
   getDoorSlots,
+  getInfoItems,
   getShowStartMinutes,
   infoLinkUrl,
 } from '@/services/eventInfoService'
@@ -16,6 +17,7 @@ import {
   formatClock as formatSwedishClock,
   type DoorSlot,
 } from '@/lib/eventInfo'
+import { ENTRANCE_KEY } from '@/lib/showNight'
 import {
   FIXED_STAFF_ROLES,
   STANDING_ORGANIZERS,
@@ -61,6 +63,8 @@ export interface EventDocContext {
   // When the show starts (minutes after midnight, Swedish time) — the door sheet marks the two
   // half-hours that fall during the show.
   showStartMinutes?: number | null
+  // The info page's entrance section, for the printed sheet.
+  entranceInfo?: { sv: string; eng: string } | null
   // People housed who aren't booked artists — an extra page at the end of the artist list.
 }
 
@@ -1073,7 +1077,32 @@ export const createDoorShiftsPdf = (ctx: EventDocContext): GeneratedDocument => 
 // Registry + download
 // ---------------------------------------------------------------------------------------
 
+// The entrance staff's sheet, in both languages: whatever the info page's section says.
+export const createEntrancePdf = (ctx: EventDocContext): GeneratedDocument => {
+  const { t, eventTitle, entranceInfo } = ctx
+  const page = startDocument(t('Entréinfo', 'Entrance info'), eventTitle)
+  const { doc } = page
+  const missing = t('Inget ifyllt på infosidan än.', 'Nothing filled in on the info page yet.')
+  for (const [heading, text] of [
+    ['Svenska', entranceInfo?.sv],
+    ['English', entranceInfo?.eng],
+  ] as const) {
+    page.heading(heading)
+    doc.setFont('helvetica', 'normal')
+    doc.setFontSize(12)
+    doc.setTextColor(...INK)
+    for (const line of doc.splitTextToSize(text || missing, PAGE_WIDTH - MARGIN * 2) as string[]) {
+      page.ensureSpace(6)
+      doc.text(line, MARGIN, page.y)
+      page.y += 6
+    }
+  }
+  addFooters(doc, `${eventTitle} · ${t('Entréinfo', 'Entrance info')}`)
+  return { doc, fileName: `${eventTitle}-entreinfo.pdf` }
+}
+
 export type EventDocumentId =
+  | 'entrance'
   | 'setList'
   | 'soundLight'
   | 'vipList'
@@ -1130,6 +1159,14 @@ export const EVENT_DOCUMENTS: {
     description: ['Vem som äter vad, med allergier', 'Who eats what, with allergies'],
   },
   {
+    id: 'entrance',
+    label: ['Entréinfo', 'Entrance info'],
+    description: [
+      'Hiss, tillgänglighet och säkerhet för dem i entrén',
+      'Lift, accessibility and security for the entrance staff',
+    ],
+  },
+  {
     id: 'doorShifts',
     label: ['Dörrpass', 'Door shifts'],
     description: [
@@ -1145,16 +1182,17 @@ export const loadEventDocContext = async (
   base: Omit<EventDocContext, 'vipEntries' | 'organizers' | 'eventInfo'>,
   eventId: string
 ): Promise<EventDocContext> => {
-  const [vipEntries, organizers, eventInfo, doorSlots, staff, showStartMinutes] = await Promise.all(
-    [
+  const [vipEntries, organizers, eventInfo, doorSlots, staff, showStartMinutes, infoItems] =
+    await Promise.all([
       getVipManualEntries(eventId),
       getEventOrganizerFood(eventId),
       getEventScheduleInfo(eventId),
       getDoorSlots(eventId),
       getStaffVolunteers(),
       getShowStartMinutes(eventId),
-    ]
-  )
+      getInfoItems(eventId),
+    ])
+  const entrance = infoItems.find((i) => i.template_key === ENTRANCE_KEY)
   // Numbers for the names on the door sheet, so a shift that runs over can reach the next person.
   const doorPhones: Record<string, string> = {}
   for (const slot of doorSlots) {
@@ -1170,6 +1208,7 @@ export const loadEventDocContext = async (
     doorSlots,
     doorPhones,
     showStartMinutes,
+    entranceInfo: entrance ? { sv: entrance.body_sv ?? '', eng: entrance.body_eng ?? '' } : null,
     eventId,
   }
 }
@@ -1193,6 +1232,8 @@ export const generateEventDocument = async (
       return createFoodListPdf(ctx)
     case 'doorShifts':
       return createDoorShiftsPdf(ctx)
+    case 'entrance':
+      return createEntrancePdf(ctx)
   }
 }
 

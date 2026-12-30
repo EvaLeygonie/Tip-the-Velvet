@@ -140,7 +140,7 @@ export const ArtistBookingPortal = () => {
   )
 
   return (
-    <div className="relative min-h-screen text-foreground py-12 px-4">
+    <div className="relative min-h-screen text-foreground pt-10 pb-12 xl:pt-12 px-4">
       <div className="bg-glow-spot" />
       {/* Only shown to a logged-in admin (e.g. previewing/testing a link) — the artist
           themselves reaches this page via token, never logged in, and has nowhere
@@ -154,7 +154,7 @@ export const ArtistBookingPortal = () => {
       <div className="max-w-4xl mx-auto space-y-8">
         {/* Header */}
         <div className="text-center">
-          <h1 className="text-3xl font-bold tracking-tight mt-4 !pb-1">
+          <h1 className="text-3xl font-bold tracking-tight xl:mt-4 !pb-1">
             {application.performer_name}
           </h1>
           <p className="not-italic font-heading text-xl md:text-2xl text-foreground/90">

@@ -58,6 +58,7 @@ import { getRecentFeedback, type RecentFeedback } from '@/services/feedbackServi
 import { StarRating } from '@/components/feedback/StarRating'
 import { TodoListCard } from '@/components/admin/dashboard/TodoListCard'
 import { CastingMailAlerts } from '@/components/admin/dashboard/CastingMailAlerts'
+import { ShowNightAlerts } from '@/components/admin/dashboard/ShowNightAlerts'
 import { UnansweredChanges } from '@/components/admin/dashboard/UnansweredChanges'
 import { ToPrintCard } from '@/components/admin/dashboard/ToPrintCard'
 import { SiteImagesCard } from '@/components/admin/dashboard/SiteImagesCard'
@@ -532,6 +533,7 @@ export const AdminDashboard = () => {
       <div className="gold-divider" />
 
       <CastingMailAlerts />
+      <ShowNightAlerts onOpen={goToEventPlan} />
       {/* Only shows still to come: a change for a past one no longer needs chasing */}
       <UnansweredChanges
         applications={castingApplications.filter((app) =>
@@ -834,7 +836,7 @@ export const AdminDashboard = () => {
 
             return (
               <div key={ov.eventId} className="space-y-2">
-                <h2 className="font-decorative text-2xl text-accent text-center whitespace-nowrap">
+                <h2 className="font-decorative text-2xl text-accent text-center break-words">
                   {ov.eventTitle}
                   {draftEvents.some((d) => d.id === ov.eventId) && (
                     <span className="ml-2 align-middle text-xs font-sans px-2 py-0.5 rounded-full border border-amber-500/40 text-amber-400">
@@ -1026,12 +1028,12 @@ export const AdminDashboard = () => {
                   navigate('/admin/feedback')
                 }}
                 title={t('Öppna omdömen', 'Open the feedback')}
-                className="flex w-full items-center gap-3 rounded border border-transparent p-2 text-left text-sm transition-colors hover:border-accent/30 hover:bg-accent/5"
+                className="flex w-full flex-wrap sm:flex-nowrap items-center gap-x-3 gap-y-1 rounded border border-transparent p-2 text-left text-sm transition-colors hover:border-accent/30 hover:bg-accent/5"
               >
                 {row.rating !== null && (
                   <StarRating value={row.rating} size={14} label={`${row.rating}/5`} />
                 )}
-                <span className="min-w-0 flex-1 truncate text-foreground/90">
+                <span className="order-last basis-full sm:order-none sm:basis-0 min-w-0 flex-1 truncate text-foreground/90">
                   {row.review ?? (
                     <span className="italic text-foreground/40">
                       {t('Bara betyg', 'Rating only')}
@@ -1039,11 +1041,11 @@ export const AdminDashboard = () => {
                   )}
                 </span>
                 {row.events && (
-                  <span className="max-w-[120px] shrink-0 truncate text-xs italic text-accent">
+                  <span className="min-w-0 flex-1 sm:flex-none sm:max-w-[120px] truncate text-xs italic text-accent">
                     {row.events.title}
                   </span>
                 )}
-                <span className="shrink-0 text-xs text-foreground/40">
+                <span className="ml-auto shrink-0 text-xs text-foreground/40">
                   {formatDate(language, row.created_at)}
                 </span>
               </button>

@@ -768,7 +768,7 @@ export const CastingApplicationRow = ({
             </span>
           </div>
 
-          <div className="col-span-4 md:col-span-3 text-sm text-foreground/60 font-body truncate text-center">
+          <div className="hidden sm:block col-span-4 md:col-span-3 text-sm text-foreground/60 font-body truncate text-center">
             <span className="block uppercase tracking-wider text-[10px] text-accent/50 font-semibold mb-0.5">
               {t('Akter', 'Acts')}
             </span>
@@ -777,11 +777,11 @@ export const CastingApplicationRow = ({
             </span>
           </div>
 
-          <div className="col-span-4 md:col-span-2 text-sm text-foreground/60 font-body">
+          <div className="col-span-8 sm:col-span-4 md:col-span-2 text-sm text-foreground/60 font-body">
             <span className="block uppercase tracking-wider text-[10px] text-accent/50 font-semibold mb-0.5">
               {t('Erbjudet Gage', 'Offered Fee')}
             </span>
-            <div className="flex flex-col justify-center">
+            <div className="flex flex-wrap items-center gap-x-2 sm:flex-col sm:items-start sm:justify-center">
               <div className="flex items-center gap-1.5">
                 <span className="font-medium text-foreground/90 flex items-center gap-0.5 whitespace-nowrap">
                   {offerFee} <span className="text-[10px] text-accent">SEK</span>
@@ -842,13 +842,20 @@ export const CastingApplicationRow = ({
         </div>
 
         <div
-          className="flex items-center gap-2 shrink-0 self-end sm:self-center"
+          className="flex items-center justify-end gap-2 shrink-0 self-stretch sm:self-center"
           onClick={(e) => e.stopPropagation()}
         >
+          {/* On phones the act count sits here, leaving the fee column room for one line */}
+          <div className="sm:hidden mr-auto text-sm text-foreground/60 font-body">
+            <span className="block uppercase tracking-wider text-[10px] text-accent/50 font-semibold">
+              {t('Akter', 'Acts')}
+            </span>
+            {showChosenFraction ? `${chosenActsCount}/${acts.length}` : acts.length}
+          </div>
           <select
             value={application.review_status}
             onChange={handleStatusSelect}
-            className="admin-select !w-32 text-xs py-1.5 px-2.5 pr-8"
+            className="admin-select !w-40 text-xs py-1.5 px-2.5 pr-8"
           >
             <option value="pending">{t('Osorterad', 'Unsorted')}</option>
             <option value="yes">{t('Ja', 'Yes')}</option>

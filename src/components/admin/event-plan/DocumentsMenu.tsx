@@ -85,7 +85,7 @@ export const DocumentsMenu = ({ eventId, ids, load, extras = [] }: DocumentsMenu
     'flex items-center gap-1.5 text-xs py-1.5 px-3 border border-accent/20 rounded text-accent hover:bg-accent hover:text-black transition-colors shrink-0 disabled:opacity-40'
 
   return (
-    <div ref={rootRef} className="relative flex items-center">
+    <div ref={rootRef} className="sm:relative flex items-center">
       {/* Icon-only, with the tabs' corner radius and a faint ring, so it reads as a tool beside the tabs, not a
           fifth tab. */}
       <button
@@ -103,7 +103,7 @@ export const DocumentsMenu = ({ eventId, ids, load, extras = [] }: DocumentsMenu
         <FileText className="h-5 w-5" />
       </button>
       {open && (
-        <div className="absolute right-0 top-full mt-2 z-30 w-[min(92vw,26rem)] admin-panel velvet-surface bg-background divide-y divide-accent/10 text-left">
+        <div className="absolute inset-x-0 mx-auto top-full mt-2 z-30 max-w-[26rem] sm:left-auto sm:mx-0 sm:w-[26rem] admin-panel velvet-surface bg-background divide-y divide-accent/10 text-left">
           {!data && (
             <div className="flex justify-center p-4">
               <Loader2 className="h-4 w-4 animate-spin text-accent" />

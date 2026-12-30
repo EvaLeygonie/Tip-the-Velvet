@@ -56,7 +56,7 @@ export const PromoSection = ({ application, formData, onChange }: PromoSectionPr
               )}
               value={formData.bio_sv}
               onChange={onChange}
-              className="login-input flex-1 w-full resize-none p-3 min-h-[100px] text-sm"
+              className="flex-1 w-full resize-none p-3 min-h-[100px] text-sm"
             />
           </div>
 
@@ -72,7 +72,7 @@ export const PromoSection = ({ application, formData, onChange }: PromoSectionPr
               )}
               value={formData.bio_eng}
               onChange={onChange}
-              className="login-input flex-1 w-full resize-none p-3 min-h-[100px] text-sm"
+              className="flex-1 w-full resize-none p-3 min-h-[100px] text-sm"
             />
           </div>
         </div>

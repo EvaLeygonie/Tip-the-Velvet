@@ -415,7 +415,7 @@ export const CastingTab = ({ onOpenTab }: { onOpenTab: (tab: 'show' | 'travel') 
 
     return (
       <div className="space-y-3 pt-4">
-        <div className="flex items-center justify-between border-b border-accent/10 pb-2">
+        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-accent/10 pb-2">
           <div className="flex items-center gap-2">
             <h5 className="font-decorative text-base text-foreground/80">{title}</h5>
             {isYesSection && (
@@ -435,17 +435,21 @@ export const CastingTab = ({ onOpenTab }: { onOpenTab: (tab: 'show' | 'travel') 
             )}
           </div>
 
-          <div className="flex items-center gap-3">
+          <div className="ml-auto flex items-center gap-2 sm:gap-3 whitespace-nowrap">
             {isYesSection && (
               <div className="text-xs text-gold font-mono flex items-center gap-1 opacity-90">
-                <DollarSign className="h-3 w-3" />
-                <span>Total: {totalBudget} SEK</span>
+                <DollarSign className="hidden sm:block h-3 w-3" />
+                <span>
+                  <span className="hidden sm:inline">Total: </span>
+                  {totalBudget} SEK
+                </span>
               </div>
             )}
             <div className="text-xs text-accent/80 font-mono flex items-center gap-1 opacity-90">
               <Music className="h-3 w-3" />
               <span>
-                {actsCount} {actLabel(actsCount)}
+                {actsCount}
+                <span className="hidden sm:inline"> {actLabel(actsCount)}</span>
               </span>
             </div>
             <span className={`text-xs font-mono px-2.5 py-0.5 rounded-full border ${badgeColor}`}>

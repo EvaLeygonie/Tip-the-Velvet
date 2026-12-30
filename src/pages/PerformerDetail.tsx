@@ -130,8 +130,9 @@ export const PerformerDetail = () => {
     )
   }
 
+  // Every image, not just the batch in the grid, so "next" carries on through the series
   // Served resized + auto format/quality instead of the full uploaded file (Cloudinary bandwidth)
-  const lightboxSlides = pagedImages.map((img) => ({
+  const lightboxSlides = sortedImages.map((img) => ({
     src: getImageSrc(`f_auto,q_auto,c_limit,w_1600/${img.id}`),
     alt: performer.performer_name || '',
     description: img.photographer
@@ -221,10 +222,10 @@ export const PerformerDetail = () => {
                 <div className="animate-fade-in flex flex-wrap gap-x-4 gap-y-1 justify-center items-center pt-1.5 text-xs font-mono text-accent">
                   <a
                     href={`mailto:${performer.email}?subject=Tip the Velvet`}
-                    className="hover:text-accent-light underline decoration-accent/40 hover:decoration-accent transition-all flex items-center gap-1"
+                    className="hover:text-accent-light underline decoration-accent/40 hover:decoration-accent transition-all flex items-center gap-1 min-w-0 max-w-full"
                   >
-                    <Mail size={12} />
-                    <span>{performer.email}</span>
+                    <Mail size={12} className="shrink-0" />
+                    <span className="min-w-0 break-all">{performer.email}</span>
                   </a>
 
                   {performer.phone && (

@@ -31,7 +31,7 @@ body {
   }
 
   .page-standard {
-    @apply py-12 sm:py-16 md:py-20 px-4 sm:px-6 md:px-12 max-w-[1600px] mx-auto w-full;
+    @apply pt-10 pb-12 sm:pt-12 sm:pb-16 xl:py-20 px-4 sm:px-6 md:px-12 max-w-[1600px] mx-auto w-full;
   }
 
   /* page-standard & for bg-glow-spot positioning */
@@ -92,7 +92,12 @@ body {
      sub-nav row (~57px) tops out around 190px, so this leaves real margin below it
      rather than the previous top-36, which sat right under that row's edge. */
   .floating-back-link {
-    @apply fixed left-4 md:left-8 top-52 z-40 flex items-center justify-center w-11 h-11 rounded-full bg-background/80 backdrop-blur-md border border-accent/20 text-accent shadow-lg transition-all hover:scale-110 hover:border-accent/50;
+    @apply fixed left-4 md:left-8 top-[136px] xl:top-52 z-40 flex items-center justify-center w-11 h-11 rounded-full bg-background/80 backdrop-blur-md border border-accent/20 text-accent shadow-lg transition-all hover:scale-110 hover:border-accent/50;
+  }
+
+  /* Below desktop the back arrow sits level with the page title, so keep the title clear of it */
+  .floating-back-link ~ * h1 {
+    @apply px-12 md:px-0;
   }
 
   .content-grid {
@@ -260,7 +265,15 @@ body {
 
   .promo-flip-face {
     @apply absolute inset-0 w-full h-full;
+    -webkit-backface-visibility: hidden;
+    transform: rotateY(0deg);
+    transition: visibility 0s 350ms;
     backface-visibility: hidden;
+  }
+
+  .promo-flip-inner:not(.promo-flip-inner-flipped) > .promo-flip-face-back,
+  .promo-flip-inner-flipped > .promo-flip-face:not(.promo-flip-face-back) {
+    visibility: hidden;
   }
 
   .promo-flip-face-back {
@@ -443,7 +456,7 @@ body {
   }
 
   .btn-gold-outline {
-    @apply inline-flex items-center gap-2 px-6 py-2.5 border text-accent text-xs font-semibold uppercase tracking-widest rounded-xl transition-all duration-300 cursor-pointer;
+    @apply inline-flex items-center justify-center gap-2 min-h-[44px] px-6 py-2.5 border text-accent font-body text-xs font-semibold uppercase tracking-wider rounded-lg transition-all duration-300 cursor-pointer;
     border-color: rgba(212, 175, 55, 0.4);
     background-color: rgba(212, 175, 55, 0.05);
   }
@@ -497,7 +510,7 @@ body {
   }
 
   .nav-spacer-admin {
-    @apply h-[140px];
+    @apply h-[100px] xl:h-[140px];
   }
 
   .nav-spacer-default {
@@ -684,6 +697,29 @@ body {
   input[type='datetime-local']::-webkit-datetime-edit,
   input[type='date']::-webkit-datetime-edit {
     @apply font-mono text-xs uppercase tracking-tighter;
+  }
+
+  /* iOS Safari sizes date and time inputs from their content and ignores the width, so they stick
+     out of their cards and collapse when empty. Only iOS matches this query. */
+  @supports (-webkit-touch-callout: none) {
+    input[type='date'],
+    input[type='time'],
+    input[type='datetime-local'] {
+      -webkit-appearance: none;
+      appearance: none;
+      min-width: 0;
+      max-width: 100%;
+    }
+
+    input[type='date'],
+    input[type='datetime-local'] {
+      min-height: 3.125rem; /* same height as the text fields */
+    }
+
+    input::-webkit-date-and-time-value {
+      text-align: left;
+      min-height: 1.5em;
+    }
   }
 
   /* --- LOGIN --- */
@@ -943,10 +979,6 @@ body {
   }
 
   /* -- BILDGALLERI & BENTO GRID -- */
-  .velvet-gallery-grid {
-    @apply grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 auto-rows-[160px] sm:auto-rows-[200px] md:auto-rows-[220px] gap-3 sm:gap-4 mt-8 md:mt-12;
-  }
-
   .velvet-gallery-item {
     @apply overflow-hidden rounded-lg border shadow-md relative focus-within:ring-2 focus-within:ring-accent;
     border-color: var(--gold-border-soft);

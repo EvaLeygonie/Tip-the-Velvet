@@ -252,10 +252,10 @@ export const TravelAccommodationTab = ({
           <div className="space-y-2">
             {accommodationRows.map((row) => (
               <div key={row.performer_id} className="admin-panel velvet-surface p-3 space-y-1.5">
-                <div className="flex items-center gap-2">
+                <div className="flex flex-wrap items-center gap-2">
                   <PerformerNameLink row={row} />
                   {row.plus_one_name && row.plus_one_needs_accommodation && (
-                    <span className="text-xs text-amber-400 shrink-0">+1: {row.plus_one_name}</span>
+                    <span className="min-w-0 text-xs text-amber-400">+1: {row.plus_one_name}</span>
                   )}
                 </div>
                 {row.artistAccommodationNotes && (

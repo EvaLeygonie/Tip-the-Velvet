@@ -1,6 +1,7 @@
 // Runs once a day and sends the casting call emails that are due, for events where the board has
 // switched on automatic sending. The board gets an email about each send and each failure. It also
-// carries out requested test runs, which go to the board address only.
+// carries out requested test runs, which go to the board address only. Then it emails the board
+// the event reminders that have come due.
 import { buildCastingNews } from '../../src/lib/castingNews.ts'
 import type { CastingNewsKind } from '../edge-functions/_shared/castingNewsHtml.ts'
 import { dueKinds, todayInSweden } from '../edge-functions/_shared/castingSchedule.ts'
@@ -12,6 +13,7 @@ import {
   resend,
   type Db,
 } from '../edge-functions/_shared/castingSend.ts'
+import { runTodoReminders } from '../edge-functions/_shared/todoReminders.ts'
 
 const BOARD_EMAIL = 'velvet.gbg@gmail.com'
 
@@ -230,7 +232,15 @@ export const runCastingSchedule = async (
 }
 
 export default async () => {
-  await runCastingSchedule(process.env, todayInSweden())
+  const today = todayInSweden()
+  // Separate, so a problem with one never stops the other
+  for (const run of [runCastingSchedule, runTodoReminders]) {
+    try {
+      await run(process.env, today)
+    } catch (error) {
+      console.error(error)
+    }
+  }
 }
 
 // 08:00 UTC, after the database has updated event statuses at 05:00

@@ -675,7 +675,6 @@ export const BookedArtistForm: React.FC<BookedArtistFormProps> = ({
               placeholder={t('T.ex. Fire Spectacular', 'e.g. Fire Spectacular')}
               value={activeAct?.act_name ?? ''}
               onChange={handleActFieldChange}
-              className="login-input"
             />
           </div>
 
@@ -690,7 +689,7 @@ export const BookedArtistForm: React.FC<BookedArtistFormProps> = ({
                 placeholder={t('Beskriv din akt på svenska...', 'Describe your act in Swedish...')}
                 value={activeAct?.act_description_sv ?? ''}
                 onChange={handleActFieldChange}
-                className="login-input text-sm resize-none"
+                className="text-sm resize-none"
               />
             </div>
 
@@ -704,7 +703,7 @@ export const BookedArtistForm: React.FC<BookedArtistFormProps> = ({
                 placeholder={t('Beskriv din akt på engelska...', 'Describe your act in English...')}
                 value={activeAct?.act_description_eng ?? ''}
                 onChange={handleActFieldChange}
-                className="login-input text-sm resize-none"
+                className="text-sm resize-none"
               />
             </div>
           </div>
@@ -761,7 +760,7 @@ export const BookedArtistForm: React.FC<BookedArtistFormProps> = ({
                 )}
                 value={activeAct?.stage_preparations ?? ''}
                 onChange={handleActFieldChange}
-                className="login-input text-sm resize-none"
+                className="text-sm resize-none"
               />
             </div>
 
@@ -778,7 +777,7 @@ export const BookedArtistForm: React.FC<BookedArtistFormProps> = ({
                 )}
                 value={activeAct?.pick_up_cleaning ?? ''}
                 onChange={handleActFieldChange}
-                className="login-input text-sm resize-none"
+                className="text-sm resize-none"
               />
             </div>
           </div>
@@ -796,7 +795,7 @@ export const BookedArtistForm: React.FC<BookedArtistFormProps> = ({
               )}
               value={activeAct?.act_notes ?? ''}
               onChange={handleActFieldChange}
-              className="login-input text-sm resize-none"
+              className="text-sm resize-none"
             />
           </div>
         </div>

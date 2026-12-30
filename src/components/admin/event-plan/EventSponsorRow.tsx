@@ -173,7 +173,7 @@ export const EventSponsorRow = ({
           card sharing a grid row with an empty slot gets stretched taller than a row of two
           real cards (CSS Grid stretches the whole row to its tallest item), which looked
           like an arbitrary height mismatch between rows. Direct feedback 2026-09-21. */}
-      <div className="p-3 flex items-center gap-3 min-h-[72px]">
+      <div className="p-3 flex flex-wrap items-center gap-3 min-h-[72px]">
         <div className="text-accent/50 shrink-0">
           {isExpanded ? <ChevronUp className="h-4 w-4" /> : <ChevronDown className="h-4 w-4" />}
         </div>
@@ -192,7 +192,7 @@ export const EventSponsorRow = ({
             </div>
           )}
         </div>
-        <div className="flex-1 min-w-0">
+        <div className="flex-1 min-w-[8rem]">
           <span className="font-decorative text-sm text-foreground truncate block">
             <Link
               to="/admin/contacts"

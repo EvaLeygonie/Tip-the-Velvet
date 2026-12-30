@@ -150,7 +150,7 @@ export const EntertainerOverviewCard = ({
   }
 
   return (
-    <div className="admin-panel velvet-surface px-3 py-2 flex items-center gap-2 flex-wrap">
+    <div className="flex-wrap sm:flex-nowrap admin-panel velvet-surface px-3 py-2 flex items-center gap-2 flex-wrap">
       <div className="relative shrink-0 w-9 h-9 rounded border border-accent/20 overflow-hidden bg-black/30">
         {row.image_id ? (
           <CloudinaryImage
@@ -172,7 +172,7 @@ export const EntertainerOverviewCard = ({
         <h4 className="font-decorative text-sm text-foreground truncate">{name}</h4>
       </div>
 
-      <div className="flex items-center gap-1.5 ml-auto shrink-0">
+      <div className="flex flex-wrap items-center justify-end gap-1.5 ml-auto basis-full sm:basis-auto sm:flex-nowrap sm:shrink-0">
         <button
           type="button"
           onClick={() => setShowProfile(true)}

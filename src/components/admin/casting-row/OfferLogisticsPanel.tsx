@@ -56,12 +56,12 @@ export const OfferLogisticsPanel = ({
   const acts = application.casting_application_acts ?? []
   return (
     <div className="bg-black/50 border border-accent/20 rounded-lg p-4 space-y-3">
-      <div className="flex items-center justify-between border-b border-accent/10 pb-2">
+      <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2 border-b border-accent/10 pb-2">
         <span className="text-xs uppercase tracking-wider text-gold font-mono font-bold flex items-center gap-1.5 shrink-0">
           <DollarSign className="h-4 w-4" />
           {t('Erbjudande', 'Offer')}
         </span>
-        <label className="flex items-center gap-2 mx-auto">
+        <label className="flex w-full items-center gap-2 sm:mx-auto sm:w-auto">
           <span className="text-xs font-medium text-foreground flex items-center gap-1.5 shrink-0">
             <Crown className="h-3.5 w-3.5 text-accent" />
             {t('Roll', 'Role')}
@@ -71,19 +71,19 @@ export const OfferLogisticsPanel = ({
             onChange={(e) =>
               onLineupRoleChange(e.target.value as CastingApplication['lineup_role'])
             }
-            className="text-xs bg-black/60 border border-accent/20 rounded py-1.5 pl-2 pr-8 focus:border-accent text-white"
+            className="!w-auto flex-1 sm:!w-32 sm:flex-none text-xs bg-black/60 border border-accent/20 rounded py-1.5 pl-2 pr-8 focus:border-accent text-white"
           >
             <option value="performer">{t('Artist', 'Performer')}</option>
             <option value="host">Host</option>
             <option value="headliner">Headliner</option>
           </select>
         </label>
-        <div className="flex flex-wrap justify-end gap-2">
+        <div className="flex w-full flex-wrap justify-end gap-2 sm:w-auto">
           <button
             type="button"
             onClick={onSave}
             disabled={saving || !isDirty}
-            className={`text-[11px] py-1 px-3 flex items-center gap-1 rounded-lg shrink-0 whitespace-nowrap min-h-0 sm:min-w-0 ${
+            className={`text-[11px] py-2 sm:py-1 px-3 flex flex-auto sm:flex-none items-center justify-center gap-1 rounded-lg shrink-0 whitespace-nowrap min-h-0 sm:min-w-0 ${
               isDirty && !highlightAsk ? 'btn-gold btn-gold-glow-active' : 'btn-gold-inactive'
             }`}
           >
@@ -95,7 +95,7 @@ export const OfferLogisticsPanel = ({
               type="button"
               onClick={onSaveAndAsk}
               disabled={saving || !isDirty}
-              className={`text-[11px] py-1 px-3 flex items-center gap-1 rounded-lg shrink-0 whitespace-nowrap min-h-0 sm:min-w-0 ${
+              className={`text-[11px] py-2 sm:py-1 px-3 flex flex-auto sm:flex-none items-center justify-center gap-1 rounded-lg shrink-0 whitespace-nowrap min-h-0 sm:min-w-0 ${
                 isDirty && highlightAsk ? 'btn-gold btn-gold-glow-active' : 'btn-gold-inactive'
               }`}
             >

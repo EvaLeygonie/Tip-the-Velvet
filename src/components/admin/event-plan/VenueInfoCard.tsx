@@ -10,6 +10,8 @@ type Venue = NonNullable<EventAccessFields['venue']>
 interface VenueInfoCardProps {
   venue: Venue
   onSaved: (venue: Venue) => void
+  // Emails the code to everyone working the event.
+  onSendCode: () => void
 }
 
 const inputClass = 'velvet-field'
@@ -17,7 +19,7 @@ const inputClass = 'velvet-field'
 // The venue's details as they show on every info page: practical info (sv/eng) plus the entrance
 // code. They live on the venue itself (also editable under Contacts → Venues), so editing here
 // updates every event at that venue. The code is withheld on the pages until 38h before start.
-export const VenueInfoCard = ({ venue, onSaved }: VenueInfoCardProps) => {
+export const VenueInfoCard = ({ venue, onSaved, onSendCode }: VenueInfoCardProps) => {
   const { t } = useLanguage()
   const [editing, setEditing] = useState(false)
   const [saving, setSaving] = useState(false)
@@ -68,7 +70,7 @@ export const VenueInfoCard = ({ venue, onSaved }: VenueInfoCardProps) => {
               {venue.name}
             </Link>
           </span>
-          <span className="ml-auto flex items-center gap-3 shrink-0 text-xs">
+          <span className="ml-auto flex flex-wrap items-center justify-end gap-x-3 min-w-0 text-xs">
             <span className={venue.nearest_stop ? 'text-foreground/80' : 'text-amber-400'}>
               {t('Hållplats', 'Stop')}: {venue.nearest_stop || t('saknas', 'missing')}
             </span>
@@ -78,6 +80,21 @@ export const VenueInfoCard = ({ venue, onSaved }: VenueInfoCardProps) => {
             </span>
           </span>
         </div>
+        {venue.door_code && (
+          <div className="flex justify-end pt-2">
+            <button
+              type="button"
+              onClick={(e) => {
+                e.stopPropagation()
+                onSendCode()
+              }}
+              onKeyDown={(e) => e.stopPropagation()}
+              className="btn-gold-outline text-xs py-1 px-3 min-h-0"
+            >
+              {t('Mejla koden till alla som jobbar', 'Email the code to everyone working')}
+            </button>
+          </div>
+        )}
       </div>
     )
   }

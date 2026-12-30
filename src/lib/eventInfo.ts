@@ -692,6 +692,28 @@ const RAW_DEFAULT_INFO_ITEMS: Seed[] = [
     body_eng:
       'Door volunteers arrive at the venue between 18:00 and 18:30 for a rundown before doors open.\n\nAt the door you check the guests in: tick them off on the regular guest list or on the VIP list (the links are under Links). Reload the guest list on your phone to see who has already been checked in by other volunteers. If you are unsure about anything, ask one of the generals.\n\nWhile the show is on, you stand at the door to the show room instead of the venue entrance – so you can work and watch the show at the same time. We try to make it fair, so everyone gets to see part of the show.',
   },
+  {
+    ...none,
+    kind: 'text',
+    audiences: ['volunteer'],
+    title_sv: 'Klädkod för volontärer',
+    title_eng: 'Volunteer dress code',
+    body_sv:
+      'Klädkoden gäller även dig som volontär – inga jeans och t-shirt. Inspiration finns på tipthevelvet.nu/dresscode.',
+    body_eng:
+      'The dress code applies to volunteers too – no jeans and T-shirt. See tipthevelvet.nu/dresscode for ideas.',
+  },
+  {
+    ...none,
+    kind: 'text',
+    audiences: ['volunteer'],
+    title_sv: 'Entré: hiss, tillgänglighet och säkerhet',
+    title_eng: 'Entrance: lift, accessibility and security',
+    body_sv:
+      'Hiss: [var den finns och hur man får använda den]\nTillgänglighet: [trappor, rullstolsväg, toalett]\nSäkerhet: [nödutgångar, första hjälpen, vem man ringer]',
+    body_eng:
+      'Lift: [where it is and how to use it]\nAccessibility: [stairs, wheelchair route, toilet]\nSecurity: [emergency exits, first aid, who to call]',
+  },
 ]
 
 const slug = (text: string): string =>

@@ -150,7 +150,7 @@ export const ArtistOverviewCard = ({ row, event, onChanged }: ArtistOverviewCard
   const RoleIcon = row.lineup_role === 'host' ? Mic2 : Crown
 
   return (
-    <div className="admin-panel velvet-surface px-3 py-2 flex items-center gap-2">
+    <div className="flex-wrap sm:flex-nowrap admin-panel velvet-surface px-3 py-2 flex items-center gap-2">
       <div className="relative shrink-0 w-9 h-9 rounded border border-accent/20 overflow-hidden bg-black/30">
         {row.eventPromoImageId ? (
           <img
@@ -193,7 +193,7 @@ export const ArtistOverviewCard = ({ row, event, onChanged }: ArtistOverviewCard
         <ExternalLink className="h-3.5 w-3.5" />
       </a>
 
-      <div className="flex items-center gap-1.5 ml-auto shrink-0">
+      <div className="flex items-center justify-end gap-1.5 ml-auto shrink-0 basis-full sm:basis-auto">
         <button
           type="button"
           onClick={handleDownloadImage}

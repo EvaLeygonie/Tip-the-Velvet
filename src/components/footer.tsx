@@ -136,7 +136,7 @@ export const Footer = () => {
             <form
               onSubmit={handleSubscribe}
               onFocus={check.start}
-              className="relative space-y-3 max-w-xs"
+              className="relative w-full max-w-xs space-y-3"
             >
               <input
                 type="email"

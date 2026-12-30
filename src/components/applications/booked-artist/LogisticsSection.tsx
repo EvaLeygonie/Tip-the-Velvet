@@ -33,12 +33,7 @@ export const LogisticsSection = ({
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         <div className="form-field">
           <label className="form-label-block text-xs">{t('Matpreferens', 'Food preference')}</label>
-          <select
-            name="dietary_category"
-            value={formData.dietary_category}
-            onChange={onChange}
-            className="login-input"
-          >
+          <select name="dietary_category" value={formData.dietary_category} onChange={onChange}>
             <option value="" disabled>
               {t('Välj...', 'Select...')}
             </option>
@@ -62,7 +57,6 @@ export const LogisticsSection = ({
             )}
             value={formData.dietary_requirements}
             onChange={onChange}
-            className="login-input"
           />
         </div>
       </div>
@@ -76,7 +70,6 @@ export const LogisticsSection = ({
             placeholder={t('T.ex. Anna Karlsson', 'e.g. Anna Karlsson')}
             value={formData.plus_one_name}
             onChange={onChange}
-            className="login-input"
           />
         </div>
         <div className="form-field">
@@ -87,7 +80,6 @@ export const LogisticsSection = ({
             placeholder={t('T.ex. anna.karlsson@example.com', 'e.g. anna.karlsson@example.com')}
             value={formData.plus_one_email}
             onChange={onChange}
-            className="login-input"
           />
         </div>
         {/* Only shown when the artist themselves needs housing — a +1 sharing that
@@ -122,7 +114,6 @@ export const LogisticsSection = ({
           )}
           value={formData.artist_note}
           onChange={onChange}
-          className="login-input"
         />
       </div>
 
@@ -146,7 +137,6 @@ export const LogisticsSection = ({
                 }
                 value={formData.travel_covered}
                 onChange={onChange}
-                className="login-input"
               />
             </div>
 
@@ -172,7 +162,7 @@ export const LogisticsSection = ({
                   directly instead. Direct feedback 2026-09-22. */}
           {!formData.travels_by_car && (
             <>
-              <div className="flex items-center justify-between">
+              <div className="flex flex-wrap items-center justify-between gap-2">
                 <label className="form-label-block text-xs">
                   {t('Resekvitton (PDF/Bild)', 'Travel Receipts (PDF/Image)')}
                 </label>
