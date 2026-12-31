@@ -22,7 +22,13 @@ import { deleteRow } from '@/services/databaseService'
 import { uploadToCloudinary, deleteFromCloudinary } from '@/services/cloudinaryService'
 import { ImageCategory } from '@/types/media'
 import { useConfirm } from '@/contexts/ConfirmContext'
-import { syncCastingMailTodos, syncEventReminderTodos } from '@/services/todoService'
+import {
+  castingMailLabels,
+  syncCastingMailTodos,
+  syncEventReminderTodos,
+} from '@/services/todoService'
+import { Button } from '@/components/ui/Button'
+import { TextInput, TextArea, SelectField } from '@/components/ui/Field'
 
 interface DropdownOption {
   id: string
@@ -285,24 +291,7 @@ export const EventEditor = () => {
           const created = await syncCastingMailTodos(
             saved.id,
             { start: payload.casting_call_start, deadline: payload.casting_call_deadline },
-            {
-              open: t(
-                'Mejla casting-listan: casting call öppnar',
-                'Email the casting list: casting opens'
-              ),
-              reminder: t(
-                'Mejla casting-listan: en vecka kvar',
-                'Email the casting list: one week left'
-              ),
-              closed: t(
-                'Mejla casting-listan: casting call stängd',
-                'Email the casting list: casting closed'
-              ),
-              details: t(
-                'Skicka från Mailchimp till taggen "Casting": https://www.tipthevelvet.nu/casting-call',
-                'Send from Mailchimp to the tag "Casting": https://www.tipthevelvet.nu/casting-call'
-              ),
-            }
+            castingMailLabels(t)
           )
           if (created > 0) {
             toast.info(
@@ -399,9 +388,10 @@ export const EventEditor = () => {
         <header className="flex flex-col lg:flex-row justify-between items-stretch gap-8 text-left">
           <div className="flex-1 flex flex-col justify-between gap-6">
             {/* TITLE & SUBTITLE */}
-            <div className="space-y-2">
-              <label className="form-label-gold">{t('Event Titel', 'Event Title')}</label>
-              <input
+            <div className="space-y-1">
+              <label className="form-label-gold block">{t('Event Titel', 'Event Title')}</label>
+              <TextInput
+                variant="bare"
                 type="text"
                 name="title"
                 value={formData.title || ''}
@@ -409,8 +399,11 @@ export const EventEditor = () => {
                 placeholder="Ex: Once Upon a Time..."
                 className="input-ghost-title"
               />
-              <label className="form-label-gold">{t('Event Undertitel', 'Event Subtitle')}</label>
-              <input
+              <label className="form-label-gold block pt-3">
+                {t('Event Undertitel', 'Event Subtitle')}
+              </label>
+              <TextInput
+                variant="bare"
                 type="text"
                 name="subtitle"
                 value={formData.subtitle || ''}
@@ -421,7 +414,7 @@ export const EventEditor = () => {
             </div>
 
             {/* REVEAL & CASTING CALL */}
-            <div className="flex flex-col sm:flex-row sm:flex-wrap gap-4 sm:gap-x-6 items-stretch sm:items-center bg-black/50 border border-accent/10 rounded-xl px-4 sm:px-6 py-3 mt-6 sm:mt-auto">
+            <div className="flex flex-col sm:flex-row sm:flex-wrap gap-4 sm:gap-x-4 items-stretch sm:items-center bg-black/50 border border-accent/10 rounded-xl px-4 py-3 mt-6 sm:mt-auto">
               <div className="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-3 w-full sm:w-auto min-w-0">
                 <div className="flex items-center gap-3">
                   <Eye className="w-5 h-5 text-accent shrink-0" />
@@ -429,12 +422,13 @@ export const EventEditor = () => {
                     {t('Publiceras:', 'Reveal Date:')}
                   </label>
                 </div>
-                <input
+                <TextInput
+                  size="sm"
                   type="date"
                   name="reveal_date"
                   value={formData.reveal_date || ''}
                   onChange={handleChange}
-                  className="editor-input bg-black/20 border border-white/5 rounded px-2 py-1 text-sm text-foreground/90 w-full sm:!w-40 min-w-0 focus:border-accent/40 outline-none"
+                  className="w-full sm:!w-[8.5rem] sm:!px-2 min-w-0"
                 />
               </div>
 
@@ -446,19 +440,21 @@ export const EventEditor = () => {
                   </label>
                 </div>
                 <div className="flex flex-wrap gap-2 sm:gap-3">
-                  <input
+                  <TextInput
+                    size="sm"
                     type="date"
                     name="casting_call_start"
                     value={formData.casting_call_start || ''}
                     onChange={handleChange}
-                    className="editor-input bg-black/20 border border-white/5 rounded px-2 py-1 text-sm text-foreground/90 !w-auto flex-1 min-w-[8.5rem] sm:flex-none sm:!w-40 focus:border-accent/40 outline-none"
+                    className="!w-auto flex-1 min-w-[8.5rem] sm:flex-none sm:!w-[8.5rem] sm:!px-2"
                   />
-                  <input
+                  <TextInput
+                    size="sm"
                     type="date"
                     name="casting_call_deadline"
                     value={formData.casting_call_deadline || ''}
                     onChange={handleChange}
-                    className="editor-input bg-black/20 border border-white/5 rounded px-2 py-1 text-sm text-foreground/90 !w-auto flex-1 min-w-[8.5rem] sm:flex-none sm:!w-40 focus:border-accent/40 outline-none"
+                    className="!w-auto flex-1 min-w-[8.5rem] sm:flex-none sm:!w-[8.5rem] sm:!px-2"
                   />
                 </div>
               </div>
@@ -469,24 +465,27 @@ export const EventEditor = () => {
           <div className="admin-control-panel w-full lg:w-80 shrink-0">
             <div className="panel-row">
               <label className="form-label-gold">Status:</label>
-              <select
+              <SelectField
+                size="sm"
+                status
                 name="status"
                 value={formData.status || 'draft'}
                 onChange={handleChange}
-                className="admin-select h-11 sm:h-auto !w-auto !py-1"
+                className="h-11 sm:h-auto !w-auto !py-1"
               >
                 <option value="draft">{t('Utkast', 'Draft')}</option>
                 <option value="published">{t('Publicerat', 'Published')}</option>
                 <option value="archived">{t('Arkiverat', 'Archived')}</option>
                 <option value="cancelled">{t('Avbokat', 'Cancelled')}</option>
-              </select>
+              </SelectField>
             </div>
 
             <div className="panel-row">
               <label className="form-label-gold">URL:</label>
               <div className="flex items-center gap-1 h-11 sm:h-auto bg-black/40 px-3 py-1 rounded border border-accent/20 sm:border-accent/10 sm:flex-1">
                 <span className="text-[10px] opacity-40 font-mono">/</span>
-                <input
+                <TextInput
+                  variant="bare"
                   name="slug"
                   value={liveSlug}
                   onChange={(e) => setFormData({ ...formData, slug: createSlug(e.target.value) })}
@@ -516,11 +515,13 @@ export const EventEditor = () => {
             {/* PLATS (DROPDOWN) */}
             <div className="panel-row">
               <label className="form-label-gold">{t('Plats:', 'Location:')}</label>
-              <select
+              <SelectField
+                size="sm"
+                status
                 name="venue_id"
                 value={formData.venue_id || ''}
                 onChange={handleVenueChange}
-                className="admin-select h-11 sm:h-auto !w-auto !py-1"
+                className="h-11 sm:h-auto !w-auto !py-1"
               >
                 <option value="">-- {t('Välj plats...', 'Select location...')} --</option>
                 {venues.map((v) => (
@@ -528,7 +529,7 @@ export const EventEditor = () => {
                     {v.name}
                   </option>
                 ))}
-              </select>
+              </SelectField>
             </div>
           </div>
         </header>
@@ -537,22 +538,22 @@ export const EventEditor = () => {
         <div className="form-row-2">
           <div className="form-field">
             <label className="form-label-gold">Casting info (SV)</label>
-            <textarea
+            <TextArea
               name="casting_info_sv"
               value={formData.casting_info_sv || ''}
               onChange={handleChange}
-              className="editor-textarea min-h-[150px]"
+              className="min-h-[150px] md:text-lg md:p-4"
               placeholder="Estetiskt tema, showtema, sårbarhet..."
             />
           </div>
 
           <div className="form-field">
             <label className="form-label-gold">Casting info (ENG)</label>
-            <textarea
+            <TextArea
               name="casting_info_eng"
               value={formData.casting_info_eng || ''}
               onChange={handleChange}
-              className="editor-textarea min-h-[150px]"
+              className="min-h-[150px] md:text-lg md:p-4"
               placeholder="Aesthetic theme, show theme..."
             />
           </div>
@@ -625,13 +626,14 @@ export const EventEditor = () => {
                     )}
                   </span>
                 )}
-                <input
+                <TextInput
+                  size="sm"
                   type="text"
                   name="glow_color"
                   value={formData.glow_color || ''}
                   onChange={handleChange}
                   placeholder="#D4AF37"
-                  className="editor-input !py-2 font-mono text-xs flex-1 !w-auto min-w-0"
+                  className="!py-2 font-mono text-xs flex-1 !w-auto min-w-0"
                 />
                 <div
                   className="w-10 h-10 rounded-md border border-white/20 shadow-lg"
@@ -646,22 +648,22 @@ export const EventEditor = () => {
               <label className="form-label-gold mb-4">
                 {t('Beskrivning (SV)', 'Description (SV)')}
               </label>
-              <textarea
+              <TextArea
                 name="description_sv"
                 value={formData.description_sv || ''}
                 onChange={handleChange}
-                className="editor-textarea flex-1 min-h-[150px] resize-none"
+                className="flex-1 min-h-[150px] resize-none md:text-lg md:p-4"
               />
             </div>
             <div className="flex flex-col flex-1 min-h-0">
               <label className="form-label-gold mb-4">
                 {t('Beskrivning (ENG)', 'Description (ENG)')}
               </label>
-              <textarea
+              <TextArea
                 name="description_eng"
                 value={formData.description_eng || ''}
                 onChange={handleChange}
-                className="editor-textarea flex-1 min-h-[150px] resize-none"
+                className="flex-1 min-h-[150px] resize-none md:text-lg md:p-4"
               />
             </div>
           </div>
@@ -678,22 +680,20 @@ export const EventEditor = () => {
           <div className="grid grid-cols-1 md:grid-cols-2 gap-8 mt-8">
             <div className="field-row">
               <label className="form-label-gold">{t('Pinterest länk', 'Pinterest Link')}</label>
-              <input
+              <TextInput
                 type="url"
                 name="pinterest_link"
                 placeholder="https://..."
-                className="editor-input"
                 value={formData.pinterest_link || ''}
                 onChange={handleChange}
               />
             </div>
             <div className="field-row">
               <label className="form-label-gold">Facebook Event</label>
-              <input
+              <TextInput
                 type="url"
                 name="facebook_event"
                 placeholder="https://..."
-                className="editor-input"
                 value={formData.facebook_event || ''}
                 onChange={handleChange}
               />
@@ -704,11 +704,10 @@ export const EventEditor = () => {
           <div className="grid grid-cols-1 md:grid-cols-2 gap-8 mt-8">
             <div className="field-row">
               <label className="form-label-gold">{t('Facebook album', 'Facebook Album')}</label>
-              <input
+              <TextInput
                 type="url"
                 name="fb_album_url"
                 placeholder="https://..."
-                className="editor-input"
                 value={formData.fb_album_url || ''}
                 onChange={handleChange}
               />
@@ -717,11 +716,10 @@ export const EventEditor = () => {
               <label className="form-label-gold">
                 {t('Fotohörne-album (alla bilder)', 'Photobooth Album (all photos)')}
               </label>
-              <input
+              <TextInput
                 type="url"
                 name="photobooth_url"
                 placeholder="https://..."
-                className="editor-input"
                 value={formData.photobooth_url || ''}
                 onChange={handleChange}
               />
@@ -732,11 +730,10 @@ export const EventEditor = () => {
           <div className="grid grid-cols-1 md:grid-cols-2 gap-8 mt-8">
             <div className="field-row">
               <label className="form-label-gold">{t('Biljettlänk', 'Ticket Link')}</label>
-              <input
+              <TextInput
                 type="url"
                 name="ticket_url"
                 placeholder="https://..."
-                className="editor-input"
                 value={formData.ticket_url || ''}
                 onChange={handleChange}
               />
@@ -745,31 +742,28 @@ export const EventEditor = () => {
               <label className="form-label-gold">
                 {t('Biljettsläpp (Datum)', 'Ticket Release Date')}
               </label>
-              <input
+              <TextInput
                 type="date"
                 name="ticket_release_date"
                 value={formData.ticket_release_date || ''}
                 onChange={handleChange}
-                className="editor-input"
               />
             </div>
             <div className="field-row">
               <label className="form-label-gold">{t('Gästlista', 'Guest list')}</label>
-              <input
+              <TextInput
                 type="url"
                 name="checkin_url"
                 placeholder="https://..."
-                className="editor-input"
                 value={formData.checkin_url || ''}
                 onChange={handleChange}
               />
             </div>
             <div className="field-row">
               <label className="form-label-gold">{t('Pris (SEK)', 'Price (SEK)')}</label>
-              <input
+              <TextInput
                 type="number"
                 name="tickets_price"
-                className="editor-input"
                 value={formData.tickets_price || ''}
                 onChange={(e) =>
                   setFormData({ ...formData, tickets_price: Number(e.target.value) })
@@ -781,17 +775,18 @@ export const EventEditor = () => {
 
         <div className="editor-actions">
           {formData.id && (
-            <button onClick={handleDelete} className="btn-red">
+            <Button variant="red" onClick={handleDelete}>
               {t('Radera Event', 'Delete Event')}
-            </button>
+            </Button>
           )}
-          <button
+          <Button
             onClick={handleSave}
             disabled={loading || !isReadyToUpload}
-            className={!isReadyToUpload ? 'btn-gold opacity-30 cursor-not-allowed' : 'btn-gold'}
+            variant={!isReadyToUpload ? 'gold' : 'gold'}
+            className={!isReadyToUpload ? 'opacity-30 cursor-not-allowed' : ''}
           >
             {loading ? t('Sparar...', 'Saving...') : t('Spara Event', 'Save Event')}
-          </button>
+          </Button>
         </div>
       </div>
     </div>

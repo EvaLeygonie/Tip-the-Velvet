@@ -17,6 +17,8 @@ import type { AdminEventStaffRow } from '@/services/eventService'
 import type { VolunteerShift } from '@/types/types'
 import { useConfirm } from '@/contexts/ConfirmContext'
 import { EntertainerProfileModal } from './EntertainerProfileModal'
+import { Button } from '@/components/ui/Button'
+import { TextInput, TextArea } from '@/components/ui/Field'
 
 interface EventStaffRowProps {
   row: AdminEventStaffRow
@@ -271,12 +273,13 @@ export const EventStaffRow = ({
                   <label className="form-label-gold block">
                     {t('Arvode för detta event (kr)', 'Fee for this event (kr)')}
                   </label>
-                  <input
+                  <TextInput
+                    size="sm"
                     type="number"
                     value={draft.fee}
                     onChange={(e) => setDraft({ ...draft, fee: e.target.value })}
                     placeholder={t('Inget arvode', 'No fee')}
-                    className="velvet-input px-2"
+                    className="px-2"
                   />
                 </div>
               )}
@@ -296,10 +299,11 @@ export const EventStaffRow = ({
           )}
           <div className="space-y-1">
             <label className="form-label-gold block">{t('Anteckning', 'Note')}</label>
-            <textarea
+            <TextArea
+              size="sm"
               value={draft.role_details}
               onChange={(e) => setDraft({ ...draft, role_details: e.target.value })}
-              className="velvet-textarea min-h-[70px] resize-y"
+              className="min-h-[70px] resize-y"
             />
           </div>
           <div className="flex flex-wrap items-center justify-center gap-x-5 gap-y-1 text-sm">
@@ -332,18 +336,24 @@ export const EventStaffRow = ({
             )}
           </div>
           <div className="flex items-center justify-between gap-3 pt-2 border-t border-accent/10">
-            <button type="button" onClick={handleRemove} className="btn-red text-xs py-2 px-4">
+            <Button
+              variant="red"
+              type="button"
+              onClick={handleRemove}
+              className="text-xs py-2 px-4"
+            >
               {t('Ta bort från event', 'Remove from event')}
-            </button>
-            <button
+            </Button>
+            <Button
+              variant="gold"
               type="button"
               onClick={handleSave}
               disabled={isSaving}
-              className="btn-gold text-xs py-2 px-4 flex items-center gap-1.5"
+              className="text-xs py-2 px-4 flex items-center gap-1.5"
             >
               {isSaving && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
               {t('Spara', 'Save')}
-            </button>
+            </Button>
           </div>
         </div>
       )}

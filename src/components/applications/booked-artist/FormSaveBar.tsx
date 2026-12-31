@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState } from 'react'
 import { Save, Loader2 } from 'lucide-react'
 import { useLanguage } from '@/contexts/LanguageContext'
+import { Button } from '@/components/ui/Button'
+import { cx } from '@/components/ui/styles'
 
 interface FormSaveBarProps {
   isDirty: boolean
@@ -57,16 +59,18 @@ export const FormSaveBar = ({ isDirty, submitting }: FormSaveBarProps) => {
               {t('Osparade ändringar', 'Unsaved changes')}
             </span>
           )}
-          <button
+          <Button
             type="submit"
             disabled={submitting || !isDirty}
-            className={`flex items-center gap-2 py-3 px-6 text-sm font-semibold rounded-lg ${
-              isDirty ? 'btn-gold btn-gold-glow-active' : 'btn-gold-inactive'
-            }`}
+            variant={isDirty ? 'gold' : 'inactive'}
+            className={cx(
+              'flex items-center gap-2 py-3 px-6 text-sm font-semibold rounded-lg',
+              isDirty && 'btn-gold-glow-active'
+            )}
           >
             {submitting ? <Loader2 className="w-4 h-4 animate-spin" /> : <Save size={16} />}
             {t('Spara information', 'Save Information')}
-          </button>
+          </Button>
         </div>
       </div>
     </div>

@@ -22,6 +22,8 @@ import {
 } from '@/services/infoReminderService'
 import type { DoorPlan } from '@/lib/eventInfo'
 import type { Language } from '@/types/types'
+import { Button } from '@/components/ui/Button'
+import { TextInput, TextArea } from '@/components/ui/Field'
 
 export type MissingInfoFilter = MissingItem | 'all'
 
@@ -49,7 +51,6 @@ const firstName = (name: string): string => name.trim().split(/\s+/)[0]
 const greetingName = (p: MissingInfoPerson): string =>
   p.kind === 'staff' ? firstName(p.name) : p.name
 
-const inputClass = 'velvet-field'
 const labelClass = 'text-[11px] uppercase tracking-wider text-muted-foreground font-mono block'
 
 const LANGUAGE_LABELS: { value: Language; label: string }[] = [
@@ -442,18 +443,14 @@ export const MissingInfoModal = ({
     <div key={key} className="space-y-1">
       <label className={labelClass}>{label}</label>
       {rows === 1 ? (
-        <input
-          type="text"
-          value={value}
-          onChange={(e) => onChange(e.target.value)}
-          className={inputClass}
-        />
+        <TextInput size="sm" type="text" value={value} onChange={(e) => onChange(e.target.value)} />
       ) : (
-        <textarea
+        <TextArea
+          size="sm"
           rows={rows}
           value={value}
           onChange={(e) => onChange(e.target.value)}
-          className={`${inputClass} font-sans leading-relaxed resize-y`}
+          className="font-sans leading-relaxed resize-y"
         />
       )}
     </div>
@@ -598,23 +595,19 @@ export const MissingInfoModal = ({
         </details>
 
         <div className="flex items-center justify-end gap-3 pt-2 border-t border-accent/10">
-          <button
-            type="button"
-            onClick={onClose}
-            className="px-4 py-2 text-xs border border-accent/20 rounded text-foreground/70 hover:bg-white/5 transition-colors"
-            disabled={isSending}
-          >
+          <Button variant="secondary" type="button" onClick={onClose} disabled={isSending}>
             {t('Avbryt', 'Cancel')}
-          </button>
-          <button
+          </Button>
+          <Button
+            variant="gold"
             type="button"
             onClick={handleSend}
             disabled={isSending || selected.length === 0}
-            className="btn-gold text-xs py-2 px-4 flex items-center gap-1.5"
+            className="text-xs py-2 px-4 flex items-center gap-1.5"
           >
             {isSending ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : null}
             {t(`Skicka till ${selected.length}`, `Send to ${selected.length}`)}
-          </button>
+          </Button>
         </div>
       </div>
     </div>,

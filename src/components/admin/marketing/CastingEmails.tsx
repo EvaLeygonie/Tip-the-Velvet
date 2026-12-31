@@ -19,6 +19,11 @@ import {
   setCastingNewsSent,
   type CastingNewsRecord,
 } from '@/services/castingNewsService'
+import {
+  castingMailLabels,
+  removeOpenCastingMailTodos,
+  syncCastingMailTodos,
+} from '@/services/todoService'
 import { buildCastingNews, type CastingNewsEvent } from '@/lib/castingNews'
 import { toLocalIsoDate } from '@/lib/marketingSchedule'
 import {
@@ -34,6 +39,8 @@ import {
   sendWindow,
   todayInSweden,
 } from '../../../../netlify/edge-functions/_shared/castingSchedule.ts'
+import { Button } from '@/components/ui/Button'
+import { TextInput, TextArea } from '@/components/ui/Field'
 
 type EventForMails = CastingNewsEvent & { revealDate: string | null }
 type Records = Partial<Record<CastingNewsKind, CastingNewsRecord>>
@@ -185,14 +192,15 @@ const CastingEmailRow = ({
     <div>
       <label className="form-label-block text-xs">{title}</label>
       {rows ? (
-        <textarea
+        <TextArea
+          size="sm"
           rows={rows}
           value={draft[key]}
           onChange={(e) => setDraft({ ...draft, [key]: e.target.value })}
-          className="velvet-textarea resize-y"
+          className="resize-y"
         />
       ) : (
-        <input
+        <TextInput
           type="text"
           value={draft[key]}
           onChange={(e) => setDraft({ ...draft, [key]: e.target.value })}
@@ -290,15 +298,16 @@ const CastingEmailRow = ({
               )
                 .filter(([value]) => value !== 'both' || languages?.both !== 0)
                 .map(([value, name]) => (
-                  <button
+                  <Button
+                    variant={preview === value ? 'gold' : 'outline'}
                     key={value}
                     type="button"
                     onClick={() => setPreview(value)}
-                    className={`${preview === value ? 'btn-gold' : 'btn-gold-outline'} text-xs py-1 px-3 min-h-0`}
+                    className={`text-xs py-1 px-3 min-h-0`}
                   >
                     {name}
                     {languages && ` (${languages[value]})`}
-                  </button>
+                  </Button>
                 ))}
             </div>
             <iframe
@@ -312,39 +321,43 @@ const CastingEmailRow = ({
           {blocker && <p className="velvet-warning-box text-xs">{blocker}</p>}
 
           <div className="flex flex-wrap items-center justify-end gap-2">
-            <button
+            <Button
+              variant="outline"
               type="button"
               onClick={handleReset}
               disabled={busy}
-              className="btn-gold-outline text-xs py-2 px-3 min-h-0 mr-auto"
+              className="text-xs py-2 px-3 min-h-0 mr-auto"
             >
               {t('Återställ till mall', 'Reset to template')}
-            </button>
-            <button
+            </Button>
+            <Button
+              variant="outline"
               type="button"
               onClick={handleSave}
               disabled={busy}
-              className="btn-gold-outline text-xs py-2 px-3 min-h-0"
+              className="text-xs py-2 px-3 min-h-0"
             >
               {t('Spara', 'Save')}
-            </button>
-            <button
+            </Button>
+            <Button
+              variant="outline"
               type="button"
               onClick={handleTest}
               disabled={busy}
-              className="btn-gold-outline text-xs py-2 px-3 min-h-0"
+              className="text-xs py-2 px-3 min-h-0"
             >
               {t('Skicka test till mig', 'Send test to me')}
-            </button>
-            <button
+            </Button>
+            <Button
+              variant="gold"
               type="button"
               onClick={handleSend}
               disabled={busy || !!blocker}
-              className="btn-gold text-xs py-2 px-4 min-h-0 flex items-center gap-1.5"
+              className="text-xs py-2 px-4 min-h-0 flex items-center gap-1.5"
             >
               {busy && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
               {t('Skicka till listan', 'Send to the list')}
-            </button>
+            </Button>
           </div>
         </div>
       )}
@@ -479,6 +492,22 @@ export const CastingEmails = () => {
     } catch (err) {
       console.error(err)
       toast.error(t('Kunde inte spara.', 'Could not save.'))
+      return
+    }
+    // The to-dos are only needed when someone has to send the emails by hand
+    try {
+      if (isAuto) await removeOpenCastingMailTodos(selectedEventId)
+      else {
+        const { castingCallStart, castingCallDeadline } = loaded.event
+        await syncCastingMailTodos(
+          selectedEventId,
+          { start: castingCallStart, deadline: castingCallDeadline },
+          castingMailLabels(t)
+        )
+      }
+    } catch (err) {
+      console.error(err)
+      toast.error(t('Kunde inte uppdatera att göra-listan.', 'Could not update the to-do list.'))
     }
   }
 
@@ -505,13 +534,14 @@ export const CastingEmails = () => {
             </label>
           )}
           {test !== null && (
-            <button
+            <Button
+              variant="outline"
               type="button"
               onClick={toggleTest}
-              className="btn-gold-outline text-[11px] py-1 px-3 min-h-0"
+              className="text-[11px] py-1 px-3 min-h-0"
             >
               {test ? t('Avbryt test', 'Cancel test') : t('Testa utskicket', 'Test the send')}
-            </button>
+            </Button>
           )}
         </div>
       </div>

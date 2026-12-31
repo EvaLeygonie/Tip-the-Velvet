@@ -2,6 +2,7 @@ import { useState, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
 import { Plus, Loader2, X } from 'lucide-react'
 import { useLanguage } from '@/contexts/LanguageContext'
+import { TextInput } from '@/components/ui/Field'
 
 export interface InlineAddPickerItem {
   id: string
@@ -148,13 +149,14 @@ export const InlineAddPicker = ({
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-center gap-2">
-          <input
+          <TextInput
+            size="sm"
             type="text"
             autoFocus
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder={placeholder}
-            className="flex-1 h-9 text-sm bg-black/40 border border-accent/20 rounded px-2 text-foreground focus:border-accent"
+            className="flex-1"
           />
           <button
             type="button"

@@ -17,6 +17,7 @@ import {
 } from '@/lib/payables'
 import type { PayablePatchInput } from '@/services/payablesService'
 import type { PayableFile } from '@/types/types'
+import { TextInput } from '@/components/ui/Field'
 
 interface PayableLineRowProps {
   line: PayableLine
@@ -143,7 +144,8 @@ export const PayableLineRow = ({
         <div className="flex-1 min-w-[140px] flex items-center gap-2 text-left">
           <span className="hidden sm:flex w-28 shrink-0">
             {isManual ? (
-              <input
+              <TextInput
+                variant="bare"
                 type="text"
                 value={tagFocused ? tagDraft : tagDraft.trim() || defaultTag}
                 onFocus={() => setTagFocused(true)}
@@ -153,7 +155,7 @@ export const PayableLineRow = ({
                 maxLength={24}
                 title={t('Tryck för att byta etikett', 'Press to change the badge')}
                 aria-label={t('Etikett', 'Badge')}
-                className="!w-full !p-0 !px-2 !py-0.5 !rounded-full !bg-accent/10 !border-accent/40 text-[10px] uppercase tracking-widest text-accent text-center truncate"
+                className="w-full px-2 py-0.5 rounded-full bg-accent/10 border border-accent/40 outline-none focus:border-accent text-[10px] uppercase tracking-widest text-accent text-center truncate"
               />
             ) : (
               tagText && (
@@ -164,7 +166,8 @@ export const PayableLineRow = ({
             )}
           </span>
           {isManual ? (
-            <input
+            <TextInput
+              variant="bare"
               type="text"
               value={labelDraft}
               autoFocus={autoFocusLabel}
@@ -175,7 +178,7 @@ export const PayableLineRow = ({
               title={t('Tryck för att byta namn', 'Press to rename')}
               aria-label={t('Beskrivning', 'Description')}
               style={{ width: `${Math.max(labelDraft.length, 15) + 2}ch` }}
-              className="!w-auto !max-w-full !min-w-0 !p-0 !bg-transparent !border-0 !border-b !border-transparent hover:!border-accent/30 focus:!border-accent !rounded-none !shadow-none font-decorative text-sm text-foreground truncate"
+              className="w-auto max-w-full min-w-0 p-0 bg-transparent outline-none border-b border-transparent hover:border-accent/30 focus:border-accent font-decorative text-sm text-foreground truncate"
             />
           ) : (
             <span className="font-decorative text-sm text-foreground truncate">{main.label}</span>

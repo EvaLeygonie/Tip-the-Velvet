@@ -14,6 +14,8 @@ import {
 } from '@/services/contactsService'
 import type { AdminEventSponsorRow } from '@/services/eventService'
 import { useConfirm } from '@/contexts/ConfirmContext'
+import { Button } from '@/components/ui/Button'
+import { TextArea } from '@/components/ui/Field'
 
 interface EventSponsorRowProps {
   row: AdminEventSponsorRow
@@ -305,25 +307,32 @@ export const EventSponsorRow = ({
           </div>
           <div className="space-y-1">
             <label className="form-label-gold block">{noteField.label}</label>
-            <textarea
+            <TextArea
+              size="sm"
               value={draft.note}
               onChange={(e) => setDraft({ ...draft, note: e.target.value })}
-              className="velvet-textarea min-h-[70px] resize-y"
+              className="min-h-[70px] resize-y"
             />
           </div>
           <div className="flex items-center justify-between gap-3 pt-2 border-t border-accent/10">
-            <button type="button" onClick={handleRemove} className="btn-red text-xs py-2 px-4">
+            <Button
+              variant="red"
+              type="button"
+              onClick={handleRemove}
+              className="text-xs py-2 px-4"
+            >
               {t('Ta bort från event', 'Remove from event')}
-            </button>
-            <button
+            </Button>
+            <Button
+              variant="gold"
               type="button"
               onClick={handleSave}
               disabled={isSaving}
-              className="btn-gold text-xs py-2 px-4 flex items-center gap-1.5"
+              className="text-xs py-2 px-4 flex items-center gap-1.5"
             >
               {isSaving && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
               {t('Spara', 'Save')}
-            </button>
+            </Button>
           </div>
         </div>
       )}

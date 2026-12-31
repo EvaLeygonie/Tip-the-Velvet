@@ -17,6 +17,7 @@ import { ShowMoreButton } from '@/components/ShowMoreButton'
 import { useShowMore } from '@/hooks/useShowMore'
 import { useSiteSettings } from '@/hooks/useSiteSettings'
 import { useConfirm } from '@/contexts/ConfirmContext'
+import { Button } from '@/components/ui/Button'
 
 export const Performers = () => {
   const [performers, setPerformers] = useState<(Performer | PublicPerformer)[]>([])
@@ -133,10 +134,10 @@ export const Performers = () => {
             <div className="header-side-content md:justify-end">
               {user && (
                 <Link to="/hall-of-fame-form">
-                  <button className="btn-admin">
+                  <Button variant="subtle">
                     <span className="text-lg">+</span>
                     {t('Lägg till Artist', 'Add Performer')}
-                  </button>
+                  </Button>
                 </Link>
               )}
             </div>

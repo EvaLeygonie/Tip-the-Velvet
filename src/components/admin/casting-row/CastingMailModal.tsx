@@ -2,6 +2,8 @@ import { createPortal } from 'react-dom'
 import { Mail } from 'lucide-react'
 import { useLanguage } from '@/contexts/LanguageContext'
 import type { CastingApplicationWithActs } from '@/types/types'
+import { Button } from '@/components/ui/Button'
+import { TextInput, TextArea } from '@/components/ui/Field'
 
 interface CastingMailModalProps {
   application: CastingApplicationWithActs
@@ -93,11 +95,11 @@ export const CastingMailModal = ({
           <label className="text-[11px] uppercase tracking-wider text-gold font-mono block">
             {t('Ämnesrad', 'Subject')}
           </label>
-          <input
+          <TextInput
+            size="sm"
             type="text"
             value={subject}
             onChange={(e) => onSubjectChange(e.target.value)}
-            className="velvet-field"
           />
         </div>
 
@@ -105,31 +107,28 @@ export const CastingMailModal = ({
           <label className="text-[11px] uppercase tracking-wider text-gold font-mono block">
             {t('Mailtext', 'Email Text')}
           </label>
-          <textarea
+          <TextArea
+            size="sm"
             value={body}
             onChange={(e) => onBodyChange(e.target.value)}
-            className="velvet-textarea h-44 resize-none"
+            className="h-44 resize-none"
           />
         </div>
 
         <div className="flex items-center justify-end gap-3 pt-2 border-t border-accent/10">
-          <button
-            type="button"
-            onClick={() => onClose()}
-            className="px-4 py-2 text-xs border border-accent/20 rounded text-foreground/70 hover:bg-white/5 transition-colors"
-            disabled={isSending}
-          >
+          <Button variant="secondary" type="button" onClick={() => onClose()} disabled={isSending}>
             {t('Avbryt', 'Cancel')}
-          </button>
-          <button
+          </Button>
+          <Button
+            variant="gold"
             type="button"
             onClick={onSend}
-            className="btn-gold text-xs py-2 px-4 flex items-center gap-1.5"
+            className="text-xs py-2 px-4 flex items-center gap-1.5"
             disabled={isSending}
           >
             <Mail className="h-3.5 w-3.5" />
             {isSending ? t('Skickar...', 'Sending...') : t('Skicka mail', 'Send email')}
-          </button>
+          </Button>
         </div>
       </div>
     </div>,

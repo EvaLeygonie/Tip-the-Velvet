@@ -40,6 +40,8 @@ import {
   type DoorSlot,
   type InfoDocKey,
 } from '@/lib/eventInfo'
+import { Button } from '@/components/ui/Button'
+import { SelectField } from '@/components/ui/Field'
 
 // Board members whose contact line says what they do on the night (swedish, english); the
 // other contacts are listed by name only.
@@ -755,17 +757,19 @@ export const EventInfoHub = () => {
                     </button>
                   </div>
                 ) : doorNames ? (
-                  <select
+                  <SelectField
+                    size="sm"
                     key={slot.id}
                     value=""
                     disabled={busySlot === slot.id}
                     onChange={(e) => e.target.value && handleClaim(slot.id, e.target.value)}
-                    className="velvet-input min-w-0"
+                    className="min-w-0"
                   >
                     {renderNameOptions(group, doorNames)}
-                  </select>
+                  </SelectField>
                 ) : (
-                  <button
+                  <Button
+                    variant="outline"
                     key={slot.id}
                     type="button"
                     disabled={busySlot === slot.id}
@@ -773,10 +777,10 @@ export const EventInfoHub = () => {
                       const typed = window.prompt(t('Ditt namn?', 'Your name?'), name)
                       if (typed) handleClaim(slot.id, typed)
                     }}
-                    className="btn-gold-outline text-xs py-1.5 px-3"
+                    className="text-xs py-1.5 px-3"
                   >
                     {t('Ta det här passet', 'Take this shift')}
-                  </button>
+                  </Button>
                 )
               )}
               {allSlotsCovered && group.rows.length === 1 && doorNames && (

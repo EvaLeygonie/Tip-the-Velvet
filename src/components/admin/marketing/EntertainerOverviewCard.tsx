@@ -20,6 +20,8 @@ import { EntertainerProfileModal } from '@/components/admin/event-plan/Entertain
 
 const CLOUD_NAME = import.meta.env.VITE_CLOUDINARY_CLOUD_NAME
 import { eventLinkLine } from './postText'
+import { Button, IconButton } from '@/components/ui/Button'
+import { TextInput } from '@/components/ui/Field'
 
 interface EntertainerOverviewCardProps {
   row: EventEntertainer
@@ -173,32 +175,29 @@ export const EntertainerOverviewCard = ({
       </div>
 
       <div className="flex flex-wrap items-center justify-end gap-1.5 ml-auto basis-full sm:basis-auto sm:flex-nowrap sm:shrink-0">
-        <button
+        <IconButton
           type="button"
           onClick={() => setShowProfile(true)}
           title={t('Redigera offentlig profil', 'Edit public profile')}
-          className="p-1.5 border border-accent/20 rounded text-accent hover:bg-accent hover:text-black transition-colors"
         >
           <Pencil className="h-3.5 w-3.5" />
-        </button>
-        <button
+        </IconButton>
+        <IconButton
           type="button"
           onClick={handleDownloadImage}
           disabled={!row.image_id}
           title={t('Ladda ner bild', 'Download image')}
-          className="p-1.5 border border-accent/20 rounded text-accent hover:bg-accent hover:text-black transition-colors disabled:opacity-30 disabled:pointer-events-none"
         >
           <Download className="h-3.5 w-3.5" />
-        </button>
-        <button
+        </IconButton>
+        <IconButton
           type="button"
           onClick={handleCopyPostText}
           title={t('Kopiera text', 'Copy text')}
-          className="p-1.5 border border-accent/20 rounded text-accent hover:bg-accent hover:text-black transition-colors"
         >
           <Copy className="h-3.5 w-3.5" />
-        </button>
-        <button
+        </IconButton>
+        <IconButton
           type="button"
           onClick={handleCopyInstagramHandle}
           disabled={!instagramHandle}
@@ -207,10 +206,9 @@ export const EntertainerOverviewCard = ({
               ? t('Kopiera Instagram-tagg', 'Copy Instagram tag')
               : t('Ingen Instagram-länk', 'No Instagram link')
           }
-          className="p-1.5 border border-accent/20 rounded text-accent hover:bg-accent hover:text-black transition-colors disabled:opacity-30 disabled:pointer-events-none"
         >
           <AtSign className="h-3.5 w-3.5" />
-        </button>
+        </IconButton>
 
         {row.is_revealed ? (
           <button
@@ -228,13 +226,15 @@ export const EntertainerOverviewCard = ({
           </button>
         ) : (
           <>
-            <input
+            <TextInput
+              size="xs"
               type="date"
               value={row.reveal_date ?? ''}
               onChange={(e) => handleRevealDateChange(e.target.value)}
-              className="h-7 w-[128px] text-xs bg-black/40 border border-accent/20 rounded px-2 text-white"
+              className="w-[128px] text-xs !h-10"
             />
-            <button
+            <Button
+              variant="small"
               type="button"
               onClick={handleRevealNow}
               disabled={isRevealing || !hasProfile}
@@ -243,11 +243,11 @@ export const EntertainerOverviewCard = ({
                   ? t('Avslöja på sajten nu', 'Reveal on the site now')
                   : t('Fyll i profilen först', 'Fill in the profile first')
               }
-              className="text-[11px] py-1 px-2 border border-accent/20 rounded text-accent hover:bg-accent hover:text-black transition-colors disabled:opacity-30 disabled:pointer-events-none whitespace-nowrap flex items-center gap-1.5"
+              className="py-1 px-2 whitespace-nowrap"
             >
               {isRevealing && <Loader2 className="h-3 w-3 animate-spin" />}
               {t('Avslöja nu', 'Reveal now')}
-            </button>
+            </Button>
           </>
         )}
 

@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { useLanguage } from '@/contexts/LanguageContext'
 import { parseAmount } from '@/lib/payables'
 import type { EventTicketSales } from '@/services/eventService'
+import { TextInput } from '@/components/ui/Field'
 
 interface TicketSalesFieldsProps {
   value: EventTicketSales
@@ -54,7 +55,8 @@ export const TicketSalesFields = ({ value, onSave }: TicketSalesFieldsProps) => 
           <label className="form-label-gold" htmlFor="tickets-sold">
             {t('Sålda biljetter', 'Tickets sold')}
           </label>
-          <input
+          <TextInput
+            size="sm"
             id="tickets-sold"
             type="text"
             inputMode="numeric"
@@ -70,7 +72,8 @@ export const TicketSalesFields = ({ value, onSave }: TicketSalesFieldsProps) => 
           <label className="form-label-gold" htmlFor="tickets-available">
             {t('Tillgängliga biljetter', 'Available tickets')}
           </label>
-          <input
+          <TextInput
+            size="sm"
             id="tickets-available"
             type="text"
             inputMode="numeric"
@@ -86,7 +89,8 @@ export const TicketSalesFields = ({ value, onSave }: TicketSalesFieldsProps) => 
           <label className="form-label-gold" htmlFor="ticket-price">
             {t('Biljettpris (kr)', 'Ticket price (SEK)')}
           </label>
-          <input
+          <TextInput
+            size="sm"
             id="ticket-price"
             type="text"
             inputMode="decimal"
@@ -102,7 +106,8 @@ export const TicketSalesFields = ({ value, onSave }: TicketSalesFieldsProps) => 
           <label className="form-label-gold" htmlFor="ticket-income">
             {t('Biljettintäkt (kr)', 'Ticket income (SEK)')}
           </label>
-          <input
+          <TextInput
+            size="sm"
             id="ticket-income"
             type="text"
             inputMode="decimal"

@@ -19,6 +19,8 @@ import { ImageCategory } from '@/types/media'
 import { Send, Loader2, Save } from 'lucide-react'
 import { toast } from 'sonner'
 import { useCloudinaryUpload } from '@/hooks/useCloudinaryUpload'
+import { Button } from '@/components/ui/Button'
+import { TextInput, TextArea } from '@/components/ui/Field'
 
 export const ArtistForm = ({ editSlug }: { editSlug?: string }) => {
   const { language, t, setLanguage } = useLanguage()
@@ -269,7 +271,7 @@ export const ArtistForm = ({ editSlug }: { editSlug?: string }) => {
 
           <div className="form-field">
             <label className="form-label-block">{t('Artistnamn *', 'Artist Name *')}</label>
-            <input
+            <TextInput
               type="text"
               name="performer_name"
               placeholder={t('Ditt artist namn', 'Your artist / stage name')}
@@ -284,7 +286,7 @@ export const ArtistForm = ({ editSlug }: { editSlug?: string }) => {
         <div className="form-row-2-tight">
           <div className="form-field">
             <label className="form-label-block">{t('hemmastad *', 'City of residence *')}</label>
-            <input
+            <TextInput
               type="text"
               name="city"
               placeholder={t('t.ex. Göteborg', 'e.g. Gothenburg')}
@@ -296,7 +298,7 @@ export const ArtistForm = ({ editSlug }: { editSlug?: string }) => {
 
           <div className="form-field">
             <label className="form-label-block">{t('Land *', 'Country *')}</label>
-            <input
+            <TextInput
               type="text"
               name="country"
               placeholder={t('t.ex. Sverige', 'e.g. Sweden')}
@@ -311,7 +313,7 @@ export const ArtistForm = ({ editSlug }: { editSlug?: string }) => {
         <div className="form-row-2-tight">
           <div className="form-field">
             <label className="form-label-block">Email *</label>
-            <input
+            <TextInput
               type="email"
               name="email"
               placeholder={t('ditt@mail.com', 'your@email.com')}
@@ -324,7 +326,7 @@ export const ArtistForm = ({ editSlug }: { editSlug?: string }) => {
             <label className="form-label-block">
               {t('Telefonnummer (frivilligt)', 'Phone number (optional)')}
             </label>
-            <input
+            <TextInput
               type="text"
               name="phone"
               placeholder={t('ditt telefonnummer', 'your phone number')}
@@ -375,7 +377,7 @@ export const ArtistForm = ({ editSlug }: { editSlug?: string }) => {
             </div>
             <div className="form-field">
               <label className="form-label-block mt-2">{t('Fotograf *', 'Photographer *')}</label>
-              <input
+              <TextInput
                 type="text"
                 name="photographer"
                 placeholder={t('Vem tog bilden?', 'Who took this picture?')}
@@ -391,7 +393,7 @@ export const ArtistForm = ({ editSlug }: { editSlug?: string }) => {
             {/* SVENSKA */}
             <div className="form-field flex-1 flex flex-col">
               <label className="form-label-gold mb-2 block">Promo text (SV) *</label>
-              <textarea
+              <TextArea
                 name="bio_sv"
                 placeholder={t(
                   'Din promo text på svenska.',
@@ -399,7 +401,7 @@ export const ArtistForm = ({ editSlug }: { editSlug?: string }) => {
                 )}
                 value={formData.bio_sv || ''}
                 onChange={handleChange}
-                className="editor-textarea flex-1 w-full resize-none p-3 min-h-[120px]"
+                className="flex-1 w-full resize-none p-3 min-h-[120px]"
                 required
               />
             </div>
@@ -407,7 +409,7 @@ export const ArtistForm = ({ editSlug }: { editSlug?: string }) => {
             {/* ENGELSKA */}
             <div className="form-field flex-1 flex flex-col">
               <label className="form-label-gold mb-2 block">Promo text (ENG) *</label>
-              <textarea
+              <TextArea
                 name="bio_eng"
                 value={formData.bio_eng || ''}
                 placeholder={t(
@@ -415,7 +417,7 @@ export const ArtistForm = ({ editSlug }: { editSlug?: string }) => {
                   'Your promo text in English.'
                 )}
                 onChange={handleChange}
-                className="editor-textarea flex-1 w-full resize-none p-3 min-h-[120px]"
+                className="flex-1 w-full resize-none p-3 min-h-[120px]"
               />
             </div>
           </div>
@@ -428,7 +430,7 @@ export const ArtistForm = ({ editSlug }: { editSlug?: string }) => {
             <label className="form-label-block">
               {t('Instagram länk (frivilligt)', 'Instagram link (optional)')}
             </label>
-            <input
+            <TextInput
               type="text"
               name="instagram_link"
               placeholder={t('Din instagram profil', 'Your instagram profile')}
@@ -441,7 +443,7 @@ export const ArtistForm = ({ editSlug }: { editSlug?: string }) => {
             <label className="form-label-block">
               {t('Annan länk (frivilligt)', 'Other link (optional)')}
             </label>
-            <input
+            <TextInput
               type="text"
               name="other_link"
               placeholder={t(
@@ -458,7 +460,7 @@ export const ArtistForm = ({ editSlug }: { editSlug?: string }) => {
           <label className="form-label-block">
             {t('Ytterligare en länk (frivilligt)', 'Additional link (optional)')}
           </label>
-          <input
+          <TextInput
             type="text"
             name="third_link"
             placeholder={t('I.e webbsida, annan social media', 'e.g. website, other social media')}
@@ -483,9 +485,10 @@ export const ArtistForm = ({ editSlug }: { editSlug?: string }) => {
           </label>
         </div>
 
-        <button
+        <Button
+          variant="gold"
           type="submit"
-          className="w-full btn-gold py-3 disabled:opacity-50"
+          className="w-full py-3 disabled:opacity-50"
           disabled={submitting || !agreed}
         >
           {submitting ? (
@@ -501,7 +504,7 @@ export const ArtistForm = ({ editSlug }: { editSlug?: string }) => {
               {t('Skicka ansökan', 'Submit Application')}
             </>
           )}
-        </button>
+        </Button>
       </form>
     </div>
   )

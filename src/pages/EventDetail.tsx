@@ -25,6 +25,7 @@ import { FeedbackBadge, FeedbackSummary } from '@/components/feedback/FeedbackSu
 import { useFeedbackSummary } from '@/hooks/useFeedbackSummary'
 import { useSiteSettings } from '@/hooks/useSiteSettings'
 import { PHOTO_GROUPS, publicPhotoGroup, type PhotoGroup } from '@/lib/photoGroups'
+import { Button } from '@/components/ui/Button'
 
 type ExtendedEvent = Event & {
   public_photographers?: {
@@ -213,7 +214,7 @@ export const EventDetail = () => {
           <div className="header-side-content md:justify-end md:pt-3">
             {user && !isOldEvent && (
               <Link to={`/admin/event-editor/${slug}`}>
-                <button className="btn-admin">{t('Redigera Event', 'Edit Event')}</button>
+                <Button variant="subtle">{t('Redigera Event', 'Edit Event')}</Button>
               </Link>
             )}
           </div>
@@ -354,20 +355,19 @@ export const EventDetail = () => {
                   ? sortedImages.length
                   : sortedImages.filter((img) => groupOf(img) === key).length
               return (
-                <button
+                <Button
+                  variant={photoFilter === key ? 'gold' : 'outline'}
                   key={key}
                   type="button"
                   onClick={() => {
                     setPhotoFilter(key)
                     setVisibleCount(PAGE_SIZE)
                   }}
-                  className={`${
-                    photoFilter === key ? 'btn-gold' : 'btn-gold-outline'
-                  } text-xs py-1.5 px-4 ${count === 0 && photoFilter !== key ? 'opacity-60' : ''}`}
+                  className={`text-xs py-1.5 px-4 ${count === 0 && photoFilter !== key ? 'opacity-60' : ''}`}
                 >
                   {group ? t(group.sv, group.eng) : t('Alla', 'All')}{' '}
                   <span className="opacity-60">{count}</span>
-                </button>
+                </Button>
               )
             })}
           </div>
@@ -404,13 +404,13 @@ export const EventDetail = () => {
 
         {galleryShown && !user && shownImages.length > visibleCount && (
           <div className="flex justify-center mt-6">
-            <button
+            <Button
+              variant="outline"
               type="button"
               onClick={() => setVisibleCount((n) => n + PAGE_SIZE)}
-              className="btn-gold-outline"
             >
               {t('Visa fler bilder', 'Show more photos')} ({shownImages.length - visibleCount})
-            </button>
+            </Button>
           </div>
         )}
 

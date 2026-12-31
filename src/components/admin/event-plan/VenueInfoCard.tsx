@@ -4,6 +4,8 @@ import { toast } from 'sonner'
 import { useLanguage } from '@/contexts/LanguageContext'
 import { updateVenueInfo, type EventAccessFields } from '@/services/eventInfoService'
 import { cleanVenueNote } from '@/lib/eventInfo'
+import { Button } from '@/components/ui/Button'
+import { TextInput, TextArea } from '@/components/ui/Field'
 
 type Venue = NonNullable<EventAccessFields['venue']>
 
@@ -13,8 +15,6 @@ interface VenueInfoCardProps {
   // Emails the code to everyone working the event.
   onSendCode: () => void
 }
-
-const inputClass = 'velvet-field'
 
 // The venue's details as they show on every info page: practical info (sv/eng) plus the entrance
 // code. They live on the venue itself (also editable under Contacts → Venues), so editing here
@@ -82,17 +82,18 @@ export const VenueInfoCard = ({ venue, onSaved, onSendCode }: VenueInfoCardProps
         </div>
         {venue.door_code && (
           <div className="flex justify-end pt-2">
-            <button
+            <Button
+              variant="outline"
               type="button"
               onClick={(e) => {
                 e.stopPropagation()
                 onSendCode()
               }}
               onKeyDown={(e) => e.stopPropagation()}
-              className="btn-gold-outline text-xs py-1 px-3 min-h-0"
+              className="text-xs py-1 px-3 min-h-0"
             >
               {t('Mejla koden till alla som jobbar', 'Email the code to everyone working')}
-            </button>
+            </Button>
           </div>
         )}
       </div>
@@ -115,11 +116,12 @@ export const VenueInfoCard = ({ venue, onSaved, onSendCode }: VenueInfoCardProps
           <label className="form-label-gold block">
             {t('Närmaste hållplats (visas för alla)', 'Nearest stop (shown to everyone)')}
           </label>
-          <input
+          <TextInput
+            size="sm"
             type="text"
             value={nearestStop}
             onChange={(e) => setNearestStop(e.target.value)}
-            className={`${inputClass} h-9`}
+            className="h-9"
           />
         </div>
         <div className="space-y-1">
@@ -129,11 +131,12 @@ export const VenueInfoCard = ({ venue, onSaved, onSendCode }: VenueInfoCardProps
               'Entrance code (shown the day before, once set)'
             )}
           </label>
-          <input
+          <TextInput
+            size="sm"
             type="text"
             value={doorCode}
             onChange={(e) => setDoorCode(e.target.value)}
-            className={`${inputClass} h-9`}
+            className="h-9"
           />
         </div>
       </div>
@@ -142,41 +145,38 @@ export const VenueInfoCard = ({ venue, onSaved, onSendCode }: VenueInfoCardProps
           <label className="form-label-gold block">
             {t('Info till artisterna (svenska)', 'Info for the artists (Swedish)')}
           </label>
-          <textarea
-            rows={6}
-            value={infoSv}
-            onChange={(e) => setInfoSv(e.target.value)}
-            className={inputClass}
-          />
+          <TextArea size="sm" rows={6} value={infoSv} onChange={(e) => setInfoSv(e.target.value)} />
         </div>
         <div className="space-y-1">
           <label className="form-label-gold block">
             {t('Info till artisterna (engelska)', 'Info for the artists (English)')}
           </label>
-          <textarea
+          <TextArea
+            size="sm"
             rows={6}
             value={infoEng}
             onChange={(e) => setInfoEng(e.target.value)}
-            className={inputClass}
           />
         </div>
       </div>
       <div className="flex justify-end gap-2 pt-2 border-t border-accent/10">
-        <button
+        <Button
+          variant="outline"
           type="button"
           onClick={() => setEditing(false)}
-          className="btn-gold-outline text-xs py-2 px-4"
+          className="text-xs py-2 px-4"
         >
           {t('Avbryt', 'Cancel')}
-        </button>
-        <button
+        </Button>
+        <Button
+          variant="outline"
           type="button"
           onClick={handleSave}
           disabled={saving}
-          className="btn-gold-outline !bg-[rgba(212,175,55,0.9)] !text-black text-xs py-2 px-4"
+          className="!bg-[rgba(212,175,55,0.9)] !text-black text-xs py-2 px-4"
         >
           {saving ? t('Sparar…', 'Saving…') : t('Spara', 'Save')}
-        </button>
+        </Button>
       </div>
     </div>
   )

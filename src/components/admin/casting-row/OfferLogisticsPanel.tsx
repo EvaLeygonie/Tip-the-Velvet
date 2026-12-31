@@ -1,6 +1,9 @@
 import { Save, Send, Check, BusFront, Home, DollarSign, Loader2, Crown } from 'lucide-react'
 import { useLanguage } from '@/contexts/LanguageContext'
 import type { CastingApplication, CastingApplicationWithActs } from '@/types/types'
+import { TextInput, SelectField } from '@/components/ui/Field'
+import { Button } from '@/components/ui/Button'
+import { cx } from '@/components/ui/styles'
 
 interface OfferLogisticsPanelProps {
   application: CastingApplicationWithActs
@@ -66,42 +69,47 @@ export const OfferLogisticsPanel = ({
             <Crown className="h-3.5 w-3.5 text-accent" />
             {t('Roll', 'Role')}
           </span>
-          <select
+          <SelectField
+            size="sm"
             value={lineupRole ?? 'performer'}
             onChange={(e) =>
               onLineupRoleChange(e.target.value as CastingApplication['lineup_role'])
             }
-            className="!w-auto flex-1 sm:!w-32 sm:flex-none text-xs bg-black/60 border border-accent/20 rounded py-1.5 pl-2 pr-8 focus:border-accent text-white"
+            className="!w-auto flex-1 sm:!w-32 sm:flex-none text-xs pr-8 h-[30px]"
           >
             <option value="performer">{t('Artist', 'Performer')}</option>
             <option value="host">Host</option>
             <option value="headliner">Headliner</option>
-          </select>
+          </SelectField>
         </label>
         <div className="flex w-full flex-wrap justify-end gap-2 sm:w-auto">
-          <button
+          <Button
             type="button"
             onClick={onSave}
             disabled={saving || !isDirty}
-            className={`text-[11px] py-2 sm:py-1 px-3 flex flex-auto sm:flex-none items-center justify-center gap-1 rounded-lg shrink-0 whitespace-nowrap min-h-0 sm:min-w-0 ${
-              isDirty && !highlightAsk ? 'btn-gold btn-gold-glow-active' : 'btn-gold-inactive'
-            }`}
+            variant={isDirty && !highlightAsk ? 'gold' : 'inactive'}
+            className={cx(
+              'text-[11px] py-2 sm:py-1 px-3 flex flex-auto sm:flex-none items-center justify-center gap-1 rounded-lg shrink-0 whitespace-nowrap min-h-0 sm:min-w-0',
+              isDirty && !highlightAsk && 'btn-gold-glow-active'
+            )}
           >
             {saving ? <Loader2 className="w-3 h-3 animate-spin" /> : <Save className="w-3 h-3" />}
             {askLabel ? t('Spara', 'Save') : t('Uppdatera', 'Update')}
-          </button>
+          </Button>
           {askLabel && (
-            <button
+            <Button
               type="button"
               onClick={onSaveAndAsk}
               disabled={saving || !isDirty}
-              className={`text-[11px] py-2 sm:py-1 px-3 flex flex-auto sm:flex-none items-center justify-center gap-1 rounded-lg shrink-0 whitespace-nowrap min-h-0 sm:min-w-0 ${
-                isDirty && highlightAsk ? 'btn-gold btn-gold-glow-active' : 'btn-gold-inactive'
-              }`}
+              variant={isDirty && highlightAsk ? 'gold' : 'inactive'}
+              className={cx(
+                'text-[11px] py-2 sm:py-1 px-3 flex flex-auto sm:flex-none items-center justify-center gap-1 rounded-lg shrink-0 whitespace-nowrap min-h-0 sm:min-w-0',
+                isDirty && highlightAsk && 'btn-gold-glow-active'
+              )}
             >
               <Send className="w-3 h-3" />
               {askLabel}
-            </button>
+            </Button>
           )}
         </div>
       </div>
@@ -132,12 +140,13 @@ export const OfferLogisticsPanel = ({
               ? t('Erbjudet Gage — Totalt (SEK)', 'Offered Fee — Total (SEK)')
               : t('Erbjudet Gage (SEK)', 'Offered Fee (SEK)')}
           </label>
-          <input
+          <TextInput
+            size="sm"
             type="number"
             min="0"
             value={offerFee}
             onChange={(e) => onOfferFeeChange(Number(e.target.value))}
-            className="w-full text-xs bg-black/60 border border-accent/20 rounded p-2 focus:border-accent text-white font-bold"
+            className="w-full text-xs font-bold h-[42px]"
           />
           {acts.length > 1 ? (
             <span className="text-[10px] text-muted-foreground block pt-0.5">
@@ -187,12 +196,13 @@ export const OfferLogisticsPanel = ({
               <label className="text-[10px] uppercase text-gold font-mono block">
                 {t('Erbjuden reseersättning (SEK)', 'Offered Travel Support (SEK)')}
               </label>
-              <input
+              <TextInput
+                size="sm"
                 type="number"
                 min="0"
                 value={travelAmount}
                 onChange={(e) => onTravelAmountChange(Number(e.target.value))}
-                className="w-full text-xs bg-black/60 border border-accent/20 rounded p-2 focus:border-accent text-white font-bold"
+                className="w-full text-xs font-bold h-[42px]"
                 placeholder="0"
               />
               {application.original_travel_estimate != null && (

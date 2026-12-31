@@ -1101,7 +1101,95 @@ export const createEntrancePdf = (ctx: EventDocContext): GeneratedDocument => {
   return { doc, fileName: `${eventTitle}-entreinfo.pdf` }
 }
 
+// A ruled table to fill in by hand. The first cell of each row may be pre-filled.
+const writingTable = (
+  page: ReturnType<typeof startDocument>,
+  columns: { title: string; width: number }[],
+  firstCells: string[],
+  rowHeight: number
+) => {
+  const { doc } = page
+  doc.setDrawColor(...MUTED)
+  doc.setLineWidth(0.2)
+  doc.setFont('helvetica', 'bold')
+  doc.setFontSize(9)
+  doc.setTextColor(...MUTED)
+  let x = MARGIN
+  for (const column of columns) {
+    doc.text(column.title, x + 2, page.y)
+    x += column.width
+  }
+  page.y += 2
+  doc.setFont('helvetica', 'normal')
+  doc.setFontSize(12)
+  doc.setTextColor(...INK)
+  for (const first of firstCells) {
+    let cellX = MARGIN
+    for (const column of columns) {
+      doc.rect(cellX, page.y, column.width, rowHeight)
+      cellX += column.width
+    }
+    if (first) doc.text(first, MARGIN + 3, page.y + rowHeight / 2 + 1.5)
+    page.y += rowHeight
+  }
+  page.y += 4
+}
+
+const sheetSubtitle = (ctx: EventDocContext): string =>
+  ctx.eventStart ? `${ctx.eventTitle} · ${ctx.eventStart.slice(0, 10)}` : ctx.eventTitle
+
+export const createCostumeSignupPdf = (ctx: EventDocContext): GeneratedDocument => {
+  const { t, eventTitle } = ctx
+  const title = t('Dräkttävling: anmälan', 'Costume competition: sign-up')
+  const page = startDocument(title, sheetSubtitle(ctx))
+  const columns = [
+    { title: t('Nr', 'No.'), width: 16 },
+    { title: t('Namn', 'Name'), width: 68 },
+    { title: t('Dräkt / egengjort', 'Costume / made yourself'), width: 90 },
+  ]
+  // 40 numbers over two pages, so there is room to write
+  for (const from of [1, 21]) {
+    if (from > 1) {
+      page.doc.addPage()
+      page.y = MARGIN
+    }
+    writingTable(
+      page,
+      columns,
+      Array.from({ length: 20 }, (_, i) => String(from + i)),
+      11
+    )
+  }
+  addFooters(page.doc, `${eventTitle} · ${title}`)
+  return { doc: page.doc, fileName: `${eventTitle}-draktavling-anmalan.pdf` }
+}
+
+export const createCostumeResultsPdf = (ctx: EventDocContext): GeneratedDocument => {
+  const { t, eventTitle } = ctx
+  const title = t('Dräkttävling: resultat', 'Costume competition: results')
+  const page = startDocument(title, sheetSubtitle(ctx))
+  const number = { title: t('Nr', 'No.'), width: 16 }
+  const name = { title: t('Namn', 'Name'), width: 48 }
+  const note = { title: t('Anteckning', 'Note'), width: 60 }
+  const jury = [{ title: t('Kategori', 'Category'), width: 50 }, number, name, note]
+  page.heading(t('Juryns vinnare', 'Jury winners'))
+  writingTable(page, jury, Array<string>(5).fill(''), 11)
+  page.heading(t('Hedersomnämnande', 'Honorable mention'))
+  writingTable(page, jury, [''], 11)
+  page.heading(t('Publikens topp 5', "The public's top 5"))
+  writingTable(
+    page,
+    [{ title: t('Plats', 'Rank'), width: 20 }, number, name, { ...note, width: 90 }],
+    ['1', '2', '3', '4', '5'],
+    11
+  )
+  addFooters(page.doc, `${eventTitle} · ${title}`)
+  return { doc: page.doc, fileName: `${eventTitle}-draktavling-resultat.pdf` }
+}
+
 export type EventDocumentId =
+  | 'costumeSignup'
+  | 'costumeResults'
   | 'entrance'
   | 'setList'
   | 'soundLight'
@@ -1164,6 +1252,22 @@ export const EVENT_DOCUMENTS: {
     description: [
       'Hiss, tillgänglighet och säkerhet för dem i entrén',
       'Lift, accessibility and security for the entrance staff',
+    ],
+  },
+  {
+    id: 'costumeSignup',
+    label: ['Dräkttävling: anmälan', 'Costume sign-up'],
+    description: [
+      'Numrerad lista att fylla i vid tävlingsbordet',
+      'Numbered list to fill in at the contest table',
+    ],
+  },
+  {
+    id: 'costumeResults',
+    label: ['Dräkttävling: resultat', 'Costume results'],
+    description: [
+      'Juryns vinnare, hedersomnämnande och publikens topp 5',
+      'Jury winners, honorable mention and the public top 5',
     ],
   },
   {
@@ -1234,6 +1338,10 @@ export const generateEventDocument = async (
       return createDoorShiftsPdf(ctx)
     case 'entrance':
       return createEntrancePdf(ctx)
+    case 'costumeSignup':
+      return createCostumeSignupPdf(ctx)
+    case 'costumeResults':
+      return createCostumeResultsPdf(ctx)
   }
 }
 

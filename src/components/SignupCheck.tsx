@@ -1,6 +1,7 @@
 import { TurnstileWidget } from '@/components/admin/TurnstileWidget'
 import { useLanguage } from '@/contexts/LanguageContext'
 import { TURNSTILE_SITE_KEY, type useSignupCheck } from '@/hooks/useSignupCheck'
+import { TextInput } from '@/components/ui/Field'
 
 export const SignupCheck = ({ check }: { check: ReturnType<typeof useSignupCheck> }) => {
   const { t, language } = useLanguage()
@@ -8,7 +9,8 @@ export const SignupCheck = ({ check }: { check: ReturnType<typeof useSignupCheck
   return (
     <>
       {/* A trap: people never see or reach this field, but form-filling bots fill it in */}
-      <input
+      <TextInput
+        variant="bare"
         type="text"
         name="hp_field"
         value={check.trap}

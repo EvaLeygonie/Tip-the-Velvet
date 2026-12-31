@@ -19,6 +19,7 @@ import {
 } from '@/lib/payables'
 import { getPersonalPayments, type PayablePatchInput } from '@/services/payablesService'
 import type { PayableFile } from '@/types/types'
+import { TextInput, TextArea, SelectField } from '@/components/ui/Field'
 
 interface PartPanelProps {
   kind: 'job' | 'travel'
@@ -146,7 +147,8 @@ export const PartPanel = ({
               </span>
             )}
           </div>
-          <input
+          <TextInput
+            size="sm"
             id={`amount-${row.id}`}
             type="text"
             inputMode="decimal"
@@ -162,7 +164,8 @@ export const PartPanel = ({
           <label className="form-label-gold" htmlFor={`vat-${row.id}`}>
             {t('Moms (%)', 'VAT (%)')}
           </label>
-          <select
+          <SelectField
+            size="sm"
             id={`vat-${row.id}`}
             value={vatValue}
             onChange={(e) =>
@@ -186,7 +189,7 @@ export const PartPanel = ({
                 {rate} %
               </option>
             ))}
-          </select>
+          </SelectField>
         </div>
         <div className="col-span-2 sm:col-span-1 flex items-stretch gap-2">
           <input
@@ -226,7 +229,8 @@ export const PartPanel = ({
           <label className="form-label-gold" htmlFor={`route-${row.id}`}>
             {t('Betalas via', 'Paid through')}
           </label>
-          <select
+          <SelectField
+            size="sm"
             id={`route-${row.id}`}
             value={route}
             onChange={(e) =>
@@ -243,14 +247,15 @@ export const PartPanel = ({
                 {t(r.sv, r.eng)}
               </option>
             ))}
-          </select>
+          </SelectField>
         </div>
         {route === 'invoice' && (
           <div>
             <label className="form-label-gold" htmlFor={`due-${row.id}`}>
               {t('Förfaller', 'Due')}
             </label>
-            <input
+            <TextInput
+              size="sm"
               id={`due-${row.id}`}
               type="date"
               value={row.due_on ?? ''}
@@ -271,7 +276,8 @@ export const PartPanel = ({
             >
               {t('Utlagt av', 'Paid by')}
             </label>
-            <input
+            <TextInput
+              size="sm"
               id={`adv-${row.id}`}
               type="text"
               value={advancedDraft}
@@ -311,7 +317,8 @@ export const PartPanel = ({
                 </span>
               )}
             </div>
-            <input
+            <TextInput
+              size="sm"
               id={`paid-to-${row.id}`}
               type="text"
               value={paidToDraft}
@@ -335,7 +342,8 @@ export const PartPanel = ({
             {route === 'receipt' ? t('Återbetald den', 'Paid back on') : t('Betald den', 'Paid on')}
           </label>
           <div className="flex items-center gap-3">
-            <input
+            <TextInput
+              size="sm"
               id={`paid-${row.id}`}
               type="date"
               value={row.paid_on ?? ''}
@@ -368,7 +376,7 @@ export const PartPanel = ({
           <label className="form-label-gold" htmlFor={`note-${row.id}`}>
             {t('Anteckning', 'Note')}
           </label>
-          <textarea
+          <TextArea
             id={`note-${row.id}`}
             rows={1}
             value={noteDraft}

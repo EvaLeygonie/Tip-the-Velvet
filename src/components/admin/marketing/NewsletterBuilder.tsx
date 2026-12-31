@@ -15,6 +15,8 @@ import { POST_SCHEDULE, computeScheduledDate, toLocalIsoDate } from '@/lib/marke
 import { getSentNewsletters, setNewsletterSent } from '@/services/marketingService'
 import { isTicketReleased } from '@/lib/utils'
 import type { FixedMarketingPost, FixedMarketingPostType } from '@/services/marketingService'
+import { Button } from '@/components/ui/Button'
+import { TextInput } from '@/components/ui/Field'
 
 interface Props {
   sources: PostSources
@@ -263,12 +265,13 @@ export const NewsletterBuilder = ({ sources, postRecords }: Props) => {
             </span>
           </div>
           <div className="flex items-stretch gap-2">
-            <input
+            <TextInput
+              size="sm"
               id="newsletter-subject"
               type="text"
               value={subject}
               onChange={(e) => setSubjectDraft(e.target.value)}
-              className="flex-1 min-w-0 text-sm"
+              className="flex-1 min-w-0 text-sm h-[46px]"
             />
             <button
               type="button"
@@ -336,14 +339,15 @@ export const NewsletterBuilder = ({ sources, postRecords }: Props) => {
               {t('Ladda ner eventbilden', 'Download event image')}
             </a>
           )}
-          <button
+          <Button
+            variant="gold"
             type="button"
             onClick={copyBody}
-            className="btn-gold justify-center text-xs py-2 px-4 min-h-0 flex items-center gap-1.5"
+            className="justify-center text-xs py-2 px-4 min-h-0 flex items-center gap-1.5"
           >
             <Copy className="h-3.5 w-3.5" />
             {t('Kopiera mejltexten', 'Copy email text')}
-          </button>
+          </Button>
         </div>
       </div>
     </div>

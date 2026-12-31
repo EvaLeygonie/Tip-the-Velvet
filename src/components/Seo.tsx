@@ -21,8 +21,17 @@ const useReplaceStaticDescription = (description?: string) => {
   }, [description])
 }
 
+// The edge function canonical-tag.ts puts a canonical in the served HTML; drop it once the page
+// renders its own, so there is only ever one.
+const useReplaceStaticCanonical = () => {
+  useEffect(() => {
+    document.querySelector('link[rel="canonical"][data-static]')?.remove()
+  }, [])
+}
+
 export const Seo = ({ title, description, path, noindex = false }: SeoProps) => {
   useReplaceStaticDescription(description)
+  useReplaceStaticCanonical()
 
   return (
     <>

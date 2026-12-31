@@ -16,6 +16,8 @@ import { Send, Loader2, Image as ImageIcon } from 'lucide-react'
 import { ImageCategory } from '@/types/media'
 import { toast } from 'sonner'
 import { useCloudinaryUpload } from '@/hooks/useCloudinaryUpload'
+import { Button } from '@/components/ui/Button'
+import { TextInput, TextArea, SelectField } from '@/components/ui/Field'
 
 export const SponsorCard = () => {
   const { t, language } = useLanguage()
@@ -252,7 +254,7 @@ export const SponsorCard = () => {
               <label className="form-label-block">
                 {t('Organisation / Namn *', 'Organisation / Name *')}
               </label>
-              <input
+              <TextInput
                 type="text"
                 name="name"
                 placeholder={t(
@@ -267,7 +269,7 @@ export const SponsorCard = () => {
 
             <div className="form-field">
               <label className="form-label-block">Email *</label>
-              <input
+              <TextInput
                 type="email"
                 name="email"
                 placeholder={t('ditt@mail.com', 'your@email.com')}
@@ -279,7 +281,7 @@ export const SponsorCard = () => {
 
             <div className="form-field">
               <label className="form-label-block">{t('Telefon', 'Phone')}</label>
-              <input
+              <TextInput
                 type="text"
                 name="phone"
                 placeholder={t('Telefonnummer', 'Phone number')}
@@ -291,7 +293,7 @@ export const SponsorCard = () => {
 
             <div className="form-field">
               <label className="form-label-block">Instagram</label>
-              <input
+              <TextInput
                 type="text"
                 name="instagram_link"
                 placeholder="@handle"
@@ -303,7 +305,7 @@ export const SponsorCard = () => {
 
             <div className="form-field">
               <label className="form-label-block">{t('Annan länk', 'Other link')}</label>
-              <input
+              <TextInput
                 type="text"
                 name="other_link"
                 placeholder="https://..."
@@ -321,7 +323,7 @@ export const SponsorCard = () => {
           <label className="form-label-block">
             {t('Typ av samarbete *', 'Type of Collaboration *')}
           </label>
-          <select
+          <SelectField
             name="sponsor_type"
             value={formData.sponsor_type || ''}
             onChange={handleChange}
@@ -335,7 +337,7 @@ export const SponsorCard = () => {
                 {language === 'sv' ? opt.sv : opt.en}
               </option>
             ))}
-          </select>
+          </SelectField>
         </div>
 
         {/* BESKRIVNING */}
@@ -343,7 +345,7 @@ export const SponsorCard = () => {
           <label className="form-label-block">
             {t('Tankar kring samarbete / Beskrivning', 'Thoughts on collaboration / Description')}
           </label>
-          <textarea
+          <TextArea
             name="sponsor_details"
             rows={3}
             placeholder={t(
@@ -377,10 +379,11 @@ export const SponsorCard = () => {
         </div>
 
         {/* SKICKA-KNAPP */}
-        <button
+        <Button
+          variant="gold"
           type="button"
           onClick={handleSubmit}
-          className="w-full btn-gold font-body flex items-center justify-center space-x-2 py-3 mt-2 disabled:opacity-50"
+          className="w-full font-body flex items-center justify-center space-x-2 py-3 mt-2 disabled:opacity-50"
           disabled={submitting || uploading || !agreed}
         >
           {submitting ? (
@@ -391,7 +394,7 @@ export const SponsorCard = () => {
               <span>{t('Skicka ansökan', 'Submit Application')}</span>
             </>
           )}
-        </button>
+        </Button>
       </div>
     </div>
   )

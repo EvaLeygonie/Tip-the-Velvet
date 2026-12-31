@@ -44,6 +44,8 @@ import { ImageCategory } from '@/types/media'
 import { toast } from 'sonner'
 import { CastingInfoAccordion } from './CastingInfoAccordion'
 import { useCloudinaryUpload } from '@/hooks/useCloudinaryUpload'
+import { Button } from '@/components/ui/Button'
+import { TextInput, TextArea } from '@/components/ui/Field'
 
 interface PostgrestError {
   code?: string
@@ -409,7 +411,7 @@ export const ApplicationCard = ({ event }: { event: Event }) => {
 
           <div className="form-field">
             <label className="form-label-block">{t('Artistnamn *', 'Artist Name *')}</label>
-            <input
+            <TextInput
               type="text"
               name="performer_name"
               placeholder={t('Ditt artist namn', 'Your artist / stage name')}
@@ -424,7 +426,7 @@ export const ApplicationCard = ({ event }: { event: Event }) => {
         <div className="form-row-2-tight">
           <div className="form-field">
             <label className="form-label-block">Email *</label>
-            <input
+            <TextInput
               type="email"
               name="email"
               placeholder={t('ditt@mail.com', 'your@email.com')}
@@ -435,7 +437,7 @@ export const ApplicationCard = ({ event }: { event: Event }) => {
           </div>
           <div className="form-field">
             <label className="form-label-block">{t('Telefonnummer', 'Phone number')} *</label>
-            <input
+            <TextInput
               type="tel"
               name="phone"
               placeholder={t('ditt telefonnummer', 'your phone number')}
@@ -452,7 +454,7 @@ export const ApplicationCard = ({ event }: { event: Event }) => {
             <label className="form-label-block">
               {t('Din hemmastad *', 'Your city of residence *')}
             </label>
-            <input
+            <TextInput
               type="text"
               name="city"
               placeholder={t('t.ex. Göteborg', 'e.g. Gothenburg')}
@@ -464,7 +466,7 @@ export const ApplicationCard = ({ event }: { event: Event }) => {
 
           <div className="form-field">
             <label className="form-label-block">{t('Land *', 'Country *')}</label>
-            <input
+            <TextInput
               type="text"
               name="country"
               placeholder={t('t.ex. Sverige', 'e.g. Sweden')}
@@ -514,7 +516,7 @@ export const ApplicationCard = ({ event }: { event: Event }) => {
             <label className="form-label-block">
               {t('Promo text (SV) *', 'Promo text (ENG) *')}
             </label>
-            <textarea
+            <TextArea
               name="promo_text"
               placeholder={t(
                 'Presentera dig själv som artist! Din promo text kommer delas till sociala medier om du blir vald för att uppträda hos oss.',
@@ -528,7 +530,7 @@ export const ApplicationCard = ({ event }: { event: Event }) => {
             />
             <div className="form-field">
               <label className="form-label-block mt-2">{t('Fotograf *', 'Photographer *')}</label>
-              <input
+              <TextInput
                 type="text"
                 name="photographer"
                 placeholder={t('Vem tog bilden?', 'Who took this picture?')}
@@ -578,7 +580,7 @@ export const ApplicationCard = ({ event }: { event: Event }) => {
 
               <div className="form-field">
                 <label className="form-label-block">{t('Akt titel *', 'Act Title *')}</label>
-                <input
+                <TextInput
                   type="text"
                   placeholder={t('Titel på din akt', 'Name of your act')}
                   value={act.act_title}
@@ -591,7 +593,7 @@ export const ApplicationCard = ({ event }: { event: Event }) => {
                 <label className="form-label-block">
                   {t('Akt beskrivning (SV) *', 'Act Description (ENG) *')}
                 </label>
-                <textarea
+                <TextArea
                   placeholder={t(
                     'Berätta om ditt nummer (på svenska)',
                     'Tell us about your act (in english)'
@@ -607,7 +609,7 @@ export const ApplicationCard = ({ event }: { event: Event }) => {
                 <label className="form-label-block">
                   {t('Video Link (frivilligt)', 'Video Link (optional)')}
                 </label>
-                <input
+                <TextInput
                   type="url"
                   placeholder={t('En video länk till din akt', 'A video link to your act')}
                   value={act.video_url || ''}
@@ -618,14 +620,15 @@ export const ApplicationCard = ({ event }: { event: Event }) => {
           ))}
 
           {acts.length < MAX_ACTS && (
-            <button
+            <Button
+              variant="outline"
               type="button"
               onClick={addAct}
-              className="btn-gold-outline text-xs py-2 px-4 flex items-center gap-1.5"
+              className="text-xs py-2 px-4 flex items-center gap-1.5"
             >
               <Plus size={14} />
               {t('Lägg till ytterligare akt', 'Add another act')}
-            </button>
+            </Button>
           )}
         </div>
 
@@ -634,7 +637,7 @@ export const ApplicationCard = ({ event }: { event: Event }) => {
             <label className="form-label-block">
               {t('Instagram länk (frivilligt)', 'Instagram Link (optional)')}
             </label>
-            <input
+            <TextInput
               type="text"
               name="instagram_link"
               placeholder={t('Din instagram profil', 'Your instagram profile')}
@@ -647,7 +650,7 @@ export const ApplicationCard = ({ event }: { event: Event }) => {
             <label className="form-label-block">
               {t('Annan länk (frivilligt)', 'Other link (optional)')}
             </label>
-            <input
+            <TextInput
               type="text"
               name="other_link"
               placeholder={t(
@@ -680,7 +683,7 @@ export const ApplicationCard = ({ event }: { event: Event }) => {
               <DollarSign className="h-3.5 w-3.5 text-gold" />
               {t('Önskat gage per akt (SEK) *', 'Requested fee per act (SEK) *')}
             </label>
-            <input
+            <TextInput
               type="number"
               name="requested_fee"
               min="0"
@@ -743,7 +746,7 @@ export const ApplicationCard = ({ event }: { event: Event }) => {
                 'Allergies, travel info or logistic notes'
               )}
             </label>
-            <textarea
+            <TextArea
               name="accommodation_notes"
               placeholder={t(
                 'Berätta om du t.ex. har pälsdjursallergi, särskilda behov eller andra tankar kring din resa och/eller boende logistik. Har du till exempel bil och kan potentiellt ta med fler artister?',
@@ -793,9 +796,10 @@ export const ApplicationCard = ({ event }: { event: Event }) => {
 
         {wantsCastingNews && <SignupCheck check={check} />}
 
-        <button
+        <Button
+          variant="gold"
           type="submit"
-          className="w-full btn-gold py-3 disabled:opacity-50"
+          className="w-full py-3 disabled:opacity-50"
           disabled={submitting || !agreed || (wantsCastingNews && !check.ready && !check.failed)}
         >
           {submitting ? (
@@ -806,7 +810,7 @@ export const ApplicationCard = ({ event }: { event: Event }) => {
               {t('Skicka ansökan', 'Submit Application')}
             </>
           )}
-        </button>
+        </Button>
       </form>
     </div>
   )

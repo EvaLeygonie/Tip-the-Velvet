@@ -6,6 +6,8 @@ import { useLanguage } from '@/contexts/LanguageContext'
 import { groupByEmail, joinNames } from '@/lib/emailGrouping'
 import { sendAdminEmail } from '@/services/emailService'
 import type { Language } from '@/types/types'
+import { Button } from '@/components/ui/Button'
+import { TextInput, TextArea } from '@/components/ui/Field'
 
 export interface MailRecipient {
   name: string
@@ -221,32 +223,33 @@ export const ContactMailModal = ({
                   <label className="text-[11px] uppercase tracking-wider text-muted-foreground font-mono block">
                     {t('Ämnesrad', 'Subject')}
                   </label>
-                  <input
+                  <TextInput
+                    size="sm"
                     type="text"
                     value={draft.subject}
                     onChange={(e) => updateDraft(value, 'subject', e.target.value)}
-                    className="velvet-field"
                   />
                 </div>
                 <div className="space-y-1">
                   <label className="text-[11px] uppercase tracking-wider text-muted-foreground font-mono block">
                     {t('Hälsning', 'Greeting')}
                   </label>
-                  <input
+                  <TextInput
+                    size="sm"
                     type="text"
                     value={draft.greeting}
                     onChange={(e) => updateDraft(value, 'greeting', e.target.value)}
-                    className="velvet-field"
                   />
                 </div>
                 <div className="space-y-1">
                   <label className="text-[11px] uppercase tracking-wider text-muted-foreground font-mono block">
                     {t('Mailtext', 'Email Text')}
                   </label>
-                  <textarea
+                  <TextArea
+                    size="sm"
                     value={draft.body}
                     onChange={(e) => updateDraft(value, 'body', e.target.value)}
-                    className="velvet-textarea h-40 resize-none"
+                    className="h-40 resize-none"
                   />
                 </div>
               </div>
@@ -255,23 +258,19 @@ export const ContactMailModal = ({
         </div>
 
         <div className="flex items-center justify-end gap-3 pt-2 border-t border-accent/10">
-          <button
-            type="button"
-            onClick={onClose}
-            className="px-4 py-2 text-xs border border-accent/20 rounded text-foreground/70 hover:bg-white/5 transition-colors"
-            disabled={isSending}
-          >
+          <Button variant="secondary" type="button" onClick={onClose} disabled={isSending}>
             {t('Avbryt', 'Cancel')}
-          </button>
-          <button
+          </Button>
+          <Button
+            variant="gold"
             type="button"
             onClick={handleSend}
             disabled={isSending || recipients.length === 0}
-            className="btn-gold text-xs py-2 px-4 flex items-center gap-1.5"
+            className="text-xs py-2 px-4 flex items-center gap-1.5"
           >
             {isSending ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : null}
             {t('Skicka', 'Send')}
-          </button>
+          </Button>
         </div>
       </div>
     </div>,

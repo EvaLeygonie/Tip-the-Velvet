@@ -36,6 +36,7 @@ import { useLanguage } from '@/contexts/LanguageContext'
 import { Eye, EyeOff, Upload, Trash2, X, Plus, GripVertical } from 'lucide-react'
 import { toast } from 'sonner'
 import { useConfirm } from '@/contexts/ConfirmContext'
+import { TextInput, SelectField } from '@/components/ui/Field'
 
 interface GalleryEditorProps {
   event: Event | OldEvent
@@ -450,7 +451,9 @@ export const GalleryEditor = ({
             <label className="form-label-gold text-xs block mb-1">
               {t('Bildtyp *', 'Image Type *')}
             </label>
-            <select
+            <SelectField
+              size="sm"
+              status
               value={selectedType}
               onChange={(e) => {
                 setSelectedType(e.target.value)
@@ -464,7 +467,7 @@ export const GalleryEditor = ({
                   if (first) setSlots([slotFromAct(first)])
                 }
               }}
-              className="admin-select !w-full h-[46px]"
+              className="!w-full h-[46px]"
             >
               <option value="">-- {t('Välj bildtyp...', 'Select image type...')} --</option>
               <option value={ImageCategory.PERFORMANCE}>
@@ -478,7 +481,7 @@ export const GalleryEditor = ({
               {isOldEvent && (
                 <option value={ImageCategory.OLD_EVENT}>{t('Gammal Event', 'Old Event')}</option>
               )}
-            </select>
+            </SelectField>
           </div>
 
           {/* PERFORMER + ACT PICKERS — live. The first row picks performer and act; extra
@@ -495,10 +498,12 @@ export const GalleryEditor = ({
                           {t('1. Välj Artist *', '1. Select Performer *')}
                         </label>
                       )}
-                      <select
+                      <SelectField
+                        size="sm"
+                        status
                         value={slot.performerId}
                         onChange={(e) => handleSlotPerformerChange(index, e.target.value)}
-                        className="admin-select !w-full h-[46px]"
+                        className="!w-full h-[46px]"
                       >
                         <option value="">-- {t('Välj artist...', 'Select artist...')} --</option>
                         {/* orderedPerformers skips lineup rows whose performer isn't approved
@@ -509,7 +514,7 @@ export const GalleryEditor = ({
                             {row.performer.performer_name}
                           </option>
                         ))}
-                      </select>
+                      </SelectField>
                     </div>
 
                     {index === 0 ? (
@@ -520,12 +525,14 @@ export const GalleryEditor = ({
                           {t('2. Akt / Nummer (Frivillig)', '2. Act Name (Optional)')}
                         </label>
                         {slotActs.length > 1 ? (
-                          <select
+                          <SelectField
+                            size="sm"
+                            status
                             value={slot.actName}
                             onChange={(e) =>
                               updateSlot(index, { ...slot, actName: e.target.value })
                             }
-                            className="admin-select !w-full h-[46px]"
+                            className="!w-full h-[46px]"
                           >
                             <option value="">-- {t('Ingen akt', 'No act')} --</option>
                             {slotActs.map((a) => (
@@ -533,9 +540,10 @@ export const GalleryEditor = ({
                                 {a.act_name.trim()}
                               </option>
                             ))}
-                          </select>
+                          </SelectField>
                         ) : (
-                          <input
+                          <TextInput
+                            size="sm"
                             type="text"
                             value={slot.actName}
                             onChange={(e) =>
@@ -628,13 +636,14 @@ export const GalleryEditor = ({
           ))}
 
           {/* Textfält för att skriva fria taggar */}
-          <input
+          <TextInput
+            variant="bare"
             type="text"
             value={tagInput}
             onChange={(e) => setTagInput(e.target.value)}
             onKeyDown={handleTagKeyDown}
             placeholder={t('Lägg till extra tagg...', 'Add extra tag...')}
-            className="flex-1 min-w-[150px] bg-transparent outline-none text-xs text-foreground/60 placeholder:text-foreground/30 font-mono py-1.5"
+            className="flex-1 min-w-[150px] bg-transparent outline-none text-xs text-foreground/60 placeholder:text-foreground/30 font-mono py-1.5 h-[42px]"
           />
         </div>
 
@@ -788,17 +797,18 @@ export const GalleryEditor = ({
                           </button>
 
                           {!isOldEvent && (
-                            <select
+                            <SelectField
+                              variant="bare"
                               value={photoGroup(img.category) ?? ''}
                               onChange={(e) => void handleCategory(img, e.target.value)}
-                              className="absolute bottom-1 left-1 right-1 !w-auto !p-1 !text-[11px] !rounded bg-black/70"
+                              className="absolute bottom-1 left-1 right-1 !w-auto !p-1 h-[27px] !text-[11px] !rounded bg-black/70 border border-accent/20 text-foreground"
                               aria-label={t('Bildkategori', 'Photo category')}
                             >
                               <option value="">{t('Ingen kategori', 'No category')}</option>
                               <option value="stage">Stage</option>
                               <option value="party">{t('Mingel', 'Mingle')}</option>
                               <option value="photobooth">Photobooth</option>
-                            </select>
+                            </SelectField>
                           )}
 
                           <button

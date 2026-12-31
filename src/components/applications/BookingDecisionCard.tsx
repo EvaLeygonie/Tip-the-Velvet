@@ -5,6 +5,7 @@ import { formatActList } from '@/lib/utils'
 import { toast } from 'sonner'
 import { Sparkles, Mail, CheckCircle2, Car, Home, DollarSign, Crown, Mic2 } from 'lucide-react'
 import type { CastingApplicationPortalData } from '@/types/types'
+import { Button } from '@/components/ui/Button'
 
 interface BookingDecisionCardProps {
   application: CastingApplicationPortalData
@@ -139,15 +140,16 @@ export const BookingDecisionCard: React.FC<BookingDecisionCardProps> = ({
 
       {/* KNAPPAR */}
       <div className="pt-2 space-y-3">
-        <button
+        <Button
+          variant="gold"
           type="button"
           onClick={() => setShowModal(true)}
           disabled={isSubmitting}
-          className="btn-gold w-full justify-center !py-3 text-sm shadow-lg"
+          className="w-full justify-center !py-3 text-sm shadow-lg"
         >
           <Sparkles size={14} />
           {t('Godkänn & Bekräfta plats', 'Accept & Confirm Spot')}
-        </button>
+        </Button>
 
         <a
           href={mailtoUrl}
@@ -185,22 +187,22 @@ export const BookingDecisionCard: React.FC<BookingDecisionCardProps> = ({
             </p>
 
             <div className="flex gap-3 justify-center pt-2">
-              <button
+              <Button
+                variant="outline"
                 type="button"
                 onClick={() => setShowModal(false)}
-                className="btn-gold-outline"
                 disabled={isSubmitting}
               >
                 {t('Avbryt', 'Cancel')}
-              </button>
-              <button
+              </Button>
+              <Button
+                variant="gold"
                 type="button"
                 onClick={handleConfirmDirect}
-                className="btn-gold"
                 disabled={isSubmitting}
               >
                 {isSubmitting ? t('Sparar...', 'Saving...') : t('Jag godkänner', 'I Confirm')}
-              </button>
+              </Button>
             </div>
           </div>
         </div>

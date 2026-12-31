@@ -26,6 +26,8 @@ import {
   Mic2,
 } from 'lucide-react'
 import { toast } from 'sonner'
+import { Button, IconButton } from '@/components/ui/Button'
+import { TextArea, SelectField } from '@/components/ui/Field'
 
 interface CastingApplicationRowProps {
   application: CastingApplicationWithActs
@@ -852,16 +854,18 @@ export const CastingApplicationRow = ({
             </span>
             {showChosenFraction ? `${chosenActsCount}/${acts.length}` : acts.length}
           </div>
-          <select
+          <SelectField
+            size="sm"
+            status
             value={application.review_status}
             onChange={handleStatusSelect}
-            className="admin-select !w-40 text-xs py-1.5 px-2.5 pr-8"
+            className="!w-40 text-xs py-1.5 px-2.5 pr-8 h-[30px]"
           >
             <option value="pending">{t('Osorterad', 'Unsorted')}</option>
             <option value="yes">{t('Ja', 'Yes')}</option>
             <option value="maybe">{t('Kanske', 'Maybe')}</option>
             <option value="no">{t('Nej', 'No')}</option>
-          </select>
+          </SelectField>
 
           {isFullyConfirmed ? (
             <Link to={`/casting/confirm/${application.id}?token=${application.access_token}`}>
@@ -873,20 +877,14 @@ export const CastingApplicationRow = ({
               </button>
             </Link>
           ) : (
-            <button
+            <IconButton
               onClick={handleOpenMailModal}
               disabled={isFullyConfirmed}
-              className={`p-2 border rounded-md transition-colors shrink-0 ${
-                isAwaitingConfirmation
-                  ? 'bg-amber-500/10 border-amber-500 text-amber-500 hover:bg-amber-500 hover:text-black'
-                  : isRejectedAndSent
-                    ? 'bg-red-500/10 border-red-500 text-red-500 hover:bg-red-500 hover:text-black'
-                    : 'bg-accent/10 border-accent/20 text-accent hover:bg-accent hover:text-black'
-              }`}
+              className="p-2 ${ isAwaitingConfirmation ? 'bg-amber-500/10 border-amber-500 text-amber-500 hover:bg-amber-500 hover:text-black' : isRejectedAndSent ? 'bg-red-500/10 border-red-500 text-red-500 hover:bg-red-500 hover:text-black' : 'bg-accent/10 hover:text-black' }"
               title={t('Kontakta artist', 'Contact artist')}
             >
               <Mail className="h-4 w-4" />
-            </button>
+            </IconButton>
           )}
         </div>
       </div>
@@ -1061,24 +1059,26 @@ export const CastingApplicationRow = ({
               </span>
               <div className="flex items-center gap-2 w-full">
                 <div className="flex-1">
-                  <textarea
+                  <TextArea
+                    size="sm"
                     value={notes}
                     onChange={(e) => setNotes(e.target.value)}
                     placeholder={t(
                       'Skriv interna kommentarer här...',
                       'Write internal notes here...'
                     )}
-                    className="w-full h-14 text-sm bg-black/40 border border-accent/20 rounded p-2 text-foreground focus:border-accent resize-none block"
+                    className="w-full h-14 resize-none block"
                   />
                 </div>
-                <button
+                <Button
+                  variant="gold"
                   onClick={handleSaveNotes}
                   disabled={savingNotes}
-                  className="btn-gold !w-14 h-14 aspect-square p-0 flex items-center justify-center shrink-0"
+                  className="!w-14 h-14 aspect-square p-0 flex items-center justify-center shrink-0"
                   title={t('Spara anteckningar', 'Save notes')}
                 >
                   <Save className="h-4 w-4" />
-                </button>
+                </Button>
               </div>
             </div>
           </div>

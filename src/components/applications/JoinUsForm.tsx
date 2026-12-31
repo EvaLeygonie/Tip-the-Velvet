@@ -9,6 +9,8 @@ import { getNearestUpcomingEvent } from '@/services/eventService'
 import { Send, Loader2 } from 'lucide-react'
 import { toast } from 'sonner'
 import { formatOtherLink, formatDate } from '@/lib/utils'
+import { Button } from '@/components/ui/Button'
+import { TextInput, TextArea, SelectField } from '@/components/ui/Field'
 
 interface PostgrestError {
   code?: string
@@ -182,7 +184,7 @@ export const JoinUsCard = () => {
         <div className="form-row-2">
           <div className="form-field">
             <label className="form-label-block">{t('Namn *', 'Name *')}</label>
-            <input
+            <TextInput
               type="text"
               name="name"
               placeholder={t('Ditt namn', 'Your full name')}
@@ -193,7 +195,7 @@ export const JoinUsCard = () => {
 
           <div className="form-field">
             <label className="form-label-block">Email *</label>
-            <input
+            <TextInput
               type="email"
               name="email"
               placeholder={t('ditt@mail.com', 'your@email.com')}
@@ -207,7 +209,7 @@ export const JoinUsCard = () => {
         <div className="form-row-2">
           <div className="form-field">
             <label className="form-label-block">{t('Roll *', 'Role *')}</label>
-            <select name="role" value={formData.role || ''} onChange={handleChange}>
+            <SelectField name="role" value={formData.role || ''} onChange={handleChange}>
               <option value="" disabled hidden>
                 {language === 'sv' ? '-- Välj din roll --' : '-- Select your role --'}
               </option>
@@ -217,14 +219,14 @@ export const JoinUsCard = () => {
                   {language === 'sv' ? opt.sv : opt.en}
                 </option>
               ))}
-            </select>
+            </SelectField>
           </div>
 
           <div className="form-field">
             <label className="form-label-block">
               {t('Telefon (valfritt)', 'Phone (optional)')}
             </label>
-            <input
+            <TextInput
               type="text"
               name="phone"
               placeholder={t('Ditt telefonnummer', 'Your phone number')}
@@ -236,7 +238,7 @@ export const JoinUsCard = () => {
 
         <div className="form-field">
           <label className="form-label-block">{t('Roll beskrivning', 'Role description')}</label>
-          <textarea
+          <TextArea
             name="role_details"
             placeholder={t('Berätta gärna mer!', 'Please tell us more!')}
             value={formData.role_details || ''}
@@ -251,7 +253,7 @@ export const JoinUsCard = () => {
               'Portfolio / Instagram / other link(optional)'
             )}
           </label>
-          <input
+          <TextInput
             type="text"
             name="link"
             placeholder={t(
@@ -296,10 +298,11 @@ export const JoinUsCard = () => {
           </label>
         </div>
 
-        <button
+        <Button
+          variant="gold"
           type="button"
           onClick={handleSubmit}
-          className="w-full btn-gold font-body disabled:opacity-50"
+          className="w-full font-body disabled:opacity-50"
           disabled={submitting || !agreed}
         >
           {submitting ? (
@@ -310,7 +313,7 @@ export const JoinUsCard = () => {
               {t('Skicka ansökan', 'Submit Application')}
             </>
           )}
-        </button>
+        </Button>
       </div>
     </div>
   )

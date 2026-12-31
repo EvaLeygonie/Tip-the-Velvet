@@ -7,6 +7,8 @@ import { useCurrentEvent } from '@/contexts/CurrentEventContext'
 import { VOLUNTEER_SHIFT_ORDER } from '@/components/admin/event-plan/constants'
 import { volunteerShiftLabel } from '@/lib/contactLabels'
 import type { StaffVolunteerType, VolunteerShift } from '@/types/types'
+import { Button } from '@/components/ui/Button'
+import { TextArea, SelectField } from '@/components/ui/Field'
 
 interface ExistingRole {
   role: StaffVolunteerType
@@ -241,17 +243,18 @@ export const AddToEventPopover = ({
         <div className="space-y-1.5 text-center">
           <label className="form-label-gold block text-center">{t('Event', 'Event')}</label>
           {!eventId && upcomingEvents.length > 1 ? (
-            <select
+            <SelectField
+              size="sm"
               value={targetEventId}
               onChange={(e) => setTargetEventId(e.target.value)}
-              className="velvet-select text-center"
+              className="text-center"
             >
               {upcomingEvents.map((evt) => (
                 <option key={evt.id} value={evt.id}>
                   {evt.title}
                 </option>
               ))}
-            </select>
+            </SelectField>
           ) : (
             <p className="text-sm text-foreground/80">
               {upcomingEvents.find((e) => e.id === (eventId ?? upcomingEvents[0]?.id))?.title ??
@@ -290,28 +293,28 @@ export const AddToEventPopover = ({
 
             <div className="space-y-1.5">
               <label className="form-label-gold block">{t('Roll', 'Role')}</label>
-              <select
+              <SelectField
+                size="sm"
                 value={selectedRole ?? ''}
                 onChange={(e) => setSelectedRole(e.target.value as StaffVolunteerType)}
-                className="velvet-select"
               >
                 {pendingAction.needsRoleSelection.roleOptions.map((opt) => (
                   <option key={opt.value} value={opt.value}>
                     {opt.label}
                   </option>
                 ))}
-              </select>
+              </SelectField>
             </div>
 
             {selectedRole === 'volunteer' && (
               <div className="space-y-1.5">
                 <label className="form-label-gold block">{t('Pass', 'Shift')}</label>
-                <select
+                <SelectField
+                  size="sm"
                   value={selectedShift ?? ''}
                   onChange={(e) =>
                     setSelectedShift((e.target.value || null) as VolunteerShift | null)
                   }
-                  className="velvet-select"
                 >
                   <option value="">{t('Inget pass (valfritt)', 'No shift (optional)')}</option>
                   {VOLUNTEER_SHIFT_ORDER.map((shift) => (
@@ -319,17 +322,17 @@ export const AddToEventPopover = ({
                       {volunteerShiftLabel(t, shift)}
                     </option>
                   ))}
-                </select>
+                </SelectField>
               </div>
             )}
 
             <div className="space-y-1.5">
               <label className="form-label-gold block">{t('Detaljer', 'Details')}</label>
-              <textarea
+              <TextArea
+                size="sm"
                 value={roleDetails}
                 onChange={(e) => setRoleDetails(e.target.value)}
                 rows={2}
-                className="velvet-textarea"
               />
             </div>
 
@@ -341,14 +344,15 @@ export const AddToEventPopover = ({
               >
                 {t('Tillbaka', 'Back')}
               </button>
-              <button
+              <Button
+                variant="gold"
                 type="button"
                 onClick={handleConfirmRole}
                 disabled={isSaving || !targetEventId}
-                className="flex-1 btn-gold text-xs py-2 px-3 min-h-0 justify-center flex items-center gap-1.5"
+                className="flex-1 text-xs py-2 px-3 min-h-0 justify-center flex items-center gap-1.5"
               >
                 {pendingAction.label}
-              </button>
+              </Button>
             </div>
             <button
               type="button"
@@ -361,21 +365,22 @@ export const AddToEventPopover = ({
         ) : (
           <div className="flex flex-col gap-2 pt-1">
             {actions.map((action) => (
-              <button
+              <Button
                 key={action.label}
                 type="button"
                 onClick={() => handleAction(action)}
                 disabled={isSaving || !targetEventId}
-                className={
+                variant={
                   action.variant === 'positive'
-                    ? 'btn-gold text-xs py-2 px-3 min-h-0 justify-center'
+                    ? 'gold'
                     : action.variant === 'neutral'
-                      ? 'btn-amber text-xs py-2 px-3 min-h-0 justify-center'
-                      : 'btn-red text-xs py-2 px-3 min-h-0 justify-center'
+                      ? 'amber'
+                      : 'red'
                 }
+                className="text-xs py-2 px-3 min-h-0"
               >
                 {action.label}
-              </button>
+              </Button>
             ))}
 
             {toggleActions && toggleActions.length > 0 && (

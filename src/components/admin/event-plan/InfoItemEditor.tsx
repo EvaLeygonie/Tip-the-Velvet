@@ -12,6 +12,8 @@ import {
   type InfoAudience,
   type InfoTemplateItem,
 } from '@/lib/eventInfo'
+import { Button } from '@/components/ui/Button'
+import { TextInput, TextArea } from '@/components/ui/Field'
 
 interface InfoItemEditorProps {
   kind: 'schedule' | 'text'
@@ -27,8 +29,6 @@ interface InfoItemEditorProps {
   onSetTemplate?: (input: EventInfoItemInput) => Promise<void>
   onUndoTemplate?: () => Promise<void>
 }
-
-const inputClass = 'velvet-field'
 
 // One form for schedule rows (time + title) and text sections (title + body). Who sees the item
 // is a set of role chips; none ticked hides the item from every role. (Documents aren't edited here — they are
@@ -120,11 +120,12 @@ export const InfoItemEditor = ({
             <label className="form-label-gold block">
               {t('Tid (t.ex. 21:00 eller ca 22:30)', 'Time (e.g. 21:00 or ca 22:30)')}
             </label>
-            <input
+            <TextInput
+              size="sm"
               type="text"
               value={timeText}
               onChange={(e) => setTimeText(e.target.value)}
-              className={`${inputClass} h-9 sm:w-48`}
+              className="h-9 sm:w-48"
             />
           </div>
         ) : null}
@@ -167,22 +168,24 @@ export const InfoItemEditor = ({
           <label className="form-label-gold block">
             {t('Rubrik (svenska)', 'Title (Swedish)')}
           </label>
-          <input
+          <TextInput
+            size="sm"
             type="text"
             value={titleSv}
             onChange={(e) => setTitleSv(e.target.value)}
-            className={`${inputClass} h-9`}
+            className="h-9"
           />
         </div>
         <div className="space-y-1">
           <label className="form-label-gold block">
             {t('Rubrik (engelska)', 'Title (English)')}
           </label>
-          <input
+          <TextInput
+            size="sm"
             type="text"
             value={titleEng}
             onChange={(e) => setTitleEng(e.target.value)}
-            className={`${inputClass} h-9`}
+            className="h-9"
           />
         </div>
         <div className="space-y-1">
@@ -191,11 +194,11 @@ export const InfoItemEditor = ({
               ? t('Notering (svenska, valfri)', 'Note (Swedish, optional)')
               : t('Text (svenska)', 'Text (Swedish)')}
           </label>
-          <textarea
+          <TextArea
+            size="sm"
             rows={kind === 'schedule' ? 2 : 8}
             value={bodySv}
             onChange={(e) => setBodySv(e.target.value)}
-            className={inputClass}
           />
         </div>
         <div className="space-y-1">
@@ -204,25 +207,26 @@ export const InfoItemEditor = ({
               ? t('Notering (engelska, valfri)', 'Note (English, optional)')
               : t('Text (engelska)', 'Text (English)')}
           </label>
-          <textarea
+          <TextArea
+            size="sm"
             rows={kind === 'schedule' ? 2 : 8}
             value={bodyEng}
             onChange={(e) => setBodyEng(e.target.value)}
-            className={inputClass}
           />
         </div>
       </div>
 
       <div className="flex items-center gap-2 pt-2 border-t border-accent/10">
         {showTemplateButton && (
-          <button
+          <Button
+            variant="outline"
             type="button"
             disabled={saving}
             onClick={() => validate() && run(() => onSetTemplate!(buildInput()))}
-            className="btn-gold-outline text-xs py-2 px-4"
+            className="text-xs py-2 px-4"
           >
             {t('Använd som ny mall', 'Set as new template')}
-          </button>
+          </Button>
         )}
         {canUndoTemplate && onUndoTemplate && (
           <button
@@ -235,17 +239,18 @@ export const InfoItemEditor = ({
           </button>
         )}
         <span className="flex-1" />
-        <button type="button" onClick={onCancel} className="btn-gold-outline text-xs py-2 px-4">
+        <Button variant="outline" type="button" onClick={onCancel} className="text-xs py-2 px-4">
           {t('Avbryt', 'Cancel')}
-        </button>
-        <button
+        </Button>
+        <Button
+          variant="outline"
           type="button"
           onClick={handleSave}
           disabled={saving}
-          className="btn-gold-outline !bg-[rgba(212,175,55,0.9)] !text-black text-xs py-2 px-4"
+          className="!bg-[rgba(212,175,55,0.9)] !text-black text-xs py-2 px-4"
         >
           {saving ? t('Sparar…', 'Saving…') : t('Spara', 'Save')}
-        </button>
+        </Button>
       </div>
     </div>
   )

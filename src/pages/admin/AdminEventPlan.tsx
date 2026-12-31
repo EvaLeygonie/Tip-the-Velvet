@@ -72,6 +72,7 @@ import type {
   DietaryCategory,
   StaffVolunteerType,
 } from '@/types/types'
+import { Button } from '@/components/ui/Button'
 
 const blankVipEntry = (eventId: string): VipManualEntry => ({
   id: crypto.randomUUID(),
@@ -555,18 +556,15 @@ export const AdminEventPlan = () => {
                   className="relative flex flex-wrap items-center justify-center gap-2"
                 >
                   {tabs.map(([tab, label]) => (
-                    <button
+                    <Button
                       key={tab}
                       type="button"
                       onClick={() => setActiveTab(tab)}
-                      className={
-                        activeTab === tab
-                          ? 'btn-gold text-xs py-2 px-4'
-                          : 'btn-gold-outline text-xs py-2 px-4'
-                      }
+                      variant={activeTab === tab ? 'gold' : 'outline'}
+                      className="text-xs py-2 px-4"
                     >
                       {label}
-                    </button>
+                    </Button>
                   ))}
                   {rowIndex === 1 && (
                     <DocumentsMenu
@@ -580,6 +578,8 @@ export const AdminEventPlan = () => {
                         'foodList',
                         'doorShifts',
                         'entrance',
+                        'costumeSignup',
+                        'costumeResults',
                       ]}
                       load={async () => ({ context: docContext, acts })}
                       extras={[
@@ -815,16 +815,16 @@ export const AdminEventPlan = () => {
                             {t('Övriga tillägg', 'Manual additions')}
                           </h5>
                           {!vipDrafts.length && (
-                            <button
+                            <Button
+                              variant="small"
                               type="button"
                               onClick={() =>
                                 setVipDrafts((prev) => [...prev, blankVipEntry(selectedEventId)])
                               }
-                              className="flex items-center gap-1.5 text-[11px] py-1.5 px-3 border border-accent/20 rounded text-accent hover:bg-accent hover:text-black transition-colors"
                             >
                               <Plus className="h-3.5 w-3.5" />
                               {t('Lägg till', 'Add')}
-                            </button>
+                            </Button>
                           )}
                         </div>
                         <div className="space-y-2">

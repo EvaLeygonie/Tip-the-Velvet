@@ -36,6 +36,7 @@ import { Performers } from '@/pages/Performers'
 import { PerformerDetail } from '@/pages/PerformerDetail'
 import { AdminContacts } from '@/pages/admin/AdminContacts'
 import { AdminFeedback } from '@/pages/admin/AdminFeedback'
+import { AdminCostume } from '@/pages/admin/AdminCostume'
 import { AdminEconomy } from '@/pages/admin/AdminEconomy'
 import { EventFeedback } from '@/pages/EventFeedback'
 import { AddPerformer } from '@/pages/admin/AddPerformer'
@@ -175,6 +176,15 @@ export const App = () => (
                     element={
                       <ProtectedRoute>
                         <AdminFeedback />
+                      </ProtectedRoute>
+                    }
+                  />
+
+                  <Route
+                    path="/admin/costume"
+                    element={
+                      <ProtectedRoute>
+                        <AdminCostume />
                       </ProtectedRoute>
                     }
                   />

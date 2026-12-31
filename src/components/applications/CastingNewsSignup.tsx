@@ -4,6 +4,8 @@ import { useLanguage } from '@/contexts/LanguageContext'
 import { subscribeToList, type SubscribeResult } from '@/services/newsletterService'
 import { useSignupCheck } from '@/hooks/useSignupCheck'
 import { SignupCheck } from '@/components/SignupCheck'
+import { Button } from '@/components/ui/Button'
+import { TextInput } from '@/components/ui/Field'
 
 export const CastingNewsSignup = () => {
   const { language, t } = useLanguage()
@@ -35,7 +37,7 @@ export const CastingNewsSignup = () => {
       <label htmlFor="casting-news-email" className="form-label-gold block">
         {t('Få mejl när nästa casting öppnar', 'Get an email when casting opens')}
       </label>
-      <input
+      <TextInput
         id="casting-news-email"
         type="email"
         value={email}
@@ -44,9 +46,10 @@ export const CastingNewsSignup = () => {
         required
       />
       <SignupCheck check={check} />
-      <button
+      <Button
+        variant="gold"
         type="submit"
-        className="btn-gold w-full"
+        className="w-full"
         disabled={status === 'loading' || (check.active && !check.ready)}
       >
         {status === 'loading' ? (
@@ -54,7 +57,7 @@ export const CastingNewsSignup = () => {
         ) : (
           t('Sätt upp mig på listan', 'Put me on the list')
         )}
-      </button>
+      </Button>
       <p className="text-sm text-foreground/70" aria-live="polite">
         {status === 'error' ? (
           <span className="text-red-400">

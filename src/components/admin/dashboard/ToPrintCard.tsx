@@ -14,6 +14,8 @@ import {
   updatePrintRow,
   type PrintRow,
 } from '@/services/printListService'
+import { Button } from '@/components/ui/Button'
+import { TextInput, SelectField } from '@/components/ui/Field'
 
 interface ToPrintCardProps {
   // null = the general list (things to print that belong to no event)
@@ -92,11 +94,11 @@ const RowModal = ({ row, allowStandard, onClose, onSave }: RowModalProps) => {
           <label className="form-label-gold block">
             {t('Vad ska skrivas ut?', 'What to print')}
           </label>
-          <input
+          <TextInput
+            size="sm"
             type="text"
             value={label}
             onChange={(e) => setLabel(e.target.value)}
-            className="velvet-input"
             autoFocus
           />
         </div>
@@ -104,29 +106,26 @@ const RowModal = ({ row, allowStandard, onClose, onSave }: RowModalProps) => {
         <div className="grid grid-cols-2 gap-3">
           <div className="space-y-1.5">
             <label className="form-label-gold block">{t('Antal exemplar', 'Copies')}</label>
-            <input
+            <TextInput
+              size="sm"
               type="number"
               min={1}
               max={999}
               value={copies}
               onChange={(e) => setCopies(e.target.value)}
-              className={`velvet-input text-center ${NO_SPIN}`}
+              className={`text-center ${NO_SPIN}`}
             />
           </div>
           <div className="space-y-1.5">
             <label className="form-label-gold block">{t('Sidstorlek', 'Page size')}</label>
-            <select
-              value={pageSize}
-              onChange={(e) => setPageSize(e.target.value)}
-              className="velvet-select"
-            >
+            <SelectField size="sm" value={pageSize} onChange={(e) => setPageSize(e.target.value)}>
               <option value="">{t('Ej angiven', 'Not set')}</option>
               {PAGE_SIZES.map((size) => (
                 <option key={size} value={size}>
                   {size}
                 </option>
               ))}
-            </select>
+            </SelectField>
           </div>
         </div>
 
@@ -172,21 +171,18 @@ const RowModal = ({ row, allowStandard, onClose, onSave }: RowModalProps) => {
         </div>
 
         <div className="flex items-center justify-end gap-3 pt-2 border-t border-accent/10">
-          <button
-            type="button"
-            onClick={onClose}
-            className="px-4 py-2 text-xs border border-accent/20 rounded text-foreground/70 hover:bg-white/5 transition-colors"
-          >
+          <Button variant="secondary" type="button" onClick={onClose}>
             {t('Avbryt', 'Cancel')}
-          </button>
-          <button
+          </Button>
+          <Button
+            variant="gold"
             type="button"
             onClick={handleSave}
             disabled={saving || !label.trim()}
-            className="btn-gold text-xs py-2 px-4 disabled:opacity-40"
+            className="text-xs py-2 px-4 disabled:opacity-40"
           >
             {t('Spara', 'Save')}
-          </button>
+          </Button>
         </div>
       </div>
     </div>,

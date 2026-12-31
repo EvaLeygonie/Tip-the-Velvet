@@ -1,6 +1,9 @@
 import { Upload, Loader2, Music, ExternalLink, Trash2, Plus, X } from 'lucide-react'
 import { useLanguage } from '@/contexts/LanguageContext'
 import type { AudioTrackItem, PendingTrackFile } from './types'
+import { TextInput } from '@/components/ui/Field'
+import { Button } from '@/components/ui/Button'
+import { cx } from '@/components/ui/styles'
 
 interface ActMusicEditorProps {
   tracks: AudioTrackItem[]
@@ -50,14 +53,16 @@ export const ActMusicEditor = ({
         </span>
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-          <input
+          <TextInput
+            size="sm"
             type="text"
             placeholder={t('Låttitel (t.ex. Feeling Good)', 'Track Title')}
             value={newTrackTitle}
             onChange={(e) => onTitleChange(e.target.value)}
             className="text-xs"
           />
-          <input
+          <TextInput
+            size="sm"
             type="text"
             placeholder={t('Låtartist / Kompositör (t.ex. Nina Simone)', 'Track Artist')}
             value={newTrackArtist}
@@ -116,17 +121,19 @@ export const ActMusicEditor = ({
               newTrackTitle.trim() && newTrackArtist.trim() && newTrackFile
             )
             return (
-              <button
+              <Button
                 type="button"
                 onClick={onAddTrack}
                 disabled={!canAddTrack}
-                className={`text-xs py-1.5 px-4 flex items-center justify-center gap-1.5 shrink-0 rounded-lg ${
-                  canAddTrack ? 'btn-gold btn-gold-glow-active' : 'btn-gold-inactive'
-                }`}
+                variant={canAddTrack ? 'gold' : 'inactive'}
+                className={cx(
+                  'text-xs py-1.5 px-4 flex items-center justify-center gap-1.5 shrink-0 rounded-lg',
+                  canAddTrack && 'btn-gold-glow-active'
+                )}
               >
                 <Plus size={14} />
                 {t('Lägg till låt i akten', 'Add song to act')}
-              </button>
+              </Button>
             )
           })()}
         </div>

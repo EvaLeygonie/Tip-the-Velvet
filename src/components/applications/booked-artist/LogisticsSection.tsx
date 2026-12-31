@@ -3,6 +3,7 @@ import { useLanguage } from '@/contexts/LanguageContext'
 import { dietaryCategoryLabel } from '@/lib/contactLabels'
 import type { CastingApplicationPortalData, DietaryCategory } from '@/types/types'
 import type { BookedFormData, FormChangeEvent, ReceiptItem } from './types'
+import { TextInput, SelectField } from '@/components/ui/Field'
 
 interface LogisticsSectionProps {
   application: CastingApplicationPortalData
@@ -33,7 +34,11 @@ export const LogisticsSection = ({
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         <div className="form-field">
           <label className="form-label-block text-xs">{t('Matpreferens', 'Food preference')}</label>
-          <select name="dietary_category" value={formData.dietary_category} onChange={onChange}>
+          <SelectField
+            name="dietary_category"
+            value={formData.dietary_category}
+            onChange={onChange}
+          >
             <option value="" disabled>
               {t('Välj...', 'Select...')}
             </option>
@@ -42,13 +47,13 @@ export const LogisticsSection = ({
                 {dietaryCategoryLabel(t, option)}
               </option>
             ))}
-          </select>
+          </SelectField>
         </div>
         <div className="form-field">
           <label className="form-label-block text-xs">
             {t('Allergier & övrigt', 'Allergies & other notes')}
           </label>
-          <input
+          <TextInput
             type="text"
             name="dietary_requirements"
             placeholder={t(
@@ -64,7 +69,7 @@ export const LogisticsSection = ({
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4 border-t border-border/40 pt-4">
         <div className="form-field">
           <label className="form-label-block text-xs">{t('Plus One Namn', 'Plus One Name')}</label>
-          <input
+          <TextInput
             type="text"
             name="plus_one_name"
             placeholder={t('T.ex. Anna Karlsson', 'e.g. Anna Karlsson')}
@@ -74,7 +79,7 @@ export const LogisticsSection = ({
         </div>
         <div className="form-field">
           <label className="form-label-block text-xs">{t('Plus One mail', 'Plus One Email')}</label>
-          <input
+          <TextInput
             type="text"
             name="plus_one_email"
             placeholder={t('T.ex. anna.karlsson@example.com', 'e.g. anna.karlsson@example.com')}
@@ -105,7 +110,7 @@ export const LogisticsSection = ({
         <label className="form-label-block text-xs">
           {t('Övrig anteckning till styrelsen', 'Other note for the board')}
         </label>
-        <input
+        <TextInput
           type="text"
           name="artist_note"
           placeholder={t(
@@ -124,7 +129,7 @@ export const LogisticsSection = ({
               <label className="form-label-block text-xs">
                 {t('Slutliga reseräkning', 'Final Travel Reimbursement')}
               </label>
-              <input
+              <TextInput
                 type="number"
                 name="travel_covered"
                 placeholder={

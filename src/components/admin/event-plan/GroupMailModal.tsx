@@ -3,6 +3,8 @@ import { toast } from 'sonner'
 import { useLanguage } from '@/contexts/LanguageContext'
 import { sendAdminEmail } from '@/services/emailService'
 import type { MailDefaults } from '@/lib/mailDefaults'
+import { Button } from '@/components/ui/Button'
+import { TextInput, TextArea } from '@/components/ui/Field'
 
 export interface MailRecipient {
   email: string
@@ -16,8 +18,6 @@ interface GroupMailModalProps {
   defaults: MailDefaults
   onClose: () => void
 }
-
-const inputClass = 'velvet-input'
 
 // One editable email per language to a whole group; each recipient gets the version in their
 // own saved language.
@@ -63,8 +63,6 @@ export const GroupMailModal = ({ title, recipients, defaults, onClose }: GroupMa
     }
   }
 
-  const textareaClass = 'velvet-field'
-
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4 overflow-y-auto">
       <div className="admin-panel velvet-surface bg-background w-full max-w-3xl p-5 space-y-3 max-h-[90vh] overflow-y-auto">
@@ -76,38 +74,34 @@ export const GroupMailModal = ({ title, recipients, defaults, onClose }: GroupMa
             <span className="form-label-gold block">
               {t('Ämne (svenska)', 'Subject (Swedish)')}
             </span>
-            <input
-              value={subjectSv}
-              onChange={(e) => setSubjectSv(e.target.value)}
-              className={inputClass}
-            />
+            <TextInput size="sm" value={subjectSv} onChange={(e) => setSubjectSv(e.target.value)} />
           </label>
           <label className="space-y-1">
             <span className="form-label-gold block">
               {t('Ämne (engelska)', 'Subject (English)')}
             </span>
-            <input
+            <TextInput
+              size="sm"
               value={subjectEng}
               onChange={(e) => setSubjectEng(e.target.value)}
-              className={inputClass}
             />
           </label>
           <label className="space-y-1">
             <span className="form-label-gold block">{t('Text (svenska)', 'Text (Swedish)')}</span>
-            <textarea
+            <TextArea
+              size="sm"
               rows={9}
               value={bodySv}
               onChange={(e) => setBodySv(e.target.value)}
-              className={textareaClass}
             />
           </label>
           <label className="space-y-1">
             <span className="form-label-gold block">{t('Text (engelska)', 'Text (English)')}</span>
-            <textarea
+            <TextArea
+              size="sm"
               rows={9}
               value={bodyEng}
               onChange={(e) => setBodyEng(e.target.value)}
-              className={textareaClass}
             />
           </label>
         </div>
@@ -118,17 +112,18 @@ export const GroupMailModal = ({ title, recipients, defaults, onClose }: GroupMa
           )}
         </p>
         <div className="flex justify-end gap-2">
-          <button type="button" onClick={onClose} className="btn-gold-outline text-xs py-2 px-4">
+          <Button variant="outline" type="button" onClick={onClose} className="text-xs py-2 px-4">
             {t('Avbryt', 'Cancel')}
-          </button>
-          <button
+          </Button>
+          <Button
+            variant="gold"
             type="button"
             onClick={handleSend}
             disabled={sending}
-            className="btn-gold text-xs py-2 px-4"
+            className="text-xs py-2 px-4"
           >
             {sending ? t('Skickar…', 'Sending…') : t('Skicka', 'Send')}
-          </button>
+          </Button>
         </div>
       </div>
     </div>

@@ -7,6 +7,8 @@ import { Lock, Mail, ArrowLeft } from 'lucide-react'
 import { AuthLayout } from '@/components/admin/AuthLayout'
 import { PasswordInput } from '@/components/admin/PasswordInput'
 import { TurnstileWidget } from '@/components/admin/TurnstileWidget'
+import { Button } from '@/components/ui/Button'
+import { TextInput } from '@/components/ui/Field'
 
 // Public key for the robot check. Without it, the login page works without the check.
 const TURNSTILE_SITE_KEY = import.meta.env.VITE_TURNSTILE_SITE_KEY as string | undefined
@@ -85,7 +87,8 @@ export const AdminLogin = () => {
           </label>
           <div className="relative">
             <Mail className="login-icons" size={18} />
-            <input
+            <TextInput
+              variant="bare"
               id="email"
               type="email"
               value={email}
@@ -104,6 +107,7 @@ export const AdminLogin = () => {
           <div className="relative">
             <Lock className="login-icons z-10" size={18} />
             <PasswordInput
+              variant="bare"
               id="password"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
@@ -132,15 +136,16 @@ export const AdminLogin = () => {
           />
         )}
 
-        <button
+        <Button
+          variant="gold"
           type="submit"
           disabled={isLoading || (!!TURNSTILE_SITE_KEY && !captchaToken)}
-          className="btn-gold w-full disabled:opacity-60"
+          className="w-full disabled:opacity-60"
         >
           {isLoading
             ? t('Öppnar ridån...', 'Opening the curtain...')
             : t('Lyft på ridån', 'Enter backstage')}
-        </button>
+        </Button>
       </form>
 
       <button onClick={() => navigate('/')} className="link-back">

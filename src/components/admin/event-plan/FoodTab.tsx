@@ -14,6 +14,8 @@ import { ContactMailModal } from '@/components/admin/contacts/ContactMailModal'
 import type { AdminEventPerformerRow, AdminEventOrganizerFoodRow } from '@/services/eventService'
 import type { GroupedStaffPerson } from '@/lib/staffRowGrouping'
 import type { DietaryCategory } from '@/types/types'
+import { Button } from '@/components/ui/Button'
+import { TextInput } from '@/components/ui/Field'
 
 type FoodPatch = {
   needs_food?: boolean
@@ -308,13 +310,14 @@ export const FoodTab = ({
                           artist's booking form, but the board often needs to clear things like
                           "none"). w-40 + max-w-40 both: Safari lets an input's intrinsic size win
                           over `width` in a flex row, max-width clamps it. */}
-                      <input
+                      <TextInput
+                        size="xs"
                         key={person.notes ?? ''}
                         type="text"
                         defaultValue={person.notes ?? ''}
                         onBlur={(e) => setNotes(person, e.target.value)}
                         placeholder={t('Allergier etc.', 'Allergies etc.')}
-                        className="w-40 max-w-40 shrink-0 velvet-input-sm"
+                        className="w-40 max-w-40 shrink-0"
                       />
                       {person.email && (
                         <button
@@ -369,13 +372,14 @@ export const FoodTab = ({
                   <span className="truncate">{person.name}</span>
                   <span className="text-accent/70 italic text-xs truncate">{person.subtitle}</span>
                 </div>
-                <button
+                <Button
+                  variant="small"
                   type="button"
                   onClick={() => setNeedsFood(person.kind, person.id, true)}
-                  className="text-xs py-1 px-2.5 border border-accent/20 rounded text-accent hover:bg-accent hover:text-black transition-colors shrink-0"
+                  className="py-1 px-2.5 shrink-0"
                 >
                   {t('Lägg till i matlistan', 'Add to food list')}
-                </button>
+                </Button>
               </div>
             ))
           )}

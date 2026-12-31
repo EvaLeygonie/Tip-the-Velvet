@@ -39,6 +39,7 @@ import { HolidayPosts } from '@/components/admin/marketing/HolidayPosts'
 import { NewsletterBuilder } from '@/components/admin/marketing/NewsletterBuilder'
 import { CustomPostForm } from '@/components/admin/marketing/CustomPostForm'
 import { CustomPostRow } from '@/components/admin/marketing/CustomPostRow'
+import { Button } from '@/components/ui/Button'
 
 const EMPTY_FIXED_POST: FixedMarketingPost = { isPosted: false, content: null, postDate: null }
 
@@ -239,18 +240,15 @@ export const AdminMarketing = () => {
             ['emails', t('Mailmallar', 'Email templates')],
           ] as const
         ).map(([tab, label]) => (
-          <button
+          <Button
             key={tab}
             type="button"
             onClick={() => setActiveTab(tab)}
-            className={
-              activeTab === tab
-                ? 'btn-gold text-xs py-2 px-4'
-                : 'btn-gold-outline text-xs py-2 px-4'
-            }
+            variant={activeTab === tab ? 'gold' : 'outline'}
+            className="text-xs py-2 px-4"
           >
             {label}
-          </button>
+          </Button>
         ))}
       </div>
 
@@ -361,14 +359,14 @@ export const AdminMarketing = () => {
                     {t('Egna inlägg', 'Custom posts')}
                   </h3>
                   {!showCustomPostForm && (
-                    <button
+                    <Button
+                      variant="small"
                       type="button"
                       onClick={() => setShowCustomPostForm(true)}
-                      className="flex items-center gap-1.5 text-[11px] py-1.5 px-3 border border-accent/20 rounded text-accent hover:bg-accent hover:text-black transition-colors"
                     >
                       <Plus className="h-3.5 w-3.5" />
                       {t('Lägg till', 'Add')}
-                    </button>
+                    </Button>
                   )}
                 </div>
 

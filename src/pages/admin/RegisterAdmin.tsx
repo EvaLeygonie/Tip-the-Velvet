@@ -7,6 +7,7 @@ import { toast } from 'sonner'
 import type { User } from '@supabase/supabase-js'
 import { AuthLayout } from '@/components/admin/AuthLayout'
 import { PasswordInput } from '@/components/admin/PasswordInput'
+import { Button } from '@/components/ui/Button'
 
 export const RegisterAdmin = () => {
   const { t } = useLanguage()
@@ -145,10 +146,11 @@ export const RegisterAdmin = () => {
         <div className="flex flex-col items-center text-center gap-4">
           <Lock className="h-6 w-6 text-gold" />
           <h2 className="text-xl font-bold">{t('Välj ditt lösenord', 'Choose your password')}</h2>
-          <button
+          <Button
+            variant="gold"
             type="button"
             onClick={handleUseLink}
-            className="w-full btn-gold py-3 flex items-center justify-center gap-2"
+            className="w-full py-3 flex items-center justify-center gap-2"
             disabled={linkStatus === 'checking'}
           >
             {linkStatus === 'checking' ? (
@@ -156,7 +158,7 @@ export const RegisterAdmin = () => {
             ) : (
               t('Fortsätt', 'Continue')
             )}
-          </button>
+          </Button>
         </div>
       </AuthLayout>
     )
@@ -247,9 +249,10 @@ export const RegisterAdmin = () => {
           />
         </div>
 
-        <button
+        <Button
+          variant="gold"
           type="submit"
-          className="w-full btn-gold py-3 flex items-center justify-center gap-2"
+          className="w-full py-3 flex items-center justify-center gap-2"
           disabled={updating}
         >
           {updating ? (
@@ -257,7 +260,7 @@ export const RegisterAdmin = () => {
           ) : (
             t('Spara lösenord & logga in', 'Save password & log in')
           )}
-        </button>
+        </Button>
       </form>
     </AuthLayout>
   )

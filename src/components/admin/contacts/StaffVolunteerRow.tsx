@@ -33,6 +33,8 @@ import { StaffHistoryList } from './StaffHistoryList'
 import { hasUnansweredStreak, type StaffHistoryEntry } from '@/lib/staffHistory'
 import { useContactRow } from '@/hooks/useContactRow'
 import { ContactRowFooter } from './ContactRowFooter'
+import { IconButton } from '@/components/ui/Button'
+import { TextInput, TextArea, SelectField } from '@/components/ui/Field'
 
 // Mirrors CastingApplicationRow.tsx's statusRowClass convention rather than inventing a
 // new one — plain border/bg tint, no pill, so it reads at a glance without competing with
@@ -428,16 +430,10 @@ export const StaffVolunteerRow = ({
           onClick={(e) => e.stopPropagation()}
         >
           <LanguageMarker language={row.language} />
-          <button
+          <IconButton
             onClick={() => row.email && onEmail(row)}
             disabled={!row.email}
-            className={`p-2 border rounded-md transition-colors shrink-0 ${
-              !row.email
-                ? 'opacity-0 pointer-events-none'
-                : eventStatus?.contactedAt
-                  ? 'bg-violet-500/10 border-violet-500/30 text-violet-300 hover:bg-violet-500 hover:text-black'
-                  : 'bg-accent/10 border-accent/20 text-accent hover:bg-accent hover:text-black'
-            }`}
+            className="p-2 ${ !row.email ? 'opacity-0 pointer-events-none' : eventStatus?.contactedAt ? 'bg-violet-500/10 border-violet-500/30 text-violet-300 hover:bg-violet-500 hover:text-black' : 'bg-accent/10 hover:text-black' }"
             title={
               row.email
                 ? eventStatus?.contactedAt
@@ -450,16 +446,16 @@ export const StaffVolunteerRow = ({
             }
           >
             <Mail className="h-4 w-4" />
-          </button>
+          </IconButton>
           {!isNew && (
             <>
-              <button
+              <IconButton
                 onClick={() => setShowEventPopover(true)}
-                className="p-2 border rounded-md transition-colors shrink-0 bg-accent/10 border-accent/20 text-accent hover:bg-accent hover:text-black"
+                className="p-2"
                 title={t('Lägg till i event', 'Add to event')}
               >
                 <CalendarPlus className="h-4 w-4" />
-              </button>
+              </IconButton>
               {showEventPopover && (
                 <AddToEventPopover
                   eventId={actionEventId}
@@ -483,69 +479,70 @@ export const StaffVolunteerRow = ({
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div className="space-y-1">
               <label className="form-label-gold block">{t('Namn', 'Name')}</label>
-              <input
+              <TextInput
+                size="sm"
                 type="text"
                 value={draft.name}
                 onChange={(e) => setDraft({ ...draft, name: e.target.value })}
-                className="velvet-input"
               />
             </div>
             <div className="space-y-1">
               <label className="form-label-gold block">{t('Roll', 'Role')}</label>
-              <select
+              <SelectField
+                size="sm"
                 value={draft.role}
                 onChange={(e) => setDraft({ ...draft, role: e.target.value as StaffVolunteerType })}
-                className="velvet-select"
               >
                 {roleOptions.map((opt) => (
                   <option key={opt.value} value={opt.value}>
                     {opt.label}
                   </option>
                 ))}
-              </select>
+              </SelectField>
             </div>
             <div className="space-y-1">
               <label className="form-label-gold block">{t('E-post', 'Email')}</label>
-              <input
+              <TextInput
+                size="sm"
                 type="email"
                 value={draft.email}
                 onChange={(e) => setDraft({ ...draft, email: e.target.value })}
-                className="velvet-input"
               />
             </div>
             <div className="space-y-1">
               <label className="form-label-gold block">{t('Telefon', 'Phone')}</label>
-              <input
+              <TextInput
+                size="sm"
                 type="text"
                 value={draft.phone}
                 onChange={(e) => setDraft({ ...draft, phone: e.target.value })}
-                className="velvet-input"
               />
             </div>
             <div className="space-y-1">
               <label className="form-label-gold block">{t('Länk', 'Link')}</label>
-              <input
+              <TextInput
+                size="sm"
                 type="text"
                 value={draft.link}
                 onChange={(e) => setDraft({ ...draft, link: e.target.value })}
-                className="velvet-input"
               />
             </div>
             <div className="space-y-1">
               <label className="form-label-gold block">{t('Arvode (SEK)', 'Fee (SEK)')}</label>
-              <input
+              <TextInput
+                size="sm"
                 type="number"
                 value={draft.fee}
                 onChange={(e) => setDraft({ ...draft, fee: e.target.value })}
-                className="velvet-input"
               />
             </div>
             <div className="space-y-1 sm:col-span-2">
               <label className="form-label-gold block">{t('Rolldetaljer', 'Role details')}</label>
-              <textarea
+              <TextArea
+                size="sm"
                 value={draft.role_details}
                 onChange={(e) => setDraft({ ...draft, role_details: e.target.value })}
-                className="velvet-textarea h-20 resize-none"
+                className="h-20 resize-none"
               />
             </div>
           </div>
@@ -555,10 +552,11 @@ export const StaffVolunteerRow = ({
               <label className="form-label-gold block">
                 {t('Styrelsens anteckning', 'Board note')}
               </label>
-              <textarea
+              <TextArea
+                size="sm"
                 value={draft.board_note}
                 onChange={(e) => setDraft({ ...draft, board_note: e.target.value })}
-                className="velvet-textarea h-20 resize-none"
+                className="h-20 resize-none"
               />
             </div>
           )}

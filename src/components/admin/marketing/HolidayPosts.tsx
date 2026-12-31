@@ -5,6 +5,8 @@ import { useLanguage } from '@/contexts/LanguageContext'
 import { HOLIDAY_POSTS, nextOccurrence } from '@/lib/holidayPosts'
 import { toLocalIsoDate } from '@/lib/marketingSchedule'
 import { getPostedHolidays, setHolidayPosted } from '@/services/marketingService'
+import { IconButton } from '@/components/ui/Button'
+import { TextArea } from '@/components/ui/Field'
 
 // Recurring holiday posts, soonest first. The text can be adjusted before copying; the
 // adjustment is not saved — permanent wording lives in src/lib/holidayPosts.ts.
@@ -80,15 +82,14 @@ export const HolidayPosts = () => {
                   {name}
                 </span>
               </button>
-              <button
+              <IconButton
                 type="button"
                 onClick={() => copy(text)}
                 title={t('Kopiera text', 'Copy text')}
                 aria-label={t('Kopiera text', 'Copy text')}
-                className="shrink-0 rounded border border-accent/20 p-1.5 text-accent transition-colors hover:bg-accent hover:text-black"
               >
                 <Copy className="h-3.5 w-3.5" />
-              </button>
+              </IconButton>
               <span className="shrink-0 font-mono text-xs text-foreground/50">
                 {date.toLocaleDateString(language === 'sv' ? 'sv-SE' : 'en-GB', {
                   day: 'numeric',
@@ -106,12 +107,13 @@ export const HolidayPosts = () => {
             </div>
             {isOpen && (
               <div className="space-y-2 border-t border-accent/10 bg-black/20 p-4">
-                <textarea
+                <TextArea
+                  size="sm"
                   rows={14}
                   aria-label={name}
                   value={text}
                   onChange={(e) => setTexts((prev) => ({ ...prev, [post.id]: e.target.value }))}
-                  className="w-full rounded-lg border border-accent/10 bg-black/30 p-3 text-sm leading-relaxed text-foreground/90 outline-none [color-scheme:dark] focus:border-accent/40"
+                  className="w-full p-3 leading-relaxed"
                 />
                 <p className="text-xs italic text-foreground/50">
                   {t(

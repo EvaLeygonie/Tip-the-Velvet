@@ -1,5 +1,7 @@
 import { useLanguage } from '@/contexts/LanguageContext'
 import { Plus, X } from 'lucide-react'
+import { Button } from '@/components/ui/Button'
+import { TextInput, SelectField } from '@/components/ui/Field'
 
 interface ContactsToolbarProps {
   searchValue: string
@@ -44,12 +46,13 @@ export const ContactsToolbar = ({
     <div className="flex flex-col sm:flex-row gap-3 items-stretch sm:items-center justify-between mb-4">
       <div className="flex flex-col sm:flex-row gap-3 flex-1">
         <div className="relative w-full sm:max-w-xs">
-          <input
+          <TextInput
+            size="sm"
             type="text"
             value={searchValue}
             onChange={(e) => onSearchChange(e.target.value)}
             placeholder={searchPlaceholder}
-            className="w-full text-sm bg-black/40 border border-accent/20 rounded p-2 pr-8 focus:border-accent text-white"
+            className="w-full pr-8 h-[46px]"
           />
           {searchValue && (
             <button
@@ -63,10 +66,12 @@ export const ContactsToolbar = ({
           )}
         </div>
         {filterOptions && onFilterChange && (
-          <select
+          <SelectField
+            size="sm"
+            status
+            className="h-[34px] sm:h-[46px]"
             value={filterValue}
             onChange={(e) => onFilterChange(e.target.value)}
-            className="admin-select"
           >
             <option value="">{filterAllLabel}</option>
             {filterOptions.map((opt) => (
@@ -74,7 +79,7 @@ export const ContactsToolbar = ({
                 {opt.label}
               </option>
             ))}
-          </select>
+          </SelectField>
         )}
         {onToggleChange && (
           <button
@@ -102,10 +107,10 @@ export const ContactsToolbar = ({
             <X className="h-4 w-4" />
           </button>
         )}
-        <button type="button" onClick={onAdd} className="btn-gold text-xs py-2 px-4 shrink-0">
+        <Button variant="gold" type="button" onClick={onAdd} className="text-xs py-2 px-4 shrink-0">
           <Plus className="h-3.5 w-3.5" />
           {addLabel}
-        </button>
+        </Button>
       </div>
     </div>
   )

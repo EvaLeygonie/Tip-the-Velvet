@@ -14,6 +14,8 @@ import {
   type DoorSlot,
 } from '@/lib/eventInfo'
 import { createDoorSlots, deleteDoorSlots, setDoorSlotName } from '@/services/eventInfoService'
+import { Button } from '@/components/ui/Button'
+import { TextInput, SelectField } from '@/components/ui/Field'
 
 interface InfoDoorShiftsProps {
   eventId: string
@@ -31,7 +33,6 @@ interface InfoDoorShiftsProps {
   onSplit?: (movedNames: string[]) => void
 }
 
-const inputClass = 'velvet-input'
 const OTHER_PERSON = '__other__'
 
 const durationOf = (s: Pick<DoorSlot, 'slot_start' | 'slot_end'>) =>
@@ -297,39 +298,43 @@ export const InfoDoorShifts = ({
       <div className="admin-panel velvet-surface p-4 flex flex-wrap items-end gap-3">
         <label className="space-y-1">
           <span className="form-label-gold block">{t('Från', 'From')}</span>
-          <input
+          <TextInput
+            size="sm"
             value={from}
             onChange={(e) => setFrom(e.target.value)}
-            className={`${inputClass} w-24`}
+            className="w-24"
           />
         </label>
         <label className="space-y-1">
           <span className="form-label-gold block">{t('Till', 'To')}</span>
-          <input
+          <TextInput
+            size="sm"
             value={to}
             onChange={(e) => setTo(e.target.value)}
-            className={`${inputClass} w-24`}
+            className="w-24"
           />
         </label>
         <label className="space-y-1">
           <span className="form-label-gold block">{t('Passlängd', 'Shift length')}</span>
-          <select
+          <SelectField
+            size="sm"
             value={minutes}
             onChange={(e) => setMinutes(Number(e.target.value))}
-            className={`${inputClass} w-32`}
+            className="w-32"
           >
             <option value={60}>{t('1 timme', '1 hour')}</option>
             <option value={30}>{t('30 minuter', '30 minutes')}</option>
-          </select>
+          </SelectField>
         </label>
-        <button
+        <Button
+          variant="gold"
           type="button"
           onClick={handleGenerate}
           disabled={busy || !eventStart}
-          className="btn-gold text-xs py-2 px-4"
+          className="text-xs py-2 px-4"
         >
           {t('Skapa pass', 'Create shifts')}
-        </button>
+        </Button>
         <div className="ml-auto text-sm text-foreground/70 text-right leading-tight">
           <div>
             {t(
@@ -379,24 +384,26 @@ export const InfoDoorShifts = ({
             )}
             <div className="flex gap-2">
               {uncovered > 0 && unplaced.length > 0 && (
-                <button
+                <Button
+                  variant="outline"
                   type="button"
                   onClick={handleAutoFill}
                   disabled={busy}
-                  className="btn-gold-outline text-xs py-1.5 px-3"
+                  className="text-xs py-1.5 px-3"
                 >
                   {t('Fyll lediga med volontärer', 'Fill open spots with volunteers')}
-                </button>
+                </Button>
               )}
               {slots.length > 0 && slots.every((s) => durationOf(s) === 60) && (
-                <button
+                <Button
+                  variant="outline"
                   type="button"
                   onClick={handleSplitToHalfHours}
                   disabled={busy}
-                  className="btn-gold-outline text-xs py-1.5 px-3"
+                  className="text-xs py-1.5 px-3"
                 >
                   {t('Dela upp i 30 min', 'Split into 30 min')}
-                </button>
+                </Button>
               )}
               <button
                 type="button"
@@ -426,7 +433,8 @@ export const InfoDoorShifts = ({
                 <div className="flex flex-1 min-w-0 flex-wrap gap-2">
                   {group.map((slot) =>
                     typing?.id === slot.id ? (
-                      <input
+                      <TextInput
+                        size="sm"
                         key={slot.id}
                         autoFocus
                         value={typing.value}
@@ -442,10 +450,11 @@ export const InfoDoorShifts = ({
                           setTyping(null)
                           if (value) handleName(slot, value)
                         }}
-                        className={`${inputClass} flex-1 min-w-32`}
+                        className="flex-1 min-w-32"
                       />
                     ) : (
-                      <select
+                      <SelectField
+                        size="sm"
                         key={slot.id}
                         value={slot.volunteer_name ?? ''}
                         onChange={(e) =>
@@ -453,7 +462,7 @@ export const InfoDoorShifts = ({
                             ? setTyping({ id: slot.id, value: '' })
                             : handleName(slot, e.target.value)
                         }
-                        className={`${inputClass} flex-1 min-w-32`}
+                        className="flex-1 min-w-32"
                       >
                         <option value="">{t('Ledig', 'Open')}</option>
                         {/* A name typed in by hand may not match a profile. */}
@@ -466,7 +475,7 @@ export const InfoDoorShifts = ({
                           </option>
                         ))}
                         <option value={OTHER_PERSON}>{t('Annan person…', 'Someone else…')}</option>
-                      </select>
+                      </SelectField>
                     )
                   )}
                 </div>

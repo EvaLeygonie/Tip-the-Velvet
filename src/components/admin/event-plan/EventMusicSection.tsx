@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { Save } from 'lucide-react'
 import { toast } from 'sonner'
 import { useLanguage } from '@/contexts/LanguageContext'
+import { TextInput } from '@/components/ui/Field'
 
 interface EventMusicSectionProps {
   // Before the show and between the acts.
@@ -47,12 +48,13 @@ const PlaylistField = ({ label, hint, value, onSave }: PlaylistFieldProps) => {
         )}
       </span>
       <div className="flex items-center gap-2">
-        <input
+        <TextInput
+          size="sm"
           type="text"
           value={draft}
           onChange={(e) => setDraft(e.target.value)}
           placeholder={t('Länk till spellista...', 'Link to playlist...')}
-          className="flex-1 h-9 text-sm bg-black/40 border border-accent/20 rounded px-2 text-foreground focus:border-accent"
+          className="flex-1"
         />
         <button
           onClick={handleSave}

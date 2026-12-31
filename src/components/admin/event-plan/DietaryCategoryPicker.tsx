@@ -1,6 +1,7 @@
 import { useLanguage } from '@/contexts/LanguageContext'
 import { dietaryCategoryLabel } from '@/lib/contactLabels'
 import type { DietaryCategory } from '@/types/types'
+import { SelectField } from '@/components/ui/Field'
 
 const OPTIONS: DietaryCategory[] = ['all_eater', 'vegetarian', 'vegan']
 
@@ -22,7 +23,8 @@ export const DietaryCategoryPicker = ({
   const { t } = useLanguage()
 
   return (
-    <select
+    <SelectField
+      size="xs"
       value={value ?? ''}
       onChange={(e) => onChange(e.target.value as DietaryCategory)}
       onClick={(e) => e.stopPropagation()}
@@ -31,7 +33,7 @@ export const DietaryCategoryPicker = ({
       // width with more right padding gives the arrow its own real space instead of
       // guessing at auto-sizing. Direct feedback 2026-10-07 (screenshot from Firefox
       // Developer Edition).
-      className={`w-32 text-xs bg-black/40 border border-accent/20 rounded py-1 pl-2 pr-7 focus:border-accent text-white ${className ?? ''}`}
+      className={`w-32 text-xs ${className ?? ''}`}
     >
       <option value="" disabled>
         {t('Mat...', 'Food...')}
@@ -41,6 +43,6 @@ export const DietaryCategoryPicker = ({
           {dietaryCategoryLabel(t, opt)}
         </option>
       ))}
-    </select>
+    </SelectField>
   )
 }

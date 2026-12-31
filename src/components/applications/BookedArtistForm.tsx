@@ -38,6 +38,7 @@ import { ActMusicEditor } from './booked-artist/ActMusicEditor'
 import { LogisticsSection } from './booked-artist/LogisticsSection'
 import { AgreedCompensationCard } from './booked-artist/AgreedCompensationCard'
 import { FormSaveBar } from './booked-artist/FormSaveBar'
+import { TextInput, TextArea } from '@/components/ui/Field'
 
 export type { AudioTrackItem, ReceiptItem } from './booked-artist/types'
 
@@ -669,7 +670,7 @@ export const BookedArtistForm: React.FC<BookedArtistFormProps> = ({
             <label className="form-label-block text-xs">
               {t('Aktens Namn / Act Name', 'Act Name')}
             </label>
-            <input
+            <TextInput
               type="text"
               name="act_name"
               placeholder={t('T.ex. Fire Spectacular', 'e.g. Fire Spectacular')}
@@ -683,7 +684,8 @@ export const BookedArtistForm: React.FC<BookedArtistFormProps> = ({
               <label className="form-label-gold text-xs block mb-1">
                 {t('Aktbeskrivning (Svenska)', 'Act Description (Swedish)')}
               </label>
-              <textarea
+              <TextArea
+                size="sm"
                 name="act_description_sv"
                 rows={3}
                 placeholder={t('Beskriv din akt på svenska...', 'Describe your act in Swedish...')}
@@ -697,7 +699,8 @@ export const BookedArtistForm: React.FC<BookedArtistFormProps> = ({
               <label className="form-label-gold text-xs block mb-1">
                 {t('Aktbeskrivning (Engelska)', 'Act Description (English)')}
               </label>
-              <textarea
+              <TextArea
+                size="sm"
                 name="act_description_eng"
                 rows={3}
                 placeholder={t('Beskriv din akt på engelska...', 'Describe your act in English...')}
@@ -751,7 +754,8 @@ export const BookedArtistForm: React.FC<BookedArtistFormProps> = ({
               <label className="form-label-block text-xs">
                 {t('Scen förberedelser', 'Stage preparations')}
               </label>
-              <textarea
+              <TextArea
+                size="sm"
                 name="stage_preparations"
                 rows={3}
                 placeholder={t(
@@ -768,7 +772,8 @@ export const BookedArtistForm: React.FC<BookedArtistFormProps> = ({
               <label className="form-label-block text-xs">
                 {t('Plock / städ', 'Pick up / cleaning')}
               </label>
-              <textarea
+              <TextArea
+                size="sm"
                 name="pick_up_cleaning"
                 rows={3}
                 placeholder={t(
@@ -786,7 +791,8 @@ export const BookedArtistForm: React.FC<BookedArtistFormProps> = ({
             <label className="form-label-block text-xs">
               {t('Övriga noteringar (Ljud, ljus & scenkrav)', 'Sound, Lighting & General Notes')}
             </label>
-            <textarea
+            <TextArea
+              size="sm"
               name="act_notes"
               rows={3}
               placeholder={t(

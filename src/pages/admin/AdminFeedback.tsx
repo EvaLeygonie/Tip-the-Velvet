@@ -45,6 +45,8 @@ import {
   resolveAspect,
   type CustomAspect,
 } from '@/lib/feedbackAspects'
+import { Button } from '@/components/ui/Button'
+import { TextInput, SelectField } from '@/components/ui/Field'
 
 type CommentFilter = 'all' | 'reviews' | 'details'
 
@@ -389,8 +391,9 @@ export const AdminFeedback = () => {
                 <label className="form-label-gold whitespace-nowrap basis-full sm:basis-auto">
                   {t('Omdömen öppnar', 'Feedback opens')}
                 </label>
-                <select
-                  className="velvet-select !w-auto flex-1 min-w-0 sm:!w-56 sm:flex-none"
+                <SelectField
+                  size="sm"
+                  className="!w-auto flex-1 min-w-0 sm:!w-56 sm:flex-none"
                   value={settings.feedback_mode}
                   onChange={(e) =>
                     void saveSettings({ feedback_mode: e.target.value as FeedbackMode })
@@ -401,7 +404,7 @@ export const AdminFeedback = () => {
                   </option>
                   <option value="open">{t('Öppna nu', 'Open now')}</option>
                   <option value="closed">{t('Stängda', 'Closed')}</option>
-                </select>
+                </SelectField>
                 <span
                   role="img"
                   aria-label={
@@ -436,24 +439,26 @@ export const AdminFeedback = () => {
                   <Eye size={14} className="inline mr-2" />
                   {t('Förhandsvisa', 'Preview')}
                 </a>
-                <button
+                <Button
+                  variant="outline"
                   type="button"
                   onClick={copyLink}
-                  className="btn-gold-outline text-xs py-2 px-4 whitespace-nowrap"
+                  className="text-xs py-2 px-4 whitespace-nowrap"
                 >
                   <Copy size={14} className="inline mr-2" />
                   {t('Kopiera länk', 'Copy link')}
-                </button>
-                <button
+                </Button>
+                <Button
+                  variant="outline"
                   type="button"
                   onClick={() => void downloadQr()}
                   title={t('Ladda ner QR-kod', 'Download QR code')}
                   aria-label={t('Ladda ner QR-kod', 'Download QR code')}
-                  className="btn-gold-outline text-xs py-2 px-4 whitespace-nowrap"
+                  className="text-xs py-2 px-4 whitespace-nowrap"
                 >
                   <Download size={14} className="inline mr-2" />
                   {t('QR-kod', 'QR code')}
-                </button>
+                </Button>
               </div>
             </div>
 
@@ -520,20 +525,22 @@ export const AdminFeedback = () => {
                     </strong>
                     :
                   </span>
-                  <button
+                  <Button
+                    variant="outline"
                     type="button"
                     onClick={() => void removeCategory(removing, 'event')}
-                    className="btn-gold-outline text-xs py-1.5 px-3"
+                    className="text-xs py-1.5 px-3"
                   >
                     {t('Bara det här eventet', 'Only this event')}
-                  </button>
-                  <button
+                  </Button>
+                  <Button
+                    variant="red"
                     type="button"
                     onClick={() => void removeCategory(removing, 'all')}
-                    className="btn-red text-xs py-1.5 px-3"
+                    className="text-xs py-1.5 px-3"
                   >
                     {t('Alla kommande event', 'All upcoming events')}
-                  </button>
+                  </Button>
                   <button
                     type="button"
                     onClick={() => setRemoving(null)}
@@ -546,20 +553,20 @@ export const AdminFeedback = () => {
 
               {adding && (
                 <div className="mt-3 grid gap-3 rounded-lg border border-accent/20 bg-black/20 p-3 sm:grid-cols-2 text-left">
-                  <input
-                    className="velvet-input"
+                  <TextInput
+                    size="sm"
                     placeholder={t('Namn på svenska', 'Name in Swedish')}
                     value={newSv}
                     onChange={(e) => setNewSv(e.target.value)}
                   />
-                  <input
-                    className="velvet-input"
+                  <TextInput
+                    size="sm"
                     placeholder={t('Namn på engelska (valfritt)', 'Name in English (optional)')}
                     value={newEng}
                     onChange={(e) => setNewEng(e.target.value)}
                   />
-                  <select
-                    className="velvet-select"
+                  <SelectField
+                    size="sm"
                     value={newScope}
                     onChange={(e) => setNewScope(e.target.value as 'event' | 'template')}
                   >
@@ -567,15 +574,16 @@ export const AdminFeedback = () => {
                     <option value="template">
                       {t('Mall: erbjuds på alla event', 'Template: offered on every event')}
                     </option>
-                  </select>
-                  <button
+                  </SelectField>
+                  <Button
+                    variant="gold"
                     type="button"
                     disabled={!newSv.trim()}
                     onClick={() => void addCategory()}
-                    className="btn-gold text-xs py-2 px-4 justify-self-end"
+                    className="text-xs py-2 px-4 justify-self-end"
                   >
                     {t('Lägg till', 'Add')}
-                  </button>
+                  </Button>
                 </div>
               )}
             </div>
@@ -662,21 +670,19 @@ export const AdminFeedback = () => {
                       ['details', t('Detaljer', 'Details')],
                     ] as const
                   ).map(([key, label]) => (
-                    <button
+                    <Button
                       key={key}
                       type="button"
                       onClick={() => setFilter(key)}
-                      className={
-                        filter === key
-                          ? 'btn-gold text-xs py-2 px-3 shrink-0 whitespace-nowrap !min-w-0'
-                          : 'btn-gold-outline text-xs py-2 px-3 shrink-0 whitespace-nowrap !min-w-0'
-                      }
+                      variant={filter === key ? 'gold' : 'outline'}
+                      className="text-xs py-2 px-3 shrink-0 whitespace-nowrap !min-w-0"
                     >
                       {label} <span className="opacity-60">{countFor(key)}</span>
-                    </button>
+                    </Button>
                   ))}
-                  <select
-                    className="velvet-select !w-44 shrink-0"
+                  <SelectField
+                    size="sm"
+                    className="!w-44 shrink-0"
                     value={`${minStars}-${maxStars}`}
                     onChange={(e) => {
                       const [lo, hi] = e.target.value.split('-').map(Number)
@@ -688,9 +694,10 @@ export const AdminFeedback = () => {
                     <option value="1-2">{t('1-2 stjärnor', '1-2 stars')}</option>
                     <option value="3-3">{t('3 stjärnor', '3 stars')}</option>
                     <option value="4-5">{t('4-5 stjärnor', '4-5 stars')}</option>
-                  </select>
-                  <input
-                    className="velvet-input min-w-[8rem] flex-1"
+                  </SelectField>
+                  <TextInput
+                    size="sm"
+                    className="min-w-[8rem] flex-1"
                     placeholder={t('Sök...', 'Search...')}
                     value={search}
                     onChange={(e) => setSearch(e.target.value)}

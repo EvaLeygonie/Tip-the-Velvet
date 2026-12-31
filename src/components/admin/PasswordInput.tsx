@@ -1,8 +1,10 @@
-import { useState, type InputHTMLAttributes } from 'react'
+import { useState, type ComponentProps } from 'react'
 import { Eye, EyeOff } from 'lucide-react'
 import { useLanguage } from '@/contexts/LanguageContext'
+import { TextInput } from '@/components/ui/Field'
 
-type PasswordInputProps = Omit<InputHTMLAttributes<HTMLInputElement>, 'type'>
+// variant="bare" for the login card, which brings its own field style
+type PasswordInputProps = Omit<ComponentProps<typeof TextInput>, 'type'>
 
 // Password field with an eye button that shows or hides what has been typed
 export const PasswordInput = ({ className = '', ...props }: PasswordInputProps) => {
@@ -12,7 +14,11 @@ export const PasswordInput = ({ className = '', ...props }: PasswordInputProps) 
 
   return (
     <div className="relative">
-      <input {...props} type={visible ? 'text' : 'password'} className={`${className} !pr-12`} />
+      <TextInput
+        {...props}
+        type={visible ? 'text' : 'password'}
+        className={`${className} !pr-12`}
+      />
       <button
         type="button"
         onClick={() => setVisible((v) => !v)}

@@ -5,6 +5,8 @@ import { useLanguage } from '@/contexts/LanguageContext'
 import { vipCategoryLabel } from '@/lib/contactLabels'
 import type { VipManualEntry, VipEntryCategory } from '@/types/types'
 import { useConfirm } from '@/contexts/ConfirmContext'
+import { Button } from '@/components/ui/Button'
+import { TextInput, TextArea, SelectField } from '@/components/ui/Field'
 
 const CATEGORY_OPTIONS: VipEntryCategory[] = ['ticket_winner', 'contest_winner', 'other']
 
@@ -111,76 +113,79 @@ export const VipManualEntryRow = ({
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div className="space-y-1">
               <label className="form-label-gold block">{t('Namn', 'Name')}</label>
-              <input
+              <TextInput
+                size="sm"
                 type="text"
                 value={draft.name}
                 onChange={(e) => setDraft({ ...draft, name: e.target.value })}
-                className="velvet-input"
               />
             </div>
             <div className="space-y-1">
               <label className="form-label-gold block">Email</label>
-              <input
+              <TextInput
+                size="sm"
                 type="email"
                 value={draft.email}
                 onChange={(e) => setDraft({ ...draft, email: e.target.value })}
-                className="velvet-input"
               />
             </div>
             <div className="space-y-1 sm:col-span-2">
               <label className="form-label-gold block">{t('Kategori', 'Category')}</label>
-              <select
+              <SelectField
+                size="sm"
                 value={draft.category}
                 onChange={(e) =>
                   setDraft({ ...draft, category: e.target.value as VipEntryCategory })
                 }
-                className="velvet-select"
               >
                 {CATEGORY_OPTIONS.map((category) => (
                   <option key={category} value={category}>
                     {vipCategoryLabel(t, category)}
                   </option>
                 ))}
-              </select>
+              </SelectField>
             </div>
           </div>
 
           <div className="space-y-1">
             <label className="form-label-gold block">{t('Anteckning', 'Note')}</label>
-            <textarea
+            <TextArea
+              size="sm"
               value={draft.note}
               onChange={(e) => setDraft({ ...draft, note: e.target.value })}
-              className="velvet-textarea h-20 resize-none"
+              className="h-20 resize-none"
             />
           </div>
 
           <div className="flex items-center justify-between gap-3 pt-2 border-t border-accent/10">
             {!isNew ? (
-              <button type="button" onClick={handleDelete} className="btn-red text-xs py-2 px-4">
+              <Button
+                variant="red"
+                type="button"
+                onClick={handleDelete}
+                className="text-xs py-2 px-4"
+              >
                 {t('Radera', 'Delete')}
-              </button>
+              </Button>
             ) : (
               <div />
             )}
             <div className="flex items-center gap-2">
               {isNew && onCancelNew && (
-                <button
-                  type="button"
-                  onClick={() => onCancelNew(row.id)}
-                  className="px-4 py-2 text-xs border border-accent/20 rounded text-foreground/70 hover:bg-white/5 transition-colors"
-                >
+                <Button variant="secondary" type="button" onClick={() => onCancelNew(row.id)}>
                   {t('Avbryt', 'Cancel')}
-                </button>
+                </Button>
               )}
-              <button
+              <Button
+                variant="gold"
                 type="button"
                 onClick={handleSave}
                 disabled={isSaving}
-                className="btn-gold text-xs py-2 px-4 flex items-center gap-1.5"
+                className="text-xs py-2 px-4 flex items-center gap-1.5"
               >
                 {isSaving && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
                 {t('Spara', 'Save')}
-              </button>
+              </Button>
             </div>
           </div>
         </div>

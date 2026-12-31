@@ -6,6 +6,8 @@ import { useLanguage } from '@/contexts/LanguageContext'
 import type { Venue } from '@/types/types'
 import { useContactRow } from '@/hooks/useContactRow'
 import { ContactRowFooter } from './ContactRowFooter'
+import { IconButton } from '@/components/ui/Button'
+import { TextInput, TextArea } from '@/components/ui/Field'
 
 interface VenueRowProps {
   row: Venue
@@ -146,18 +148,14 @@ export const VenueRow = ({
           onClick={(e) => e.stopPropagation()}
         >
           <LanguageMarker language={row.language} />
-          <button
+          <IconButton
             onClick={() => row.email && onEmail(row)}
             disabled={!row.email}
-            className={`p-2 border rounded-md transition-colors shrink-0 ${
-              row.email
-                ? 'bg-accent/10 border-accent/20 text-accent hover:bg-accent hover:text-black'
-                : 'opacity-0 pointer-events-none'
-            }`}
+            className="p-2 ${ row.email ? 'bg-accent/10 hover:text-black' : 'opacity-0 pointer-events-none' }"
             title={row.email ? t('Skicka mail', 'Send email') : undefined}
           >
             <Mail className="h-4 w-4" />
-          </button>
+          </IconButton>
         </div>
       </div>
 
@@ -169,89 +167,89 @@ export const VenueRow = ({
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div className="space-y-1">
               <label className="form-label-gold block">{t('Namn', 'Name')}</label>
-              <input
+              <TextInput
+                size="sm"
                 type="text"
                 value={draft.name}
                 onChange={(e) => setDraft({ ...draft, name: e.target.value })}
-                className="velvet-input"
               />
             </div>
             <div className="space-y-1">
               <label className="form-label-gold block">{t('Plats', 'Location')}</label>
-              <input
+              <TextInput
+                size="sm"
                 type="text"
                 value={draft.location}
                 onChange={(e) => setDraft({ ...draft, location: e.target.value })}
-                className="velvet-input"
               />
             </div>
             <div className="space-y-1">
               <label className="form-label-gold block">
                 {t('Närmaste hållplats (visas för alla)', 'Nearest stop (shown to everyone)')}
               </label>
-              <input
+              <TextInput
+                size="sm"
                 type="text"
                 value={draft.nearest_stop}
                 placeholder={t('T.ex. Järntorget', 'e.g. Järntorget')}
                 onChange={(e) => setDraft({ ...draft, nearest_stop: e.target.value })}
-                className="velvet-input"
               />
             </div>
             <div className="space-y-1">
               <label className="form-label-gold block">{t('Kartlänk', 'Map link')}</label>
-              <input
+              <TextInput
+                size="sm"
                 type="text"
                 value={draft.map_link}
                 onChange={(e) => setDraft({ ...draft, map_link: e.target.value })}
-                className="velvet-input"
               />
             </div>
             <div className="space-y-1">
               <label className="form-label-gold block">{t('E-post', 'Email')}</label>
-              <input
+              <TextInput
+                size="sm"
                 type="email"
                 value={draft.email}
                 onChange={(e) => setDraft({ ...draft, email: e.target.value })}
-                className="velvet-input"
               />
             </div>
             <div className="space-y-1">
               <label className="form-label-gold block">{t('Telefon', 'Phone')}</label>
-              <input
+              <TextInput
+                size="sm"
                 type="text"
                 value={draft.phone}
                 onChange={(e) => setDraft({ ...draft, phone: e.target.value })}
-                className="velvet-input"
               />
             </div>
             <div className="space-y-1">
               <label className="form-label-gold block">
                 {t('Kontaktperson', 'Contact person')}
               </label>
-              <input
+              <TextInput
+                size="sm"
                 type="text"
                 value={draft.contact_person}
                 onChange={(e) => setDraft({ ...draft, contact_person: e.target.value })}
-                className="velvet-input"
               />
             </div>
             <div className="grid grid-cols-2 gap-3">
               <div className="space-y-1">
                 <label className="form-label-gold block">{t('Pris (SEK)', 'Price (SEK)')}</label>
-                <input
+                <TextInput
+                  size="sm"
                   type="number"
                   value={draft.price}
                   onChange={(e) => setDraft({ ...draft, price: e.target.value })}
-                  className="velvet-input"
                 />
               </div>
               <div className="space-y-1">
                 <label className="form-label-gold block">{t('Portkod', 'Entry code')}</label>
-                <input
+                <TextInput
+                  size="sm"
                   type="text"
                   value={draft.door_code}
                   onChange={(e) => setDraft({ ...draft, door_code: e.target.value })}
-                  className="velvet-input"
                 />
               </div>
             </div>
@@ -260,7 +258,8 @@ export const VenueRow = ({
                 <label className="form-label-gold block">
                   {t('Info till artisterna (svenska)', 'Info for the artists (Swedish)')}
                 </label>
-                <textarea
+                <TextArea
+                  size="sm"
                   rows={6}
                   value={draft.practical_info_sv}
                   placeholder={t(
@@ -268,14 +267,14 @@ export const VenueRow = ({
                     'Stage size, load-in, mirrors, food nearby…'
                   )}
                   onChange={(e) => setDraft({ ...draft, practical_info_sv: e.target.value })}
-                  className="velvet-field"
                 />
               </div>
               <div className="space-y-1">
                 <label className="form-label-gold block">
                   {t('Info till artisterna (engelska)', 'Info for the artists (English)')}
                 </label>
-                <textarea
+                <TextArea
+                  size="sm"
                   rows={6}
                   value={draft.practical_info_eng}
                   placeholder={t(
@@ -283,7 +282,6 @@ export const VenueRow = ({
                     'Stage size, load-in, mirrors, food nearby…'
                   )}
                   onChange={(e) => setDraft({ ...draft, practical_info_eng: e.target.value })}
-                  className="velvet-field"
                 />
               </div>
             </div>

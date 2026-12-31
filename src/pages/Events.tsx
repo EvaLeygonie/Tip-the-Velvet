@@ -10,6 +10,7 @@ import { getFeedbackAverages } from '@/services/feedbackService'
 import { Seo } from '@/components/Seo'
 import { ShowMoreButton } from '@/components/ShowMoreButton'
 import { useShowMore } from '@/hooks/useShowMore'
+import { Button } from '@/components/ui/Button'
 
 export const Events = () => {
   const [oldEvents, setOldEvents] = useState<OldEvent[]>([])
@@ -83,10 +84,10 @@ export const Events = () => {
             <div className="header-side-content md:justify-end">
               {user && (
                 <Link to="/admin/event-editor">
-                  <button className="btn-admin">
+                  <Button variant="subtle">
                     <span className="text-lg">+</span>
                     {t('Skapa Event', 'Add Event')}
-                  </button>
+                  </Button>
                 </Link>
               )}
             </div>
@@ -109,17 +110,18 @@ export const Events = () => {
                   )}
                 </p>
                 <div className="pt-3">
-                  <button
+                  <Button
+                    variant="outline"
                     type="button"
                     onClick={() =>
                       document
                         .getElementById('newsletter')
                         ?.scrollIntoView({ behavior: 'smooth', block: 'center' })
                     }
-                    className="btn-gold-outline !py-1.5"
+                    className="!py-1.5"
                   >
                     {t('Till nyhetsbrevet', 'Go to the newsletter')}
-                  </button>
+                  </Button>
                 </div>
               </div>
             )}

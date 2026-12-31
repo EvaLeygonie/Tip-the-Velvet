@@ -28,6 +28,8 @@ const ROLE_LABEL: Record<AdminEventPerformerRow['lineup_role'], string> = {
   headliner: 'Headliner',
 }
 import { eventLinkLine } from './postText'
+import { IconButton } from '@/components/ui/Button'
+import { TextInput } from '@/components/ui/Field'
 
 interface ArtistOverviewCardProps {
   row: AdminEventPerformerRow
@@ -194,24 +196,22 @@ export const ArtistOverviewCard = ({ row, event, onChanged }: ArtistOverviewCard
       </a>
 
       <div className="flex items-center justify-end gap-1.5 ml-auto shrink-0 basis-full sm:basis-auto">
-        <button
+        <IconButton
           type="button"
           onClick={handleDownloadImage}
           disabled={!row.eventPromoImageId}
           title={t('Ladda ner bild', 'Download image')}
-          className="p-1.5 border border-accent/20 rounded text-accent hover:bg-accent hover:text-black transition-colors disabled:opacity-30 disabled:pointer-events-none"
         >
           <Download className="h-3.5 w-3.5" />
-        </button>
-        <button
+        </IconButton>
+        <IconButton
           type="button"
           onClick={handleCopyPromoText}
           title={t('Kopiera text', 'Copy text')}
-          className="p-1.5 border border-accent/20 rounded text-accent hover:bg-accent hover:text-black transition-colors"
         >
           <Copy className="h-3.5 w-3.5" />
-        </button>
-        <button
+        </IconButton>
+        <IconButton
           type="button"
           onClick={handleCopyInstagramHandle}
           disabled={!instagramHandle}
@@ -220,10 +220,9 @@ export const ArtistOverviewCard = ({ row, event, onChanged }: ArtistOverviewCard
               ? t('Kopiera Instagram-tagg', 'Copy Instagram tag')
               : t('Ingen Instagram-länk', 'No Instagram link')
           }
-          className="p-1.5 border border-accent/20 rounded text-accent hover:bg-accent hover:text-black transition-colors disabled:opacity-30 disabled:pointer-events-none"
         >
           <AtSign className="h-3.5 w-3.5" />
-        </button>
+        </IconButton>
 
         {row.is_revealed ? (
           <button
@@ -240,11 +239,12 @@ export const ArtistOverviewCard = ({ row, event, onChanged }: ArtistOverviewCard
             {t('Avslöjad', 'Revealed')}
           </button>
         ) : (
-          <input
+          <TextInput
+            size="xs"
             type="date"
             value={row.reveal_date ?? ''}
             onChange={(e) => handleRevealDateChange(e.target.value)}
-            className="h-7 w-[128px] text-xs bg-black/40 border border-accent/20 rounded px-2 text-white"
+            className="w-[128px] text-xs !h-10"
           />
         )}
 

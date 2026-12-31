@@ -3,6 +3,8 @@ import { createPortal } from 'react-dom'
 import { jsPDF } from 'jspdf'
 import { useLanguage } from '@/contexts/LanguageContext'
 import { thankYouText, type ThankYouNames } from '@/lib/showNight'
+import { Button } from '@/components/ui/Button'
+import { TextArea } from '@/components/ui/Field'
 
 interface ThankYouModalProps {
   eventTitle: string
@@ -53,12 +55,7 @@ export const ThankYouModal = ({ eventTitle, names, onClose }: ThankYouModalProps
         <h4 className="font-decorative text-lg text-accent text-center">
           {t('Tacklista till värden', "The host's thank-you list")}
         </h4>
-        <textarea
-          rows={16}
-          value={text}
-          onChange={(e) => setText(e.target.value)}
-          className="velvet-field"
-        />
+        <TextArea size="sm" rows={16} value={text} onChange={(e) => setText(e.target.value)} />
         <p className="text-xs text-foreground/50">
           {t(
             'Ändra fritt före utskrift. Ändringarna sparas inte. Språkbytet börjar om listan.',
@@ -66,24 +63,26 @@ export const ThankYouModal = ({ eventTitle, names, onClose }: ThankYouModalProps
           )}
         </p>
         <div className="flex justify-between gap-2">
-          <button
+          <Button
+            variant="outline"
             type="button"
             onClick={switchLanguage}
-            className="btn-gold-outline text-xs py-2 px-4"
+            className="text-xs py-2 px-4"
           >
             {isSv ? 'English' : 'Svenska'}
-          </button>
+          </Button>
           <div className="flex gap-2">
-            <button type="button" onClick={onClose} className="btn-gold-outline text-xs py-2 px-4">
+            <Button variant="outline" type="button" onClick={onClose} className="text-xs py-2 px-4">
               {t('Stäng', 'Close')}
-            </button>
-            <button
+            </Button>
+            <Button
+              variant="gold"
               type="button"
               onClick={() => downloadPdf(isSv ? 'Tack!' : 'Thank you!', eventTitle, text)}
-              className="btn-gold text-xs py-2 px-4"
+              className="text-xs py-2 px-4"
             >
               PDF
-            </button>
+            </Button>
           </div>
         </div>
       </div>

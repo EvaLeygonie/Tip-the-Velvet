@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { Button } from '@/components/ui/Button'
 import { Link } from 'react-router-dom'
 import { Download, FileText, Loader2 } from 'lucide-react'
 import { toast } from 'sonner'
@@ -81,8 +82,6 @@ export const DocumentsMenu = ({ eventId, ids, load, extras = [] }: DocumentsMenu
   const idx = language === 'sv' ? 0 : 1
 
   const rowClass = 'flex items-center gap-3 px-3 py-2.5'
-  const buttonClass =
-    'flex items-center gap-1.5 text-xs py-1.5 px-3 border border-accent/20 rounded text-accent hover:bg-accent hover:text-black transition-colors shrink-0 disabled:opacity-40'
 
   return (
     <div ref={rootRef} className="sm:relative flex items-center">
@@ -129,11 +128,12 @@ export const DocumentsMenu = ({ eventId, ids, load, extras = [] }: DocumentsMenu
                       </Link>
                     )}
                   </div>
-                  <button
+                  <Button
+                    variant="small"
+                    className="shrink-0"
                     type="button"
                     onClick={() => handleDownload(doc.id)}
                     disabled={busy !== null || !data}
-                    className={buttonClass}
                   >
                     {busy === doc.id ? (
                       <Loader2 className="h-3.5 w-3.5 animate-spin" />
@@ -141,7 +141,7 @@ export const DocumentsMenu = ({ eventId, ids, load, extras = [] }: DocumentsMenu
                       <Download className="h-3.5 w-3.5" />
                     )}
                     PDF
-                  </button>
+                  </Button>
                 </div>
               )
             })}
@@ -152,10 +152,15 @@ export const DocumentsMenu = ({ eventId, ids, load, extras = [] }: DocumentsMenu
                   <div className="text-sm text-foreground">{extra.label}</div>
                   <div className="text-xs text-foreground/50">{extra.description}</div>
                 </div>
-                <button type="button" onClick={extra.onDownload} className={buttonClass}>
+                <Button
+                  variant="small"
+                  className="shrink-0"
+                  type="button"
+                  onClick={extra.onDownload}
+                >
                   <Download className="h-3.5 w-3.5" />
                   A4
-                </button>
+                </Button>
               </div>
             ))}
         </div>

@@ -4,6 +4,7 @@ import { ArrowLeft, Check } from 'lucide-react'
 import { useLanguage } from '@/contexts/LanguageContext'
 import { getVipCheckins, setVipCheckin } from '@/services/eventInfoService'
 import type { VipSection } from '@/lib/eventDocuments'
+import { TextInput } from '@/components/ui/Field'
 
 const POLL_MS = 5000
 
@@ -187,12 +188,13 @@ export const VipList = () => {
           </p>
         )}
 
-        <input
+        <TextInput
+          size="sm"
           type="search"
           value={query}
           onChange={(e) => setQuery(e.target.value)}
           placeholder={t('Sök namn…', 'Search name…')}
-          className="velvet-input mt-6 mb-8"
+          className="mt-6 mb-8"
         />
 
         <div className="space-y-8 text-left">

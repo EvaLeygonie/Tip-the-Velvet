@@ -10,6 +10,7 @@ import {
 } from 'react'
 import { createPortal } from 'react-dom'
 import { useLanguage } from '@/contexts/LanguageContext'
+import { Button } from '@/components/ui/Button'
 
 export interface ConfirmOptions {
   title?: string
@@ -91,23 +92,25 @@ export const ConfirmProvider = ({ children }: { children: ReactNode }) => {
                 {pending.message}
               </p>
               <div className="flex items-center justify-center gap-3 pt-2">
-                <button
+                <Button
                   ref={cancelRef}
                   type="button"
                   onClick={() => settle(false)}
-                  className="btn-action !min-w-[7rem] text-accent border-accent/40 bg-accent/5 hover:bg-accent hover:text-black"
+                  variant="outline"
+                  className="!min-w-[7rem]"
                 >
                   {pending.cancelLabel ?? t('Avbryt', 'Cancel')}
-                </button>
-                <button
+                </Button>
+                <Button
+                  variant={pending.destructive ? 'red' : 'gold'}
                   ref={confirmRef}
                   type="button"
                   onClick={() => settle(true)}
-                  className={`${pending.destructive ? 'btn-red' : 'btn-gold'} !min-w-[7rem]`}
+                  className={`!min-w-[7rem]`}
                 >
                   {pending.confirmLabel ??
                     (pending.destructive ? t('Radera', 'Delete') : t('Bekräfta', 'Confirm'))}
-                </button>
+                </Button>
               </div>
             </div>
           </div>,

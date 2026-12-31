@@ -85,6 +85,8 @@ Netlify Edge Functions (`netlify/edge-functions/*`, Deno runtime) are the only p
 
 Tailwind, with the recurring dark/gold "velvet" theme expressed as reusable component classes in `src/index.css` (`@layer components`) rather than repeated utility soup — e.g. `.page-shell`, `.gold-divider`, `.callout-panel`, `.form-label-gold`, `.velvet-warning-box`, `.loading-container`. Reuse these classes for new admin/public pages instead of rebuilding the look with raw Tailwind. Color palette (deep wine background, cream foreground, red primary, gold accent) is documented in `notes.md`.
 
+Buttons and form fields go through the shared components in `src/components/ui`: `Button` (`variant`: gold, outline, inactive, red, amber, subtle, secondary, small), `IconButton`, `TextInput`, `TextArea` and `SelectField` (`size`: md for public forms, sm for admin, xs for dense rows; `variant="bare"` for one-off inline fields). Don't restyle a raw `<input>` or `<select>`, and don't build class names from variables (Tailwind drops classes it can't read as whole words).
+
 ### Code style
 
 Prettier is configured (no semicolons, single quotes, 100-char width) — this differs from many defaults, so trust `.prettierrc` over habit. ESLint (`eslint.config.js`) covers `react-hooks` and `react-refresh` rules on top of the TS defaults.

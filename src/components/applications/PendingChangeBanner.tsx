@@ -4,6 +4,7 @@ import { useLanguage } from '@/contexts/LanguageContext'
 import { describeChanges } from '@/lib/bookingTerms'
 import { acceptBookingChange } from '@/services/applicationService'
 import type { CastingApplicationPortalData } from '@/types/types'
+import { Button } from '@/components/ui/Button'
 
 interface PendingChangeBannerProps {
   application: CastingApplicationPortalData
@@ -55,9 +56,9 @@ export const PendingChangeBanner = ({ application, onAccepted }: PendingChangeBa
           'Your booking stays as it is until you accept.'
         )}
       </p>
-      <button type="button" className="btn-gold" onClick={accept} disabled={saving}>
+      <Button variant="gold" type="button" onClick={accept} disabled={saving}>
         {t('Godkänn ändringen', 'Accept the change')}
-      </button>
+      </Button>
       <a
         href="mailto:velvet.gbg@gmail.com"
         className="block text-xs text-foreground/70 hover:text-accent"

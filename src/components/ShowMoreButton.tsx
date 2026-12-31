@@ -1,4 +1,5 @@
 import { useLanguage } from '@/contexts/LanguageContext'
+import { Button } from '@/components/ui/Button'
 
 export const ShowMoreButton = ({
   remaining,
@@ -12,9 +13,9 @@ export const ShowMoreButton = ({
 
   return (
     <div className="flex justify-center mt-6">
-      <button type="button" onClick={onClick} className="btn-gold-outline">
+      <Button variant="outline" type="button" onClick={onClick}>
         {t('Visa fler', 'Show more')} ({remaining})
-      </button>
+      </Button>
     </div>
   )
 }

@@ -21,6 +21,8 @@ import { CastingApplicationRow } from '@/components/admin/CastingApplicationRow'
 import { DollarSign, Music, Users, Mail, Loader2 } from 'lucide-react'
 import { withTimeout } from '@/lib/utils'
 import { toast } from 'sonner'
+import { Button, IconButton } from '@/components/ui/Button'
+import { TextInput, TextArea } from '@/components/ui/Field'
 
 // The casting tab of the Event plan page (it used to be the Artist booking page): the applications
 // for the selected event, sorted into unsorted / yes / maybe / no. The page around it (event
@@ -419,11 +421,11 @@ export const CastingTab = ({ onOpenTab }: { onOpenTab: (tab: 'show' | 'travel') 
           <div className="flex items-center gap-2">
             <h5 className="font-decorative text-base text-foreground/80">{title}</h5>
             {isYesSection && (
-              <button
+              <IconButton
                 type="button"
                 onClick={openBulkMailModal}
                 disabled={bookedApps.length === 0}
-                className="p-1.5 border rounded-md transition-colors shrink-0 bg-accent/10 border-accent/20 text-accent hover:bg-accent hover:text-black disabled:opacity-30 disabled:cursor-not-allowed disabled:hover:bg-accent/10 disabled:hover:text-accent"
+                className="disabled:cursor-not-allowed disabled:hover:bg-accent/10 disabled:hover:text-accent"
                 title={
                   bookedApps.length === 0
                     ? t('Inga bokade artister ännu', 'No booked artists yet')
@@ -431,7 +433,7 @@ export const CastingTab = ({ onOpenTab }: { onOpenTab: (tab: 'show' | 'travel') 
                 }
               >
                 <Mail className="h-3.5 w-3.5" />
-              </button>
+              </IconButton>
             )}
           </div>
 
@@ -595,32 +597,33 @@ export const CastingTab = ({ onOpenTab }: { onOpenTab: (tab: 'show' | 'travel') 
                     <label className="text-[11px] uppercase tracking-wider text-muted-foreground font-mono block">
                       {t('Ämnesrad', 'Subject')}
                     </label>
-                    <input
+                    <TextInput
+                      size="sm"
                       type="text"
                       value={bulkSubjectSv}
                       onChange={(e) => setBulkSubjectSv(e.target.value)}
-                      className="velvet-field"
                     />
                   </div>
                   <div className="space-y-1">
                     <label className="text-[11px] uppercase tracking-wider text-muted-foreground font-mono block">
                       {t('Hälsning', 'Greeting')}
                     </label>
-                    <input
+                    <TextInput
+                      size="sm"
                       type="text"
                       value={bulkGreetingSv}
                       onChange={(e) => setBulkGreetingSv(e.target.value)}
-                      className="velvet-field"
                     />
                   </div>
                   <div className="space-y-1">
                     <label className="text-[11px] uppercase tracking-wider text-muted-foreground font-mono block">
                       {t('Mailtext', 'Email Text')}
                     </label>
-                    <textarea
+                    <TextArea
+                      size="sm"
                       value={bulkBodySv}
                       onChange={(e) => setBulkBodySv(e.target.value)}
-                      className="velvet-textarea h-40 resize-none"
+                      className="h-40 resize-none"
                     />
                   </div>
                 </div>
@@ -633,50 +636,52 @@ export const CastingTab = ({ onOpenTab }: { onOpenTab: (tab: 'show' | 'travel') 
                     <label className="text-[11px] uppercase tracking-wider text-muted-foreground font-mono block">
                       {t('Ämnesrad', 'Subject')}
                     </label>
-                    <input
+                    <TextInput
+                      size="sm"
                       type="text"
                       value={bulkSubjectEn}
                       onChange={(e) => setBulkSubjectEn(e.target.value)}
-                      className="velvet-field"
                     />
                   </div>
                   <div className="space-y-1">
                     <label className="text-[11px] uppercase tracking-wider text-muted-foreground font-mono block">
                       {t('Hälsning', 'Greeting')}
                     </label>
-                    <input
+                    <TextInput
+                      size="sm"
                       type="text"
                       value={bulkGreetingEn}
                       onChange={(e) => setBulkGreetingEn(e.target.value)}
-                      className="velvet-field"
                     />
                   </div>
                   <div className="space-y-1">
                     <label className="text-[11px] uppercase tracking-wider text-muted-foreground font-mono block">
                       {t('Mailtext', 'Email Text')}
                     </label>
-                    <textarea
+                    <TextArea
+                      size="sm"
                       value={bulkBodyEn}
                       onChange={(e) => setBulkBodyEn(e.target.value)}
-                      className="velvet-textarea h-40 resize-none"
+                      className="h-40 resize-none"
                     />
                   </div>
                 </div>
               </div>
 
               <div className="flex items-center justify-end gap-3 pt-2 border-t border-accent/10">
-                <button
+                <Button
+                  variant="secondary"
                   type="button"
                   onClick={() => setShowBulkMailModal(false)}
-                  className="px-4 py-2 text-xs border border-accent/20 rounded text-foreground/70 hover:bg-white/5 transition-colors"
                   disabled={isSendingBulkMail}
                 >
                   {t('Avbryt', 'Cancel')}
-                </button>
-                <button
+                </Button>
+                <Button
+                  variant="gold"
                   type="button"
                   onClick={handleSendBulkMail}
-                  className="btn-gold text-xs py-2 px-4 flex items-center gap-1.5"
+                  className="text-xs py-2 px-4 flex items-center gap-1.5"
                   disabled={isSendingBulkMail || bookedApps.length === 0}
                 >
                   {isSendingBulkMail ? (
@@ -687,7 +692,7 @@ export const CastingTab = ({ onOpenTab }: { onOpenTab: (tab: 'show' | 'travel') 
                   {isSendingBulkMail
                     ? t('Skickar...', 'Sending...')
                     : t('Skicka till alla', 'Send to all')}
-                </button>
+                </Button>
               </div>
             </div>
           </div>,

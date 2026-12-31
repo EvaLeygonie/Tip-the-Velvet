@@ -2,6 +2,8 @@ import { Link } from 'react-router-dom'
 import { Pencil } from 'lucide-react'
 import { useCurrentEvent } from '@/contexts/CurrentEventContext'
 import { useLanguage } from '@/contexts/LanguageContext'
+import { Button } from '@/components/ui/Button'
+import { SelectField } from '@/components/ui/Field'
 
 // An extra "all events" choice at the top of the list, for pages that also have a view across every
 // show (the Economy overview). The page keeps track of whether it is active; picking any single event
@@ -59,7 +61,7 @@ export const EventPicker = ({
         {t('Välj show / event', 'Select show / event')}
       </label>
       <div className="relative">
-        <select
+        <SelectField
           value={allOption?.active ? ALL_VALUE : selectedEventId}
           onChange={handleChange}
           // Room on the right for the edit icon, which sits inside the box beside the arrow
@@ -89,7 +91,7 @@ export const EventPicker = ({
               ))}
             </optgroup>
           )}
-        </select>
+        </SelectField>
         {selectedEvent?.slug && !allOption?.active && (
           <Link
             to={`/admin/event-editor/${selectedEvent.slug}`}
@@ -102,13 +104,14 @@ export const EventPicker = ({
         )}
       </div>
       {allOption && (
-        <button
+        <Button
+          variant="outline"
           type="button"
           onClick={() => allOption.onChange(!allOption.active)}
-          className="btn-gold-outline text-xs !px-4 !py-1.5 whitespace-nowrap"
+          className="text-xs !px-4 !py-1.5 whitespace-nowrap"
         >
           {allOption.active ? allOption.backLabel : allOption.buttonLabel}
-        </button>
+        </Button>
       )}
     </div>
   )

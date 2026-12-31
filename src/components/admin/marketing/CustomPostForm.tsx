@@ -3,6 +3,8 @@ import { toast } from 'sonner'
 import { useLanguage } from '@/contexts/LanguageContext'
 import { createCustomPost, type CustomMarketingPost } from '@/services/marketingService'
 import type { EventMarketingData } from '@/services/eventService'
+import { Button } from '@/components/ui/Button'
+import { TextInput, TextArea } from '@/components/ui/Field'
 
 interface CustomPostFormProps {
   event: EventMarketingData
@@ -54,47 +56,45 @@ export const CustomPostForm = ({ event, onCreated, onCancel }: CustomPostFormPro
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
         <div className="space-y-1">
           <label className="form-label-gold block">{t('Titel', 'Title')}</label>
-          <input
+          <TextInput
+            size="sm"
             type="text"
             value={title}
             onChange={(e) => setTitle(e.target.value)}
-            className="velvet-input"
           />
         </div>
         <div className="space-y-1">
           <label className="form-label-gold block">{t('Datum', 'Date')}</label>
-          <input
+          <TextInput
+            size="sm"
             type="date"
             value={postDate}
             onChange={(e) => setPostDate(e.target.value)}
-            className="velvet-input"
           />
         </div>
       </div>
       <div className="space-y-1">
         <label className="form-label-gold block">{t('Text', 'Content')}</label>
-        <textarea
+        <TextArea
+          size="sm"
           value={content}
           onChange={(e) => setContent(e.target.value)}
-          className="velvet-textarea min-h-[160px] resize-y"
+          className="min-h-[160px] resize-y"
         />
       </div>
       <div className="flex items-center justify-end gap-2 pt-1">
-        <button
-          type="button"
-          onClick={onCancel}
-          className="px-4 py-2 text-xs border border-accent/20 rounded text-foreground/70 hover:bg-white/5 transition-colors"
-        >
+        <Button variant="secondary" type="button" onClick={onCancel}>
           {t('Avbryt', 'Cancel')}
-        </button>
-        <button
+        </Button>
+        <Button
+          variant="gold"
           type="button"
           onClick={handleSave}
           disabled={isSaving}
-          className="btn-gold text-xs py-2 px-4 min-h-0"
+          className="text-xs py-2 px-4 min-h-0"
         >
           {t('Spara', 'Save')}
-        </button>
+        </Button>
       </div>
     </div>
   )

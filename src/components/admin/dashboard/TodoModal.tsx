@@ -4,6 +4,8 @@ import { Loader2 } from 'lucide-react'
 import { toast } from 'sonner'
 import { useLanguage } from '@/contexts/LanguageContext'
 import type { Todo } from '@/types/types'
+import { Button } from '@/components/ui/Button'
+import { TextInput, TextArea, SelectField } from '@/components/ui/Field'
 
 interface TodoModalProps {
   isOpen: boolean
@@ -101,23 +103,20 @@ export const TodoModal = ({
         {eventChoices && !editingTodo && (
           <div className="space-y-1.5">
             <label className="form-label-gold block">{t('Event', 'Event')}</label>
-            <select
-              value={eventId}
-              onChange={(e) => setEventId(e.target.value)}
-              className="velvet-select"
-            >
+            <SelectField size="sm" value={eventId} onChange={(e) => setEventId(e.target.value)}>
               {eventChoices.map((choice) => (
                 <option key={choice.id} value={choice.id}>
                   {choice.label}
                 </option>
               ))}
-            </select>
+            </SelectField>
           </div>
         )}
 
         <div className="space-y-1.5">
           <label className="form-label-gold block">{t('Uppgift', 'Task')}</label>
-          <input
+          <TextInput
+            size="sm"
             type="text"
             autoFocus
             value={title}
@@ -125,7 +124,7 @@ export const TodoModal = ({
             onKeyDown={(e) => {
               if (e.key === 'Enter') handleSave()
             }}
-            className="w-full h-9 text-sm bg-black/40 border border-accent/20 rounded px-2 text-foreground focus:border-accent"
+            className="w-full"
           />
         </div>
 
@@ -133,11 +132,12 @@ export const TodoModal = ({
           <label className="form-label-gold block">
             {t('Deadline (valfritt)', 'Deadline (optional)')}
           </label>
-          <input
+          <TextInput
+            size="sm"
             type="date"
             value={dueDate}
             onChange={(e) => setDueDate(e.target.value)}
-            className="w-full h-9 text-sm bg-black/40 border border-accent/20 rounded px-2 text-foreground focus:border-accent"
+            className="w-full"
           />
         </div>
 
@@ -158,33 +158,29 @@ export const TodoModal = ({
           <label className="form-label-gold block">
             {t('Detaljer (valfritt)', 'Details (optional)')}
           </label>
-          <textarea
+          <TextArea
+            size="sm"
             value={details}
             onChange={(e) => setDetails(e.target.value)}
             rows={3}
             placeholder={t('Mer att skriva om uppgiften...', 'More to write about the task...')}
-            className="velvet-textarea"
           />
         </div>
 
         <div className="flex items-center justify-end gap-3 pt-2 border-t border-accent/10">
-          <button
-            type="button"
-            onClick={onClose}
-            className="px-4 py-2 text-xs border border-accent/20 rounded text-foreground/70 hover:bg-white/5 transition-colors"
-            disabled={isSaving}
-          >
+          <Button variant="secondary" type="button" onClick={onClose} disabled={isSaving}>
             {t('Avbryt', 'Cancel')}
-          </button>
-          <button
+          </Button>
+          <Button
+            variant="gold"
             type="button"
             onClick={handleSave}
             disabled={isSaving || !title.trim()}
-            className="btn-gold text-xs py-2 px-4 flex items-center gap-1.5"
+            className="text-xs py-2 px-4 flex items-center gap-1.5"
           >
             {isSaving && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
             {editingTodo ? t('Spara', 'Save') : t('Lägg till', 'Add')}
-          </button>
+          </Button>
         </div>
       </div>
     </div>,

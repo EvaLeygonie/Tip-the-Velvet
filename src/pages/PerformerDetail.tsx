@@ -17,6 +17,7 @@ import Captions from 'yet-another-react-lightbox/plugins/captions'
 import 'yet-another-react-lightbox/styles.css'
 import 'yet-another-react-lightbox/plugins/captions.css'
 import { Seo } from '@/components/Seo'
+import { Button } from '@/components/ui/Button'
 
 interface GalleryImage {
   id: string
@@ -247,9 +248,9 @@ export const PerformerDetail = () => {
             <div className="header-side-content md:justify-end">
               {user && (
                 <Link to={`/hall-of-fame-form/${slug}`}>
-                  <button className="btn-admin text-xs uppercase tracking-widest">
+                  <Button variant="subtle" className="text-xs uppercase tracking-widest">
                     {t('Redigera Artist', 'Edit Performer')}
-                  </button>
+                  </Button>
                 </Link>
               )}
             </div>

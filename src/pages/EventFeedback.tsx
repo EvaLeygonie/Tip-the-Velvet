@@ -12,6 +12,8 @@ import {
   type FeedbackEvent,
 } from '@/services/feedbackService'
 import { HOW_FOUND_OPTIONS, resolveAspect } from '@/lib/feedbackAspects'
+import { Button } from '@/components/ui/Button'
+import { TextInput, TextArea, SelectField } from '@/components/ui/Field'
 
 // The private answers as they look before anything is filled in (same order as privateKey below)
 const EMPTY_PRIVATE = JSON.stringify([{}, '', '', '', '', '', '', ''])
@@ -290,9 +292,10 @@ export const EventFeedback = () => {
                 {t('Din recension (valfritt)', 'Your review (optional)')}
               </label>
               <div className="relative">
-                <textarea
+                <TextArea
+                  size="sm"
                   ref={reviewRef}
-                  className="velvet-textarea pr-10"
+                  className="pr-10"
                   rows={3}
                   maxLength={2000}
                   value={review}
@@ -319,11 +322,12 @@ export const EventFeedback = () => {
                     )}
                   </span>
                 </label>
-                <button
+                <Button
+                  variant={reviewSent ? 'outline' : 'gold'}
                   type="button"
                   disabled={saving || !review.trim() || reviewSent}
                   onClick={() => void send('review')}
-                  className={`shrink-0 ${reviewSent ? 'btn-gold-outline' : 'btn-gold'}`}
+                  className={`shrink-0`}
                 >
                   {saving
                     ? t('Skickar...', 'Sending...')
@@ -332,7 +336,7 @@ export const EventFeedback = () => {
                       : sentReview
                         ? t('Uppdatera recension', 'Update review')
                         : t('Skicka recension', 'Send review')}
-                </button>
+                </Button>
               </div>
               <p className="text-center text-[13px] text-emerald-400" aria-live="polite">
                 {reviewSent && t('✓ Recensionen är skickad. Tack!', '✓ Review sent. Thank you!')}
@@ -382,8 +386,8 @@ export const EventFeedback = () => {
                 <label className="form-label-gold">
                   {t('Vad gillade du?', 'What did you like?')}
                 </label>
-                <textarea
-                  className="velvet-textarea"
+                <TextArea
+                  size="sm"
                   rows={3}
                   maxLength={2000}
                   value={liked}
@@ -395,8 +399,8 @@ export const EventFeedback = () => {
                 <label className="form-label-gold">
                   {t('Vad kan vi göra bättre?', 'What can we do better?')}
                 </label>
-                <textarea
-                  className="velvet-textarea"
+                <TextArea
+                  size="sm"
                   rows={3}
                   maxLength={2000}
                   value={improve}
@@ -441,8 +445,8 @@ export const EventFeedback = () => {
                   <label className="form-label-gold">
                     {t('Hur hittade du festen?', 'How did you find the party?')}
                   </label>
-                  <select
-                    className="velvet-select"
+                  <SelectField
+                    size="sm"
                     value={howFound}
                     onChange={(e) => setHowFound(e.target.value)}
                   >
@@ -452,13 +456,14 @@ export const EventFeedback = () => {
                         {t(o.sv, o.eng)}
                       </option>
                     ))}
-                  </select>
+                  </SelectField>
                 </div>
                 <div className="form-field">
                   <label className="form-label-gold">
                     {t('Annat / kommentar', 'Other / comment')}
                   </label>
-                  <input
+                  <TextInput
+                    size="sm"
                     type="text"
                     maxLength={200}
                     value={howFoundNote}
@@ -467,15 +472,14 @@ export const EventFeedback = () => {
                       'T.ex. vilken affisch eller grupp',
                       'E.g. which poster or group'
                     )}
-                    className="velvet-input"
                   />
                 </div>
               </div>
 
               <div className="form-field">
                 <label className="form-label-gold">{t('Extra kommentar', 'Extra comment')}</label>
-                <textarea
-                  className="velvet-textarea"
+                <TextArea
+                  size="sm"
                   rows={3}
                   maxLength={2000}
                   value={extraComment}
@@ -489,7 +493,7 @@ export const EventFeedback = () => {
             </div>
 
             {/* Spam trap: hidden with inline styles so no global input style can reveal it */}
-            <input
+            <TextInput
               type="text"
               tabIndex={-1}
               autoComplete="off"
@@ -549,13 +553,13 @@ export const EventFeedback = () => {
                       {t('✓ Sparat automatiskt', '✓ Saved automatically')}
                     </span>
                   )}
-                  <button type="submit" disabled={saving} className="btn-gold">
+                  <Button variant="gold" type="submit" disabled={saving}>
                     {saving
                       ? t('Skickar...', 'Sending...')
                       : sentPrivate !== null
                         ? t('Uppdatera', 'Update')
                         : t('Skicka', 'Send')}
-                  </button>
+                  </Button>
                 </div>
               )}
             </div>

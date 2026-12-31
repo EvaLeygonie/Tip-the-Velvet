@@ -8,6 +8,8 @@ import {
   type CustomMarketingPost,
 } from '@/services/marketingService'
 import { useConfirm } from '@/contexts/ConfirmContext'
+import { Button, IconButton } from '@/components/ui/Button'
+import { TextInput, TextArea } from '@/components/ui/Field'
 
 interface CustomPostRowProps {
   post: CustomMarketingPost
@@ -110,17 +112,16 @@ export const CustomPostRow = ({ post, onChanged, onDeleted }: CustomPostRowProps
         </span>
         {/* Copy button left of the date, date right next to the checkbox — matches
             StandardPostRow.tsx's order, direct feedback 2026-09-22. */}
-        <button
+        <IconButton
           type="button"
           onClick={(e) => {
             e.stopPropagation()
             handleCopyText()
           }}
           title={t('Kopiera text', 'Copy text')}
-          className="p-1.5 border border-accent/20 rounded text-accent hover:bg-accent hover:text-black transition-colors shrink-0"
         >
           <Copy className="h-3.5 w-3.5" />
-        </button>
+        </IconButton>
         <span className="text-xs text-foreground/50 font-mono shrink-0">
           {post.postDate || t('Inget datum', 'No date')}
         </span>
@@ -141,48 +142,51 @@ export const CustomPostRow = ({ post, onChanged, onDeleted }: CustomPostRowProps
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div className="space-y-1">
               <label className="form-label-gold block">{t('Titel', 'Title')}</label>
-              <input
+              <TextInput
+                size="sm"
                 type="text"
                 value={draft.title}
                 onChange={(e) => setDraft({ ...draft, title: e.target.value })}
-                className="velvet-input"
               />
             </div>
             <div className="space-y-1">
               <label className="form-label-gold block">{t('Datum', 'Date')}</label>
-              <input
+              <TextInput
+                size="sm"
                 type="date"
                 value={draft.postDate}
                 onChange={(e) => setDraft({ ...draft, postDate: e.target.value })}
-                className="velvet-input"
               />
             </div>
           </div>
           <div className="space-y-1">
             <label className="form-label-gold block">{t('Text', 'Content')}</label>
-            <textarea
+            <TextArea
+              size="sm"
               value={draft.content}
               onChange={(e) => setDraft({ ...draft, content: e.target.value })}
-              className="velvet-textarea min-h-[160px] resize-y"
+              className="min-h-[160px] resize-y"
             />
           </div>
           <div className="flex items-center justify-between gap-3 pt-2 border-t border-accent/10">
-            <button
+            <Button
+              variant="red"
               type="button"
               onClick={handleDelete}
-              className="btn-red text-xs py-2 px-4 min-h-0"
+              className="text-xs py-2 px-4 min-h-0"
             >
               {t('Radera', 'Delete')}
-            </button>
-            <button
+            </Button>
+            <Button
+              variant="gold"
               type="button"
               onClick={handleSaveEdit}
               disabled={isSaving}
-              className="btn-gold text-xs py-2 px-4 min-h-0 flex items-center gap-1.5"
+              className="text-xs py-2 px-4 min-h-0 flex items-center gap-1.5"
             >
               {isSaving && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
               {t('Spara', 'Save')}
-            </button>
+            </Button>
           </div>
         </div>
       )}

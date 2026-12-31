@@ -5,6 +5,8 @@ import { toast } from 'sonner'
 import { subscribeToList } from '@/services/newsletterService'
 import { useSignupCheck } from '@/hooks/useSignupCheck'
 import { SignupCheck } from '@/components/SignupCheck'
+import { Button } from '@/components/ui/Button'
+import { TextInput } from '@/components/ui/Field'
 
 export const Footer = () => {
   const { language, t } = useLanguage()
@@ -138,7 +140,8 @@ export const Footer = () => {
               onFocus={check.start}
               className="relative w-full max-w-xs space-y-3"
             >
-              <input
+              <TextInput
+                size="sm"
                 type="email"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
@@ -147,13 +150,14 @@ export const Footer = () => {
                 required
               />
               <SignupCheck check={check} />
-              <button
+              <Button
+                variant="gold"
                 type="submit"
                 disabled={status === 'loading' || (check.active && !check.ready)}
-                className="!py-2 !min-h-0 btn-gold w-full"
+                className="!py-2 !min-h-0 w-full"
               >
                 {status === 'loading' ? '...' : t('Prenumerera', 'Subscribe')}
-              </button>
+              </Button>
 
               <div className="min-h-[20px] font-body text-sm text-foreground/70 leading-relaxed mt-2 text-center">
                 {status === 'success' && (

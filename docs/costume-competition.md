@@ -1,6 +1,7 @@
 # Costume competition — print sheets, public voting, jury page
 
-Written 2026-10-26. **Not built yet** — this is the design to build from. Requested right after
+Written 2026-10-26. **Parts 1 and 3a are built (2026-12-31):** the print sheets, sign-up and jury
+picks (`costume-competition.sql`). Voting, ranking and winner logic are not. Requested right after
 Pandaemonium; replaces the Google Form "Dräkttävling! - Costume competition!" and the
 costume question in the post-show survey.
 

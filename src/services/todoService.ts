@@ -1,6 +1,7 @@
 import { supabase } from '@/lib/supabase'
 import type { Todo, CreateTodoInput } from '@/types/types'
 import { plannedReminders, REMINDER_PREFIX } from '@/lib/eventReminders'
+import { getCastingAuto } from '@/services/castingNewsService'
 
 const CASTING_MAIL_SOURCE = 'casting_mail'
 
@@ -109,6 +110,27 @@ const shiftDate = (isoDate: string, days: number): string => {
   return new Date(Date.UTC(y, m - 1, d + days)).toISOString().slice(0, 10)
 }
 
+export const castingMailLabels = (t: (sv: string, eng: string) => string): CastingMailLabels => ({
+  open: t('Mejla casting-listan: casting call öppnar', 'Email the casting list: casting opens'),
+  reminder: t('Mejla casting-listan: en vecka kvar', 'Email the casting list: one week left'),
+  closed: t('Mejla casting-listan: casting call stängd', 'Email the casting list: casting closed'),
+  details: t(
+    'Skicka från Mailchimp till taggen "Casting": https://www.tipthevelvet.nu/casting-call',
+    'Send from Mailchimp to the tag "Casting": https://www.tipthevelvet.nu/casting-call'
+  ),
+})
+
+// For when the emails are sent automatically. Done ones are kept, as the record of what went out.
+export const removeOpenCastingMailTodos = async (eventId: string): Promise<void> => {
+  const { error } = await supabase
+    .from('todos')
+    .delete()
+    .eq('event_id', eventId)
+    .eq('is_done', false)
+    .like('source', `${CASTING_MAIL_SOURCE}%`)
+  if (error) throw error
+}
+
 // The three emails to the Mailchimp casting list for an event's casting call: when it opens, one
 // week before it closes, and the day after it closed. Called on every save of an event whose casting
 // call is on, so the to-dos follow the dates in the editor: a missing one is created, and the date
@@ -118,6 +140,12 @@ export const syncCastingMailTodos = async (
   dates: { start?: string | null; deadline?: string | null },
   labels: CastingMailLabels
 ): Promise<number> => {
+  // Nothing to remember when the daily job sends them
+  if (await getCastingAuto(eventId)) {
+    await removeOpenCastingMailTodos(eventId)
+    return 0
+  }
+
   const today = new Date().toISOString().slice(0, 10)
   const wanted = [
     { source: CASTING_MAIL_SOURCE, title: labels.open, due: dates.start || today },

@@ -8,6 +8,7 @@ import {
   type PublicReviews,
 } from '@/services/feedbackService'
 import { StarRating } from '@/components/feedback/StarRating'
+import { Button } from '@/components/ui/Button'
 
 // The rating is shown whenever enough guests have answered (the database only returns an average
 // from a minimum number of ratings), even after feedback has closed. Only the "leave feedback"
@@ -144,11 +145,12 @@ export const FeedbackSummary = ({
               ))}
               {reviews.length < total && (
                 <div className="text-center">
-                  <button
+                  <Button
+                    variant="outline"
                     type="button"
                     onClick={() => void showMore()}
                     disabled={loadingMore}
-                    className="btn-gold-outline text-xs py-2 px-5"
+                    className="text-xs py-2 px-5"
                   >
                     {loadingMore
                       ? t('Laddar...', 'Loading...')
@@ -156,7 +158,7 @@ export const FeedbackSummary = ({
                           `Visa fler recensioner (${total - reviews.length} till)`,
                           `Show more reviews (${total - reviews.length} more)`
                         )}
-                  </button>
+                  </Button>
                 </div>
               )}
             </div>

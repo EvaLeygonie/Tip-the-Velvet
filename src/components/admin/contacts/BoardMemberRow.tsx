@@ -6,6 +6,8 @@ import { useLanguage } from '@/contexts/LanguageContext'
 import type { StaffVolunteers } from '@/types/types'
 import { useContactRow } from '@/hooks/useContactRow'
 import { ContactRowFooter } from './ContactRowFooter'
+import { IconButton } from '@/components/ui/Button'
+import { TextInput, TextArea } from '@/components/ui/Field'
 
 interface BoardMemberRowProps {
   row: StaffVolunteers
@@ -104,17 +106,17 @@ export const BoardMemberRow = ({ row, onSave, onDelete, onEmail }: BoardMemberRo
 
         <div className="flex items-center gap-2 shrink-0 self-end sm:self-center">
           <LanguageMarker language={row.language} />
-          <button
+          <IconButton
             onClick={(e) => {
               e.stopPropagation()
               if (row.email) onEmail(row)
             }}
             disabled={!row.email}
-            className="p-2 border rounded-md transition-colors shrink-0 bg-accent/10 border-accent/20 text-accent hover:bg-accent hover:text-black disabled:opacity-30 disabled:pointer-events-none"
+            className="p-2"
             title={row.email ? t('Skicka mail', 'Send email') : undefined}
           >
             <Mail className="h-4 w-4" />
-          </button>
+          </IconButton>
         </div>
       </div>
 
@@ -126,46 +128,47 @@ export const BoardMemberRow = ({ row, onSave, onDelete, onEmail }: BoardMemberRo
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div className="space-y-1">
               <label className="form-label-gold block">{t('Namn', 'Name')}</label>
-              <input
+              <TextInput
+                size="sm"
                 type="text"
                 value={draft.name}
                 onChange={(e) => setDraft({ ...draft, name: e.target.value })}
-                className="velvet-input"
               />
             </div>
             <div className="space-y-1">
               <label className="form-label-gold block">{t('E-post', 'Email')}</label>
-              <input
+              <TextInput
+                size="sm"
                 type="email"
                 value={draft.email}
                 onChange={(e) => setDraft({ ...draft, email: e.target.value })}
-                className="velvet-input"
               />
             </div>
             <div className="space-y-1">
               <label className="form-label-gold block">{t('Telefon', 'Phone')}</label>
-              <input
+              <TextInput
+                size="sm"
                 type="text"
                 value={draft.phone}
                 onChange={(e) => setDraft({ ...draft, phone: e.target.value })}
-                className="velvet-input"
               />
             </div>
             <div className="space-y-1">
               <label className="form-label-gold block">{t('Arvode (SEK)', 'Fee (SEK)')}</label>
-              <input
+              <TextInput
+                size="sm"
                 type="number"
                 value={draft.fee}
                 onChange={(e) => setDraft({ ...draft, fee: e.target.value })}
-                className="velvet-input"
               />
             </div>
             <div className="space-y-1 sm:col-span-2">
               <label className="form-label-gold block">{t('Anteckning', 'Note')}</label>
-              <textarea
+              <TextArea
+                size="sm"
                 value={draft.role_details}
                 onChange={(e) => setDraft({ ...draft, role_details: e.target.value })}
-                className="velvet-textarea h-20 resize-none"
+                className="h-20 resize-none"
               />
             </div>
           </div>

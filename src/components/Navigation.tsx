@@ -14,6 +14,7 @@ import {
   Megaphone,
   Star,
   Wallet,
+  Shirt,
 } from 'lucide-react'
 import { MyLinksMenu } from '@/components/MyLinksMenu'
 import logoFull from '@/assets/header-logo.png'
@@ -56,6 +57,7 @@ export const Navigation = () => {
     { to: '/admin/marketing', label: t('Marknadsföring', 'Marketing'), icon: Megaphone },
     { to: '/admin/event-plan', label: t('Eventplanering', 'Event Planning'), icon: Settings },
     { to: '/admin/economy', label: t('Ekonomi', 'Economy'), icon: Wallet },
+    { to: '/admin/costume', label: t('Dräkttävling', 'Costumes'), icon: Shirt },
     { to: '/admin/feedback', label: t('Omdömen', 'Feedback'), icon: Star },
     // Icon only in the desktop bar (label kept for the tooltip, screen readers and the phone menu)
     { to: '/admin/contacts', label: t('Kontakter', 'Contacts'), icon: Users, iconOnly: true },

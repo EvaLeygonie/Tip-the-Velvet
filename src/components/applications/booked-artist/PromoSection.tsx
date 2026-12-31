@@ -2,6 +2,7 @@ import CloudinaryImage from '@/components/CloudinaryImage'
 import { useLanguage } from '@/contexts/LanguageContext'
 import type { CastingApplicationPortalData } from '@/types/types'
 import type { BookedFormData, FormChangeEvent } from './types'
+import { TextArea } from '@/components/ui/Field'
 
 interface PromoSectionProps {
   application: CastingApplicationPortalData
@@ -48,7 +49,8 @@ export const PromoSection = ({ application, formData, onChange }: PromoSectionPr
             <label className="form-label-gold text-xs block mb-1">
               {t('Promo text (Svenska)', 'Promo text (Swedish)')}
             </label>
-            <textarea
+            <TextArea
+              size="sm"
               name="bio_sv"
               placeholder={t(
                 'Din presentationstext på svenska...',
@@ -64,7 +66,8 @@ export const PromoSection = ({ application, formData, onChange }: PromoSectionPr
             <label className="form-label-gold text-xs block mb-1">
               {t('Promo text (Engelska)', 'Promo text (English)')}
             </label>
-            <textarea
+            <TextArea
+              size="sm"
               name="bio_eng"
               placeholder={t(
                 'Din presentationstext på engelska...',

@@ -7,6 +7,8 @@ import { useLanguage } from '@/contexts/LanguageContext'
 import type { AdminEventPerformerRow } from '@/services/eventService'
 import type { ReceiptItem } from '@/components/applications/booked-artist/types'
 import { downloadBlob } from '@/lib/utils'
+import { IconButton } from '@/components/ui/Button'
+import { TextInput } from '@/components/ui/Field'
 
 interface TravelAccommodationTabProps {
   eventTitle: string
@@ -117,19 +119,18 @@ export const TravelAccommodationTab = ({
             <span className="text-xs font-mono px-2.5 py-0.5 rounded-full border bg-accent/10 border-accent/30 text-accent">
               {travelRows.length}
             </span>
-            <button
+            <IconButton
               type="button"
               onClick={handleDownloadAllReceipts}
               disabled={isZippingReceipts}
               title={t('Ladda ner alla kvitton', 'Download all receipts')}
-              className="p-1.5 border border-accent/20 rounded text-accent hover:bg-accent hover:text-black transition-colors disabled:opacity-50 disabled:pointer-events-none"
             >
               {isZippingReceipts ? (
                 <Loader2 className="h-3.5 w-3.5 animate-spin" />
               ) : (
                 <Download className="h-3.5 w-3.5" />
               )}
-            </button>
+            </IconButton>
           </div>
         </div>
         {travelRows.length === 0 ? (
@@ -173,12 +174,13 @@ export const TravelAccommodationTab = ({
                     >
                       {price !== null ? `${price} kr` : '—'}
                     </span>
-                    <input
+                    <TextInput
+                      size="xs"
                       type="text"
                       defaultValue={row.notes ?? ''}
                       onBlur={(e) => onTravelNotesChanged(row.performer_id, e.target.value)}
                       placeholder={t('Anteckningar om resan...', 'Notes about the travel...')}
-                      className="min-w-[140px] flex-1 velvet-input-sm"
+                      className="min-w-[140px] flex-1"
                     />
                     <div className="flex items-center gap-1.5 shrink-0">
                       {row.travels_by_car ? (
@@ -270,17 +272,18 @@ export const TravelAccommodationTab = ({
                     {row.artist_note}
                   </p>
                 )}
-                <input
+                <TextInput
+                  size="xs"
                   type="text"
                   defaultValue={row.accommodation ?? ''}
                   onBlur={(e) => onAccommodationChanged(row.performer_id, e.target.value)}
                   placeholder={t('Var placerar vi dem?', 'Where will we put them?')}
-                  className="velvet-input-sm"
                 />
                 {/* Separate from "where" — logistics like dates matter too, e.g. Luminous
                     Starling and her +1 needing the room Friday–Sunday instead of just the
                     one night. Direct feedback 2026-09-22. */}
-                <input
+                <TextInput
+                  size="xs"
                   type="text"
                   defaultValue={row.accommodation_details ?? ''}
                   onBlur={(e) => onAccommodationDetailsChanged(row.performer_id, e.target.value)}
@@ -288,7 +291,6 @@ export const TravelAccommodationTab = ({
                     'Anteckningar om boendet, t.ex. datum (Fredag-söndag)...',
                     'Notes about the stay, e.g. dates (Friday-Sunday)...'
                   )}
-                  className="velvet-input-sm"
                 />
               </div>
             ))}

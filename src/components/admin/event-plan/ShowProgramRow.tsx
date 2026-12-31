@@ -22,6 +22,8 @@ import { ArtistNameLink } from '@/components/admin/ArtistNameLink'
 import { usePerformerLink } from '@/lib/performerLinks'
 import type { AdminEventActRow } from '@/services/eventService'
 import { useConfirm } from '@/contexts/ConfirmContext'
+import { Button } from '@/components/ui/Button'
+import { TextInput, TextArea } from '@/components/ui/Field'
 
 interface ShowProgramRowProps {
   row: AdminEventActRow
@@ -314,12 +316,13 @@ export const ShowProgramRow = ({
           {isManual && (
             <div className="space-y-1">
               <label className="form-label-gold block">{t('Titel', 'Title')}</label>
-              <input
+              <TextInput
+                size="sm"
                 type="text"
                 value={draft.title}
                 onChange={(e) => setDraft({ ...draft, title: e.target.value })}
                 placeholder={t('T.ex. Värdens sångnummer', "E.g. the host's song number")}
-                className="velvet-input px-2"
+                className="px-2"
               />
             </div>
           )}
@@ -329,20 +332,22 @@ export const ShowProgramRow = ({
                 <label className="form-label-gold block">
                   {t('Musik: artist', 'Music: artist')}
                 </label>
-                <input
+                <TextInput
+                  size="sm"
                   type="text"
                   value={draft.music_artist}
                   onChange={(e) => setDraft({ ...draft, music_artist: e.target.value })}
-                  className="velvet-input px-2"
+                  className="px-2"
                 />
               </div>
               <div className="space-y-1">
                 <label className="form-label-gold block">{t('Musik: låt', 'Music: track')}</label>
-                <input
+                <TextInput
+                  size="sm"
                   type="text"
                   value={draft.music_title}
                   onChange={(e) => setDraft({ ...draft, music_title: e.target.value })}
-                  className="velvet-input px-2"
+                  className="px-2"
                 />
               </div>
             </div>
@@ -385,20 +390,22 @@ export const ShowProgramRow = ({
               <label className="form-label-gold block">
                 {t('Scenförberedelser', 'Stage preparations')}
               </label>
-              <textarea
+              <TextArea
+                size="sm"
                 value={draft.stage_preparations}
                 onChange={(e) => setDraft({ ...draft, stage_preparations: e.target.value })}
-                className="velvet-textarea min-h-[60px] resize-y"
+                className="min-h-[60px] resize-y"
               />
             </div>
             <div className="space-y-1">
               <label className="form-label-gold block">
                 {t('Plockning/städning', 'Pick up / cleaning')}
               </label>
-              <textarea
+              <TextArea
+                size="sm"
                 value={draft.pick_up_cleaning}
                 onChange={(e) => setDraft({ ...draft, pick_up_cleaning: e.target.value })}
-                className="velvet-textarea min-h-[60px] resize-y"
+                className="min-h-[60px] resize-y"
               />
             </div>
           </div>
@@ -406,34 +413,37 @@ export const ShowProgramRow = ({
             <label className="form-label-gold block">
               {t('Ljud & ljus (till tekniker)', 'Sound & light (for technician)')}
             </label>
-            <textarea
+            <TextArea
+              size="sm"
               value={draft.act_notes}
               onChange={(e) => setDraft({ ...draft, act_notes: e.target.value })}
-              className="velvet-textarea min-h-[60px] resize-y"
+              className="min-h-[60px] resize-y"
             />
           </div>
           <div className="flex items-center justify-between gap-3 pt-2 border-t border-accent/10">
             {isManual && !isConstant ? (
-              <button
+              <Button
+                variant="red"
                 type="button"
                 onClick={handleDelete}
                 disabled={isDeleting}
-                className="btn-red text-xs py-2 px-4"
+                className="text-xs py-2 px-4"
               >
                 {t('Ta bort', 'Remove')}
-              </button>
+              </Button>
             ) : (
               <div />
             )}
-            <button
+            <Button
+              variant="gold"
               type="button"
               onClick={handleSave}
               disabled={isSaving}
-              className="btn-gold text-xs py-2 px-4 flex items-center gap-1.5"
+              className="text-xs py-2 px-4 flex items-center gap-1.5"
             >
               {isSaving && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
               {t('Spara', 'Save')}
-            </button>
+            </Button>
           </div>
         </div>
       )}

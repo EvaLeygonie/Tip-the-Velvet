@@ -6,6 +6,7 @@ import { formatOtherLink } from '@/lib/utils'
 import type { Club } from '@/types/types'
 import { useContactRow } from '@/hooks/useContactRow'
 import { ContactRowFooter } from './ContactRowFooter'
+import { TextInput, TextArea } from '@/components/ui/Field'
 
 interface ClubRowProps {
   row: Club
@@ -119,71 +120,72 @@ export const ClubRow = ({
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div className="space-y-1">
               <label className="form-label-gold block">{t('Namn', 'Name')}</label>
-              <input
+              <TextInput
+                size="sm"
                 type="text"
                 value={draft.name}
                 onChange={(e) => setDraft({ ...draft, name: e.target.value })}
-                className="velvet-input"
               />
             </div>
             <div className="space-y-1">
               <label className="form-label-gold block">{t('Arrangörer', 'Organizers')}</label>
-              <input
+              <TextInput
+                size="sm"
                 type="text"
                 value={draft.organizers}
                 onChange={(e) => setDraft({ ...draft, organizers: e.target.value })}
-                className="velvet-input"
               />
             </div>
 
             <div className="space-y-1">
               <label className="form-label-gold block">Instagram</label>
-              <input
+              <TextInput
+                size="sm"
                 type="text"
                 placeholder="https://instagram.com/..."
                 value={draft.instagram_link}
                 onChange={(e) => setDraft({ ...draft, instagram_link: e.target.value })}
-                className="velvet-input"
               />
             </div>
             <div className="space-y-1">
               <label className="form-label-gold block">{t('Webbsida', 'Website')}</label>
-              <input
+              <TextInput
+                size="sm"
                 type="text"
                 placeholder="https://..."
                 value={draft.website}
                 onChange={(e) => setDraft({ ...draft, website: e.target.value })}
-                className="velvet-input"
               />
             </div>
 
             <div className="space-y-1">
               <label className="form-label-gold block">{t('Plats', 'Location')}</label>
-              <input
+              <TextInput
+                size="sm"
                 type="text"
                 value={draft.location}
                 onChange={(e) => setDraft({ ...draft, location: e.target.value })}
-                className="velvet-input"
               />
             </div>
             <div className="space-y-1">
               <label className="form-label-gold block">{t('Region', 'Region')}</label>
-              <input
+              <TextInput
+                size="sm"
                 type="text"
                 placeholder={t('t.ex. Sverige, Norden', 'e.g. Sweden, Nordic')}
                 value={draft.region}
                 onChange={(e) => setDraft({ ...draft, region: e.target.value })}
-                className="velvet-input"
               />
             </div>
           </div>
 
           <div className="space-y-1">
             <label className="form-label-gold block">{t('Anteckningar', 'Notes')}</label>
-            <textarea
+            <TextArea
+              size="sm"
               value={draft.notes}
               onChange={(e) => setDraft({ ...draft, notes: e.target.value })}
-              className="velvet-textarea h-20 resize-none"
+              className="h-20 resize-none"
             />
           </div>
 

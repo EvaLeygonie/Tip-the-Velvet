@@ -20,6 +20,8 @@ import { AddToEventPopover, type PopoverAction } from './AddToEventPopover'
 import type { Sponsors, SponsorType } from '@/types/types'
 import { useContactRow } from '@/hooks/useContactRow'
 import { ContactRowFooter } from './ContactRowFooter'
+import { IconButton } from '@/components/ui/Button'
+import { TextInput, TextArea, SelectField } from '@/components/ui/Field'
 
 const CLOUD_NAME = import.meta.env.VITE_CLOUDINARY_CLOUD_NAME
 
@@ -250,27 +252,23 @@ export const SponsorRow = ({
           onClick={(e) => e.stopPropagation()}
         >
           <LanguageMarker language={row.language} />
-          <button
+          <IconButton
             onClick={() => row.email && onEmail(row)}
             disabled={!row.email}
-            className={`p-2 border rounded-md transition-colors shrink-0 ${
-              row.email
-                ? 'bg-accent/10 border-accent/20 text-accent hover:bg-accent hover:text-black'
-                : 'opacity-0 pointer-events-none'
-            }`}
+            className="p-2 ${ row.email ? 'bg-accent/10 hover:text-black' : 'opacity-0 pointer-events-none' }"
             title={row.email ? t('Skicka mail', 'Send email') : undefined}
           >
             <Mail className="h-4 w-4" />
-          </button>
+          </IconButton>
           {!isNew && (
             <>
-              <button
+              <IconButton
                 onClick={() => setShowEventPopover(true)}
-                className="p-2 border rounded-md transition-colors shrink-0 bg-accent/10 border-accent/20 text-accent hover:bg-accent hover:text-black"
+                className="p-2"
                 title={t('Lägg till i event', 'Add to event')}
               >
                 <CalendarPlus className="h-4 w-4" />
-              </button>
+              </IconButton>
               {showEventPopover && (
                 <AddToEventPopover
                   eventId={actionEventId}
@@ -340,19 +338,19 @@ export const SponsorRow = ({
             <div className="flex-1 grid grid-cols-1 sm:grid-cols-2 gap-4 min-w-0">
               <div className="space-y-1">
                 <label className="form-label-gold block">{t('Namn', 'Name')}</label>
-                <input
+                <TextInput
+                  size="sm"
                   type="text"
                   value={draft.name}
                   onChange={(e) => setDraft({ ...draft, name: e.target.value })}
-                  className="velvet-input"
                 />
               </div>
               <div className="space-y-1">
                 <label className="form-label-gold block">{t('Typ', 'Type')}</label>
-                <select
+                <SelectField
+                  size="sm"
                   value={draft.sponsor_type}
                   onChange={(e) => setDraft({ ...draft, sponsor_type: e.target.value })}
-                  className="velvet-select"
                 >
                   <option value="">{t('Ej angivet', 'Not specified')}</option>
                   {sponsorTypeOptions.map((opt) => (
@@ -360,44 +358,44 @@ export const SponsorRow = ({
                       {opt.label}
                     </option>
                   ))}
-                </select>
+                </SelectField>
               </div>
               <div className="space-y-1">
                 <label className="form-label-gold block">{t('E-post', 'Email')}</label>
-                <input
+                <TextInput
+                  size="sm"
                   type="email"
                   value={draft.email}
                   onChange={(e) => setDraft({ ...draft, email: e.target.value })}
-                  className="velvet-input"
                 />
               </div>
               <div className="space-y-1">
                 <label className="form-label-gold block">{t('Telefon', 'Phone')}</label>
-                <input
+                <TextInput
+                  size="sm"
                   type="text"
                   value={draft.phone}
                   onChange={(e) => setDraft({ ...draft, phone: e.target.value })}
-                  className="velvet-input"
                 />
               </div>
               <div className="space-y-1">
                 <label className="form-label-gold block">Instagram</label>
-                <input
+                <TextInput
+                  size="sm"
                   type="text"
                   placeholder="https://..."
                   value={draft.instagram_link}
                   onChange={(e) => setDraft({ ...draft, instagram_link: e.target.value })}
-                  className="velvet-input"
                 />
               </div>
               <div className="space-y-1">
                 <label className="form-label-gold block">{t('Annan länk', 'Other link')}</label>
-                <input
+                <TextInput
+                  size="sm"
                   type="text"
                   placeholder="https://..."
                   value={draft.other_link}
                   onChange={(e) => setDraft({ ...draft, other_link: e.target.value })}
-                  className="velvet-input"
                 />
               </div>
             </div>
@@ -405,20 +403,21 @@ export const SponsorRow = ({
 
           <div className="space-y-1">
             <label className="form-label-gold block">{t('Detaljer', 'Details')}</label>
-            <textarea
+            <TextArea
+              size="sm"
               value={draft.sponsor_details}
               onChange={(e) => setDraft({ ...draft, sponsor_details: e.target.value })}
-              className="velvet-textarea h-20 resize-none"
+              className="h-20 resize-none"
             />
           </div>
 
           {clubOptions.length > 0 && (
             <div className="space-y-1">
               <label className="form-label-gold block">{t('Kopplad klubb?', 'Linked club?')}</label>
-              <select
+              <SelectField
+                size="sm"
                 value={draft.club_id}
                 onChange={(e) => setDraft({ ...draft, club_id: e.target.value })}
-                className="velvet-select"
               >
                 <option value="">{t('Ingen', 'None')}</option>
                 {clubOptions.map((opt) => (
@@ -426,7 +425,7 @@ export const SponsorRow = ({
                     {opt.label}
                   </option>
                 ))}
-              </select>
+              </SelectField>
             </div>
           )}
 

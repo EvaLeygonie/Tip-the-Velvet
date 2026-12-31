@@ -58,6 +58,7 @@ import {
 import { InfoItemEditor } from './InfoItemEditor'
 import { VenueInfoCard } from './VenueInfoCard'
 import { InfoDoorShifts } from './InfoDoorShifts'
+import { Button } from '@/components/ui/Button'
 
 interface InfoHubTabProps {
   eventId: string
@@ -406,14 +407,10 @@ export const InfoHubTab = ({
                     {t(`${count} mottagare`, `${count} recipients`)}
                   </span>
                 </span>
-                <button
-                  type="button"
-                  onClick={() => copyLink(audience)}
-                  className="flex items-center gap-1.5 text-xs py-1.5 px-3 border border-accent/20 rounded text-accent hover:bg-accent hover:text-black transition-colors"
-                >
+                <Button variant="small" type="button" onClick={() => copyLink(audience)}>
                   <Copy className="h-3.5 w-3.5" />
                   {t('Kopiera länk', 'Copy link')}
-                </button>
+                </Button>
                 <a
                   href={links?.[audience] ? infoLinkUrl(links[audience]) : undefined}
                   aria-disabled={!links?.[audience]}
@@ -426,16 +423,17 @@ export const InfoHubTab = ({
                   <ExternalLink className="h-3.5 w-3.5" />
                   {t('Förhandsgranska', 'Preview')}
                 </a>
-                <button
+                <Button
+                  variant="small"
                   type="button"
                   disabled={count === 0}
                   onClick={() => setMailTarget({ audience, kind: 'info' })}
-                  className="flex items-center gap-1.5 text-xs py-1.5 px-3 border border-accent/20 rounded text-accent hover:bg-accent hover:text-black transition-colors disabled:opacity-30 disabled:pointer-events-none"
                 >
                   <Mail className="h-3.5 w-3.5" />
                   {t('Mejla gruppen', 'Email group')}
-                </button>
-                <button
+                </Button>
+                <Button
+                  variant="small"
                   type="button"
                   disabled={count === 0}
                   onClick={() => setMailTarget({ audience, kind: 'update' })}
@@ -444,10 +442,10 @@ export const InfoHubTab = ({
                     'Send update – something changed'
                   )}
                   aria-label={t('Skicka uppdatering', 'Send update')}
-                  className="flex items-center gap-1.5 text-xs py-1.5 px-2.5 border border-accent/20 rounded text-accent hover:bg-accent hover:text-black transition-colors disabled:opacity-30 disabled:pointer-events-none"
+                  className="px-2.5"
                 >
                   <RefreshCw className="h-3.5 w-3.5" />
-                </button>
+                </Button>
               </li>
             )
           })}
@@ -493,15 +491,16 @@ export const InfoHubTab = ({
                     → {def.audiences.map((a) => infoAudienceLabel(t, a)).join(', ')}
                   </span>
                 </div>
-                <button
+                <Button
+                  variant="small"
                   type="button"
                   onClick={() => handlePreviewDocument(def.key)}
                   title={t('Ladda ner för kontroll', 'Download to check')}
-                  className="flex items-center justify-center gap-1.5 w-40 text-xs py-1.5 px-3 border border-accent/20 rounded text-accent hover:bg-accent hover:text-black transition-colors"
+                  className="justify-center w-40"
                 >
                   <Download className="h-3.5 w-3.5" />
                   {t('Förhandsgranska', 'Preview')}
-                </button>
+                </Button>
                 <button
                   type="button"
                   onClick={() => handleToggleDocument(def)}

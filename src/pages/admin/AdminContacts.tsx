@@ -51,6 +51,7 @@ import { BoardMemberRow } from '@/components/admin/contacts/BoardMemberRow'
 import { SponsorRow } from '@/components/admin/contacts/SponsorRow'
 import { VenueRow } from '@/components/admin/contacts/VenueRow'
 import { ClubRow } from '@/components/admin/contacts/ClubRow'
+import { Button } from '@/components/ui/Button'
 
 const ROLE_ORDER: StaffVolunteerType[] = [
   'photographer',
@@ -714,61 +715,46 @@ export const AdminContacts = () => {
 
       <div className="max-w-5xl mx-auto my-6 lg:relative">
         <div className="flex gap-2 justify-center flex-wrap">
-          <button
+          <Button
             type="button"
             onClick={() => setActiveTab('staff')}
-            className={
-              activeTab === 'staff'
-                ? 'btn-gold text-xs py-2 px-4'
-                : 'btn-gold-outline text-xs py-2 px-4'
-            }
+            variant={activeTab === 'staff' ? 'gold' : 'outline'}
+            className="text-xs py-2 px-4"
           >
             {t('Personal & Volontärer', 'Staff & Volunteers')}
-          </button>
-          <button
+          </Button>
+          <Button
             type="button"
             onClick={() => setActiveTab('sponsors')}
-            className={
-              activeTab === 'sponsors'
-                ? 'btn-gold text-xs py-2 px-4'
-                : 'btn-gold-outline text-xs py-2 px-4'
-            }
+            variant={activeTab === 'sponsors' ? 'gold' : 'outline'}
+            className="text-xs py-2 px-4"
           >
             {t('Sponsorer', 'Sponsors')}
-          </button>
-          <button
+          </Button>
+          <Button
             type="button"
             onClick={() => setActiveTab('venues')}
-            className={
-              activeTab === 'venues'
-                ? 'btn-gold text-xs py-2 px-4'
-                : 'btn-gold-outline text-xs py-2 px-4'
-            }
+            variant={activeTab === 'venues' ? 'gold' : 'outline'}
+            className="text-xs py-2 px-4"
           >
             {t('Platser', 'Venues')}
-          </button>
-          <button
+          </Button>
+          <Button
             type="button"
             onClick={() => setActiveTab('clubs')}
-            className={
-              activeTab === 'clubs'
-                ? 'btn-gold text-xs py-2 px-4'
-                : 'btn-gold-outline text-xs py-2 px-4'
-            }
+            variant={activeTab === 'clubs' ? 'gold' : 'outline'}
+            className="text-xs py-2 px-4"
           >
             {t('Klubbar', 'Clubs')}
-          </button>
-          <button
+          </Button>
+          <Button
             type="button"
             onClick={() => setActiveTab('board')}
-            className={
-              activeTab === 'board'
-                ? 'btn-gold text-xs py-2 px-4'
-                : 'btn-gold-outline text-xs py-2 px-4'
-            }
+            variant={activeTab === 'board' ? 'gold' : 'outline'}
+            className="text-xs py-2 px-4"
           >
             {t('Styrelse', 'Board')}
-          </button>
+          </Button>
         </div>
       </div>
 
@@ -802,14 +788,10 @@ export const AdminContacts = () => {
                   <span className="text-foreground/70">
                     {t(`${selectedStaffIds.size} valda`, `${selectedStaffIds.size} selected`)}
                   </span>
-                  <button
-                    type="button"
-                    onClick={openMailModalForSelectedStaff}
-                    className="flex items-center gap-1.5 text-xs py-1.5 px-3 border border-accent/20 rounded text-accent hover:bg-accent hover:text-black transition-colors"
-                  >
+                  <Button variant="small" type="button" onClick={openMailModalForSelectedStaff}>
                     <Mail className="h-3.5 w-3.5" />
                     {t('Mejla valda', 'Email selected')}
-                  </button>
+                  </Button>
                   <button
                     type="button"
                     onClick={() => setSelectedStaffIds(new Set())}

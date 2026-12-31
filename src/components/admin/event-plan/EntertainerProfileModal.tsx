@@ -15,6 +15,8 @@ import {
   type EntertainerProfilePatch,
 } from '@/services/entertainerService'
 import type { EventStaffVolunteer } from '@/types/types'
+import { Button } from '@/components/ui/Button'
+import { TextInput, TextArea } from '@/components/ui/Field'
 
 interface EntertainerProfileModalProps {
   eventId: string
@@ -25,9 +27,6 @@ interface EntertainerProfileModalProps {
   onClose: () => void
   onSaved?: (patch: EntertainerProfilePatch) => void
 }
-
-const inputClass = 'velvet-input px-2'
-const textareaClass = 'velvet-textarea min-h-[84px] resize-y'
 
 // The public profile for one pre-show entertainer at one event — stage name, title, a short
 // description (both languages), a photo and up to two links. Opened right after someone is
@@ -256,16 +255,18 @@ export const EntertainerProfileModal = ({
                 <label className="form-label-gold block">
                   {t('Visningsnamn (artistnamn)', 'Display name (stage name)')}
                 </label>
-                <input
+                <TextInput
+                  size="sm"
                   type="text"
                   value={draft.display_name}
                   onChange={(e) => setDraft({ ...draft, display_name: e.target.value })}
-                  className={inputClass}
+                  className="px-2"
                 />
                 <label className="form-label-gold block pt-2">
                   {t('Fotograf', 'Photographer')}
                 </label>
-                <input
+                <TextInput
+                  size="sm"
                   type="text"
                   value={draft.photo_credit}
                   onChange={(e) => setDraft({ ...draft, photo_credit: e.target.value })}
@@ -273,7 +274,7 @@ export const EntertainerProfileModal = ({
                     'Visas när man hovrar över bilden',
                     'Shown when hovering the photo'
                   )}
-                  className={inputClass}
+                  className="px-2"
                 />
               </div>
             </div>
@@ -283,64 +284,70 @@ export const EntertainerProfileModal = ({
                 <label className="form-label-gold block">
                   {t('Titel (svenska)', 'Title (Swedish)')}
                 </label>
-                <input
+                <TextInput
+                  size="sm"
                   type="text"
                   value={draft.title_sv}
                   onChange={(e) => setDraft({ ...draft, title_sv: e.target.value })}
                   placeholder="T.ex. Eldkonstnär"
-                  className={inputClass}
+                  className="px-2"
                 />
               </div>
               <div className="space-y-1">
                 <label className="form-label-gold block">
                   {t('Titel (engelska)', 'Title (English)')}
                 </label>
-                <input
+                <TextInput
+                  size="sm"
                   type="text"
                   value={draft.title_eng}
                   onChange={(e) => setDraft({ ...draft, title_eng: e.target.value })}
                   placeholder="E.g. Fire artist"
-                  className={inputClass}
+                  className="px-2"
                 />
               </div>
               <div className="space-y-1">
                 <label className="form-label-gold block">
                   {t('Beskrivning (svenska)', 'Description (Swedish)')}
                 </label>
-                <textarea
+                <TextArea
+                  size="sm"
                   value={draft.bio_sv}
                   onChange={(e) => setDraft({ ...draft, bio_sv: e.target.value })}
-                  className={textareaClass}
+                  className="min-h-[84px] resize-y"
                 />
               </div>
               <div className="space-y-1">
                 <label className="form-label-gold block">
                   {t('Beskrivning (engelska)', 'Description (English)')}
                 </label>
-                <textarea
+                <TextArea
+                  size="sm"
                   value={draft.bio_eng}
                   onChange={(e) => setDraft({ ...draft, bio_eng: e.target.value })}
-                  className={textareaClass}
+                  className="min-h-[84px] resize-y"
                 />
               </div>
               <div className="space-y-1">
                 <label className="form-label-gold block">Instagram</label>
-                <input
+                <TextInput
+                  size="sm"
                   type="text"
                   value={draft.instagram_link}
                   onChange={(e) => setDraft({ ...draft, instagram_link: e.target.value })}
                   placeholder="@handle"
-                  className={inputClass}
+                  className="px-2"
                 />
               </div>
               <div className="space-y-1">
                 <label className="form-label-gold block">{t('Annan länk', 'Other link')}</label>
-                <input
+                <TextInput
+                  size="sm"
                   type="text"
                   value={draft.other_link}
                   onChange={(e) => setDraft({ ...draft, other_link: e.target.value })}
                   placeholder={t('Webbplats m.m.', 'Website etc.')}
-                  className={inputClass}
+                  className="px-2"
                 />
               </div>
             </div>
@@ -348,24 +355,20 @@ export const EntertainerProfileModal = ({
         )}
 
         <div className="flex items-center justify-end gap-3 pt-2 border-t border-accent/10">
-          <button
-            type="button"
-            onClick={onClose}
-            disabled={isSaving}
-            className="px-4 py-2 text-xs border border-accent/20 rounded text-foreground/70 hover:bg-white/5 transition-colors"
-          >
+          <Button variant="secondary" type="button" onClick={onClose} disabled={isSaving}>
             {assignment ? t('Fyll i senare', 'Fill in later') : t('Stäng', 'Close')}
-          </button>
+          </Button>
           {assignment && (
-            <button
+            <Button
+              variant="gold"
               type="button"
               onClick={handleSave}
               disabled={isSaving || uploading}
-              className="btn-gold text-xs py-2 px-4 flex items-center gap-1.5"
+              className="text-xs py-2 px-4 flex items-center gap-1.5"
             >
               {(isSaving || uploading) && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
               {t('Spara', 'Save')}
-            </button>
+            </Button>
           )}
         </div>
       </div>

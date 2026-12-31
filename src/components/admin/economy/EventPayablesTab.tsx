@@ -36,6 +36,7 @@ import {
   type PayablePatchInput,
 } from '@/services/payablesService'
 import type { EventPayable, PayableFile } from '@/types/types'
+import { Button } from '@/components/ui/Button'
 
 interface EventPayablesTabProps {
   eventId: string
@@ -331,9 +332,9 @@ export const EventPayablesTab = ({ eventId }: EventPayablesTabProps) => {
             'Could not load the payments. Have docs/event-payables.sql and docs/event-payables-v2.sql been run in Supabase?'
           )}
         </p>
-        <button type="button" onClick={retry} className="btn-gold-outline">
+        <Button variant="outline" type="button" onClick={retry}>
           {t('Försök igen', 'Try again')}
-        </button>
+        </Button>
       </div>
     )
   }

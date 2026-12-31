@@ -1,6 +1,7 @@
 import { createPortal } from 'react-dom'
 import { TriangleAlert, Loader2 } from 'lucide-react'
 import { useLanguage } from '@/contexts/LanguageContext'
+import { Button } from '@/components/ui/Button'
 
 interface CancelBookingModalProps {
   performerName: string
@@ -43,14 +44,9 @@ export const CancelBookingModal = ({
           {t('Detta går inte att ångra.', 'This cannot be undone.')}
         </p>
         <div className="flex gap-3 justify-center pt-2">
-          <button
-            type="button"
-            onClick={onClose}
-            className="px-4 py-2 text-xs border border-accent/20 rounded text-foreground/70 hover:bg-white/5 transition-colors"
-            disabled={isCancelling}
-          >
+          <Button variant="secondary" type="button" onClick={onClose} disabled={isCancelling}>
             {t('Avbryt', 'Cancel')}
-          </button>
+          </Button>
           <button
             type="button"
             onClick={onConfirm}

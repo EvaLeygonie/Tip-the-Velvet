@@ -14,6 +14,7 @@ import { useLanguage } from '@/contexts/LanguageContext'
 import { Link } from 'react-router-dom'
 import { TicketButton } from './TicketButton'
 import { EventScheduleFlipCard } from './EventScheduleFlipCard'
+import { Button } from '@/components/ui/Button'
 
 interface EventWithVenue extends Event {
   venues?: {
@@ -52,10 +53,11 @@ export const EventInfo = ({ event }: { event: EventWithVenue }) => {
             glowVars={glowVars}
             isFlipped={isScheduleFlipped}
           />
-          <button
+          <Button
+            variant="outline"
             type="button"
             onClick={() => setIsScheduleFlipped((prev) => !prev)}
-            className="btn-gold-outline text-xs py-2 px-4 inline-flex items-center gap-1.5"
+            className="text-xs py-2 px-4 inline-flex items-center gap-1.5"
           >
             {isScheduleFlipped ? (
               <>
@@ -68,7 +70,7 @@ export const EventInfo = ({ event }: { event: EventWithVenue }) => {
                 {t('Se kvällens upplägg', 'See schedule')}
               </>
             )}
-          </button>
+          </Button>
         </div>
 
         {/* INFO */}

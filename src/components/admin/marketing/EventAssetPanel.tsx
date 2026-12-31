@@ -10,6 +10,8 @@ import type {
   AdminEventPerformerRow,
   AdminEventSponsorRow,
 } from '@/services/eventService'
+import { Button } from '@/components/ui/Button'
+import { TextArea } from '@/components/ui/Field'
 
 const CLOUD_NAME = import.meta.env.VITE_CLOUDINARY_CLOUD_NAME
 
@@ -186,11 +188,12 @@ export const EventAssetPanel = ({
           </div>
 
           <div className="w-full sm:w-auto sm:flex-1 sm:h-36 flex flex-col gap-2 sm:gap-0 justify-between">
-            <button
+            <Button
+              variant="small"
               type="button"
               onClick={handleDownloadEventImage}
               disabled={!event.imageId}
-              className="flex items-center gap-2 text-xs py-2 px-3 border border-accent/20 rounded text-accent hover:bg-accent hover:text-black transition-colors disabled:opacity-30 disabled:pointer-events-none"
+              className="gap-2 py-3"
             >
               <Download className="h-4 w-4 shrink-0" />
               {/* min-w-0 is what actually makes "truncate" work inside a flex row — without
@@ -201,12 +204,13 @@ export const EventAssetPanel = ({
               <span className="truncate min-w-0">
                 {t('Ladda ner eventbild', 'Download event image')}
               </span>
-            </button>
-            <button
+            </Button>
+            <Button
+              variant="small"
               type="button"
               onClick={handleDownloadAllPerformerImages}
               disabled={isZipping}
-              className="flex items-center gap-2 text-xs py-2 px-3 border border-accent/20 rounded text-accent hover:bg-accent hover:text-black transition-colors disabled:opacity-50 disabled:pointer-events-none"
+              className="gap-2 py-3"
             >
               {isZipping ? (
                 <Loader2 className="h-4 w-4 shrink-0 animate-spin" />
@@ -216,12 +220,13 @@ export const EventAssetPanel = ({
               <span className="truncate min-w-0">
                 {t('Ladda ner alla artistbilder', 'Download all performer images')}
               </span>
-            </button>
-            <button
+            </Button>
+            <Button
+              variant="small"
               type="button"
               onClick={handleDownloadAllSponsorLogos}
               disabled={isZippingLogos}
-              className="flex items-center gap-2 text-xs py-2 px-3 border border-accent/20 rounded text-accent hover:bg-accent hover:text-black transition-colors disabled:opacity-50 disabled:pointer-events-none"
+              className="gap-2 py-3"
             >
               {isZippingLogos ? (
                 <Loader2 className="h-4 w-4 shrink-0 animate-spin" />
@@ -231,7 +236,7 @@ export const EventAssetPanel = ({
               <span className="truncate min-w-0">
                 {t('Ladda ner alla sponsorloggor', 'Download all sponsor logos')}
               </span>
-            </button>
+            </Button>
           </div>
         </div>
 
@@ -258,29 +263,32 @@ export const EventAssetPanel = ({
                 <Sparkles className="h-3 w-3" />
                 {t('Generera', 'Generate')}
               </button>
-              <button
+              <Button
+                variant="small"
                 type="button"
                 onClick={handleCopyHashtags}
-                className="flex items-center gap-1.5 text-[11px] py-1 px-2.5 border border-accent/20 rounded text-accent hover:bg-accent hover:text-black transition-colors"
+                className="py-1 px-2.5"
               >
                 <Copy className="h-3.5 w-3.5" />
                 {t('Kopiera', 'Copy')}
-              </button>
-              <button
+              </Button>
+              <Button
+                variant="gold"
                 type="button"
                 onClick={handleSaveHashtags}
                 disabled={isSavingHashtags}
-                className="btn-gold text-[11px] py-1 px-2.5 min-h-0 flex items-center gap-1.5"
+                className="text-[11px] py-1 px-2.5 min-h-0 flex items-center gap-1.5"
               >
                 <Save className="h-3.5 w-3.5" />
                 {t('Spara', 'Save')}
-              </button>
+              </Button>
             </div>
           </div>
-          <textarea
+          <TextArea
+            size="sm"
             value={hashtagsDraft}
             onChange={(e) => setHashtagsDraft(e.target.value)}
-            className="w-full flex-1 min-h-[70px] sm:min-h-0 text-sm bg-black/40 border border-accent/20 rounded p-2 leading-relaxed resize-none focus:border-accent text-white"
+            className="w-full flex-1 min-h-[100px] sm:min-h-0 leading-relaxed resize-none"
           />
         </div>
       </div>

@@ -4,6 +4,7 @@ import { useLanguage } from '@/contexts/LanguageContext'
 import { useConfirm } from '@/contexts/ConfirmContext'
 import { TodoModal } from './TodoModal'
 import type { Todo } from '@/types/types'
+import { TextInput } from '@/components/ui/Field'
 
 interface TodoListCardProps {
   title: string
@@ -167,11 +168,12 @@ const TodoRow = ({
       >
         <X className="h-3.5 w-3.5" />
       </button>
-      <input
+      <TextInput
+        size="xs"
         type="date"
         value={todo.due_date ?? ''}
         onChange={(e) => onSetDueDate(todo.id, e.target.value || null)}
-        className={`${DATE_INPUT_SIZE} shrink-0 h-6 text-[11px] bg-black/40 border border-accent/20 rounded px-1 focus:border-accent ${
+        className={`${DATE_INPUT_SIZE} shrink-0 !h-10 py-0 !text-[11px] px-1 ${
           todo.is_done ? 'text-foreground/20' : dueDateClass(todo.due_date ?? '9999-99-99')
         }`}
       />

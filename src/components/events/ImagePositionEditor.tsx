@@ -2,6 +2,7 @@ import { useRef, useState } from 'react'
 import { toast } from 'sonner'
 import CloudinaryImage from '@/components/CloudinaryImage'
 import { useLanguage } from '@/contexts/LanguageContext'
+import { Button } from '@/components/ui/Button'
 
 interface Props {
   imageId: string
@@ -104,21 +105,23 @@ export const ImagePositionEditor = ({ imageId, title, initialY, onSave }: Props)
         )}
       </p>
       <div className="flex justify-center gap-2">
-        <button
+        <Button
+          variant="outline"
           type="button"
           onClick={() => setY(50)}
-          className="btn-gold-outline px-3 py-1 text-xs"
+          className="px-3 py-1 text-xs"
         >
           {t('Mitten', 'Centre')}
-        </button>
-        <button
+        </Button>
+        <Button
+          variant="gold"
           type="button"
           onClick={save}
           disabled={!changed || saving}
-          className="btn-gold px-4 py-1 text-xs disabled:opacity-40"
+          className="px-4 py-1 text-xs disabled:opacity-40"
         >
           {saving ? t('Sparar...', 'Saving...') : t('Spara', 'Save')}
-        </button>
+        </Button>
       </div>
     </div>
   )

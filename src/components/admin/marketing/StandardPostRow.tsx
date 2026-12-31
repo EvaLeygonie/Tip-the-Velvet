@@ -3,6 +3,8 @@ import { ChevronDown, ChevronUp, Copy, RotateCcw, Loader2 } from 'lucide-react'
 import { toast } from 'sonner'
 import { useLanguage } from '@/contexts/LanguageContext'
 import { saveMarketingPostContent, type FixedMarketingPostType } from '@/services/marketingService'
+import { Button, IconButton } from '@/components/ui/Button'
+import { TextInput, TextArea } from '@/components/ui/Field'
 
 interface StandardPostRowProps {
   eventId: string
@@ -101,20 +103,20 @@ export const StandardPostRow = ({
             {headerAction}
           </span>
         )}
-        <button
+        <IconButton
           type="button"
           onClick={(e) => {
             e.stopPropagation()
             handleCopyText()
           }}
           title={t('Kopiera text', 'Copy text')}
-          className="p-1.5 border border-accent/20 rounded text-accent hover:bg-accent hover:text-black transition-colors shrink-0"
         >
           <Copy className="h-3.5 w-3.5" />
-        </button>
+        </IconButton>
         {/* On phones the date drops to its own line, so the title stays readable */}
         <span className="order-last basis-full pl-7 sm:order-none sm:basis-auto sm:pl-0">
-          <input
+          <TextInput
+            size="xs"
             type="date"
             value={savedPostDate ?? suggestedDateIso ?? ''}
             title={
@@ -131,7 +133,7 @@ export const StandardPostRow = ({
             // stylesheet rule, so it's the reliable way to override it locally without
             // touching the global rule.
             style={{ width: '150px' }}
-            className="h-7 text-xs bg-black/40 border border-accent/20 rounded px-2 text-white shrink-0"
+            className="text-xs shrink-0 !h-10"
           />
         </span>
         <input
@@ -148,7 +150,8 @@ export const StandardPostRow = ({
           className="border-t border-accent/10 bg-black/20 p-4 space-y-3 cursor-default"
           onClick={(e) => e.stopPropagation()}
         >
-          <textarea
+          <TextArea
+            size="sm"
             value={draft}
             onChange={(e) => setDraft(e.target.value)}
             placeholder={
@@ -159,30 +162,27 @@ export const StandardPostRow = ({
                     'No template for this post — write the text here.'
                   )
             }
-            className="velvet-textarea min-h-[160px] resize-y"
+            className="min-h-[160px] resize-y"
           />
           <div className="flex items-center justify-between gap-3 pt-2 border-t border-accent/10">
             {generateText ? (
-              <button
-                type="button"
-                onClick={handleReset}
-                className="flex items-center gap-1.5 text-xs py-2 px-3 border border-accent/20 rounded text-accent hover:bg-accent hover:text-black transition-colors"
-              >
+              <Button variant="small" type="button" onClick={handleReset} className="py-2">
                 <RotateCcw className="h-3.5 w-3.5" />
                 {t('Återställ till mall', 'Reset to template')}
-              </button>
+              </Button>
             ) : (
               <span />
             )}
-            <button
+            <Button
+              variant="gold"
               type="button"
               onClick={handleSave}
               disabled={isSaving}
-              className="btn-gold text-xs py-2 px-4 min-h-0 flex items-center gap-1.5"
+              className="text-xs py-2 px-4 min-h-0 flex items-center gap-1.5"
             >
               {isSaving && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
               {t('Spara', 'Save')}
-            </button>
+            </Button>
           </div>
         </div>
       )}
